@@ -1,11 +1,11 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** None — M1 accepted; awaiting owner selection of the next task
+**Active task:** Paused at owner request — resume M2 planning only
 **Active branch:** feat/m1-local-scaffold
 **Active agent:** None
 **Last updated:** 2026-11-28 (Asia/Dhaka)
 
-The milestone table preserves earlier M0 history. The owner accepted supplemental M0 on 2026-11-27 and explicitly accepted the completed M1 report on 2026-11-28 after local and remote checks passed. M1's status below now reflects that new sign-off. The branch above is the retained local checkout; no next milestone has been selected or started.
+The milestone table preserves earlier M0 history. The owner accepted supplemental M0 on 2026-11-27 and explicitly accepted the completed M1 report on 2026-11-28 after local and remote checks passed. The owner then selected M2 planning with `Start`, but paused the session before a plan was written. M2 implementation has not started or been approved. The branch above is the retained local checkout.
 
 ## Milestone status
 
@@ -38,6 +38,15 @@ The milestone table preserves earlier M0 history. The owner accepted supplementa
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-11-28 — Owner paused work and requested a push and handoff
+
+- Owner instruction: `stop here, push and remember. will continue later`. Stop M2 work; save this handoff and push the existing feature branch only. No main push, merge or deployment is requested.
+- M1 remains Accepted. Its code passed local checks and GitHub run [46072496982](https://github.com/raisul-hasan/GoodyVerse/actions/runs/46072496982); the two subsequent local commits record CI success (`0a2f683`) and acceptance (`88f322e`). Include those records in the requested feature push.
+- M2 planning review began: reread the plan template, design system, motion direction, roadmap, architecture, integrations, admin-content contract, dependency inventory and current scaffold. No M2 plan file, application code, package installation, font download or service connection was created.
+- Resume by finishing a M2-only plan using `docs/templates/PLAN_TEMPLATE.md`. Cover the complete component list in `docs/05-design-system.md`, centralized Paper & Pine tokens and Fraunces/DM Sans, contrast, 360px responsiveness, keyboard access, reduced motion and a development-only showcase. Present the plan and wait for `APPROVED`; separately obtain the required token/font and any undocumented download permissions. Do not begin M3.
+- Keep the unstaged, preview-generated `next-env.d.ts` change out of the handoff commit/push. The local preview was last known at `http://127.0.0.1:3000`; its continued availability after the session is not guaranteed.
+- This handoff changes documentation only. Application checks are not rerun; the previously successful CI result applies to the reviewed M1 code. Verify the push before reporting completion.
 
 ### 2026-11-28 — M1 accepted by owner
 
