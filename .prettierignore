@@ -1,0 +1,18 @@
+# Preserve existing instruction/reference documents; format application and tooling.
+AGENTS.md
+CLAUDE.md
+README.md
+START-HERE.md
+docs/
+design/
+prompts/
+.cursor/
+.git/
+.next/
+node_modules/
+package-lock.json
+next-env.d.ts
+playwright-report/
+test-results/
+*.tsbuildinfo
+.env*

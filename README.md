@@ -70,3 +70,33 @@ Real shop contacts, legal details, shipping fees/zones, VAT, returns, COD restri
 ## Status of this ZIP
 
 The updated kit contains **instructions, examples and the 11 original screenshots**. It has not built the Next.js app, connected Supabase, configured storage, run migrations or created admin accounts. Those actions belong to separately approved milestones.
+
+## M1 local application (added 28 November 2026)
+
+The ZIP status above describes the original kit. M1 adds a local technical foundation and an honest preparation screen. Shop, checkout, account and admin features are not implemented; these routes return 404. Paper & Pine tokens/fonts/components are implemented in M2, before later feature pages. This shell is not a production storefront.
+
+Use Node **22.18.0** and npm **11.6.1** (see `.node-version` and `package.json`). From the project root in PowerShell:
+
+```powershell
+npm ci
+$env:NEXT_TELEMETRY_DISABLED = '1'
+npm run dev -- --hostname 127.0.0.1 --port 3000
+```
+
+Open `http://localhost:3000`. No environment file or provider secret is needed for the local shell; Next.js supplies `NODE_ENV`. Do not copy an example into `.env.local` just to run M1. The separately reviewed `.env.example` documents harmless defaults and future optional names; it is not loaded automatically. If a real environment file exists, obtain owner approval before running a framework command that auto-loads it.
+
+Quality checks:
+
+```powershell
+npm run lint
+npm run format:check
+npm run typecheck
+npm run test:unit
+npm run build
+npx --no-install playwright install chromium firefox webkit
+npm run test:e2e
+```
+
+The browser tests start the built app on `127.0.0.1:3100` and refuse to reuse an existing server. Stop the development server with Ctrl+C. The environment schema accepts `APP_ENV=local|staging|production` and sandbox integration modes only. Non-local configuration requires an HTTPS `NEXT_PUBLIC_BASE_URL`; legacy `SITE_URL` and future provider names in the kit example are not active M1 inputs. Errors identify invalid variable names without exposing values.
+
+The CI workflow runs the same checks after an explicitly approved push; its presence does not imply a successful remote run. See `docs/DEPENDENCIES.md` for package/license/size evidence and the M1 report for actual results. No deploy, provider connection or real message is part of these commands.
