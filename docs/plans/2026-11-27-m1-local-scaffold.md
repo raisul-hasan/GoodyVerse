@@ -3,7 +3,7 @@
 **Date:** 2026-11-27 (Asia/Dhaka)
 **Milestone:** M1 only
 **Branch:** `feat/m1-local-scaffold` (created from accepted M0 commit `8e4cc5c`; main unchanged)
-**Status:** LOCAL WORK VERIFIED — awaiting separate feature-push/CI approval and remote CI result
+**Status:** LOCAL AND REMOTE CHECKS PASSED — awaiting owner `ACCEPTED`
 **Approval record:** Owner replied `Approved` to this M1 plan on 2026-11-27, then separately replied `APPROVED for both actions` for the environment-example review/update and npm/official Playwright tool downloads.
 
 ## 1. Goal
@@ -153,7 +153,7 @@ The separately requested download permission is required under `AGENTS.md` secti
 - [x] Configuration validation rejects invalid/live configurations without demanding future credentials or exposing values.
 - [x] `.env.example` is safely reviewed/updated and committed only with its separate explicit approval; no secret or other environment file is read or committed.
 - [x] Lint, format, type-check, unit and built-app browser checks pass with actual output; no check is disabled or weakened. DB integration is correctly marked not applicable.
-- [ ] The GitHub workflow is present and the CI-green gate is satisfied by a real successful run after the separately approved feature push. If push/run approval is not granted, report local work as ready for review and retain the uncompleted CI gate.
+- [x] The GitHub workflow is present and the CI-green gate is satisfied by [successful run 46072496982](https://github.com/raisul-hasan/GoodyVerse/actions/runs/46072496982) after the separately approved feature push of exact commit `ac746d63bcbd0f71c9c2ff8d126d8c7c14be2156`.
 - [x] README/setup, dependency inventory, report, progress and append-only decisions are accurate; no cloud connection, deployment, main change or unrelated milestone work.
 - [ ] Owner replies `ACCEPTED` to M1's final report, then selects the next milestone separately.
 
@@ -178,7 +178,7 @@ Keep work on its feature branch; main remains unchanged. A rejection does not au
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
 
-Execution has started with the approved branch and metadata preflight. Separate environment/download approvals are also recorded above. Later push/CI authorization remains outstanding and distinct. Any dependency/file/scope deviation requires an approved amendment.
+Execution used the approved branch, metadata preflight and separately granted environment/download permissions. The separately scoped feature-push/CI action was subsequently approved and succeeded, as recorded below. No broader push, merge or deployment is authorized. Any dependency/file/scope deviation requires an approved amendment.
 
 ### Plan Amendment 1 — supported TypeScript compiler (2026-11-27)
 
@@ -203,7 +203,13 @@ The scaffold is committed as `1ef8abf`. Local verification passed: lint, format,
 
 Implementation fixes within the approved files/scope: named PostCSS export and Next Link use satisfy lint; ESM package mode matches the tooling; explicit skip-link tabindex fixes WebKit keyboard behavior. `agentRules:false` prevents the observed Next dev generator from altering project instructions; the original tracked instruction files were restored and verified unchanged. `typecheck` first runs the installed `next typegen` command, then the strict compiler, excluding the duplicate generated `.next/dev` cache. The compiler file list confirms all application/test files and the current production route validator remain checked; no compiler diagnostic or test was suppressed. CI additionally activates the already selected npm 11.6.1 only on its disposable runner.
 
-GitHub workflow configuration is local only. The next required action is owner approval to push the reviewed `feat/m1-local-scaffold` tip to the owner's GoodyVerse repository and run its checks. Do not mark the CI acceptance box or request final M1 acceptance until that real run succeeds. No main push, merge, tag, deployment or live integration is included.
+At completion of local verification, GitHub workflow configuration was still local only and a separately approved feature push/real CI run remained required. That gate has since been completed as recorded below. No main push, merge, tag, deployment or live integration was included.
+
+### Remote CI completion — 2026-11-28
+
+The owner explicitly approved that concrete feature-push/CI action. The exact reviewed commit `ac746d63bcbd0f71c9c2ff8d126d8c7c14be2156` was pushed only to `feat/m1-local-scaffold`. GitHub Actions [run 46072496982](https://github.com/raisul-hasan/GoodyVerse/actions/runs/46072496982) and job `checks` completed with conclusion `success`. Every setup, clean-install, audit, lint, format, type-check, unit-test, build, browser-install, browser-test and cleanup step completed successfully. No rerun, source fix, changed rule or skipped check was needed remotely.
+
+The CI exit gate is now complete. The final report/CI evidence updates are local documentation commits after the checked code commit; pushing additional commits is not inferred from the exact original push approval. The owner's preview remains running and its generated `next-env.d.ts` dev-reference change is not part of those documentation commits. M1 still requires owner `ACCEPTED`. No main change, merge, release, deployment or M2 work is authorized by this result.
 
 ## 15. Admin-first content and visual impact
 

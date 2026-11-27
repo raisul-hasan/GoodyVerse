@@ -1,16 +1,17 @@
-# Report: M1 local scaffold — ready for remote CI approval
+# Report: M1 local scaffold — local and remote checks passed
 
 **Plan:** [M1 local scaffold](../plans/2026-11-27-m1-local-scaffold.md), including approved Amendment 1
 **Branch:** `feat/m1-local-scaffold`
 **Date:** 2026-11-28 (Asia/Dhaka)
 **Code commit:** `1ef8abf`
-**Status:** All local checks passed. Feature push/remote CI approval and actual CI result are still required; M1 is not accepted or complete.
+**CI-tested commit:** `ac746d63bcbd0f71c9c2ff8d126d8c7c14be2156`
+**Status:** Local checks and GitHub CI passed; awaiting owner `ACCEPTED`.
 
 ## 1. What was done (plain language)
 
 Created the local Next.js App Router foundation with strict TypeScript, exact npm dependencies, Tailwind/PostCSS tooling, a preparation screen and loading/error/not-found states. Configuration is validated on build/startup, integration modes remain sandbox-only, and errors reveal names rather than values. Privileged and commerce routes are absent.
 
-Added lint, format, type, unit and built-app browser checks, with a pinned GitHub Actions workflow ready for a separately approved push. Safely reviewed/updated the existing environment example under the owner's separate permission; no example values were printed or other environment files read. No database, auth, media, business rules or theme implementation was added.
+Added lint, format, type, unit and built-app browser checks, with a pinned GitHub Actions workflow whose separately approved remote run now passes. Safely reviewed/updated the existing environment example under the owner's separate permission; no example values were printed or other environment files read. No database, auth, media, business rules or theme implementation was added.
 
 ## 2. Files changed
 
@@ -49,7 +50,23 @@ Browser coverage is Chromium, Firefox and WebKit, each at 1280px and 360px with 
 
 The initial lint run found a named-export warning and a plain internal link; fixed the source. The initial browser run had 22 passes and two WebKit skip-focus failures; fixed the application's tabindex and retained the tests. A subsequent type-check after development found duplicated dev/build route helper declarations; current type generation and duplicate-cache exclusion fixed it without hiding diagnostics. Final runs above pass.
 
-Database integration: not applicable until M3. Remote CI: **not run**, awaiting the separately approved feature push. Loading/error boundary components exist; no public crash endpoint was added to force them. These are not claims that catalog/admin/payment features are tested or built.
+Database integration: not applicable until M3. Loading/error boundary components exist; no public crash endpoint was added to force them. These are not claims that catalog/admin/payment features are tested or built.
+
+Remote CI was verified after the owner's separate feature-push approval. [GitHub run 46072496982](https://github.com/raisul-hasan/GoodyVerse/actions/runs/46072496982), for the exact CI-tested commit above, returned this actual status summary through the GitHub Actions API:
+
+```text
+Run status: completed
+Run conclusion: success
+Job checks: completed / success
+npm ci: success
+npm audit --audit-level=high: success
+lint / format:check / typecheck: success
+test:unit / build: success
+Playwright browser installation / test:e2e: success
+Post-job cleanup: success
+```
+
+The code/workflow needed no remote fixes, reruns or weakened checks. This final evidence/report update is a local documentation commit after the tested commit, not a claim that an additional source change was tested or pushed.
 
 ## 5. How you can check it by hand
 
@@ -64,20 +81,21 @@ Database integration: not applicable until M3. Remote CI: **not run**, awaiting 
 3. Press Tab: “Skip to main content” receives focus. Press Enter to move to the main content. Resize to 360px; nothing should overflow horizontally.
 4. Open `http://localhost:3000/page-that-does-not-exist`; use “Return to Goody Verse”. Open `/admin` or `/checkout`; both should be not-found pages, not functioning privileged/commerce routes.
 5. Stop this server with Ctrl+C. The automated browser suite starts its own built server on port 3100. Do not create `.env.local` just to run the shell.
-6. Review the exact versions/licenses/sizes in `docs/DEPENDENCIES.md`, the plan's unchecked CI gate, and the local workflow. Nothing has been pushed to GitHub yet.
+6. Review the exact versions/licenses/sizes in `docs/DEPENDENCIES.md`, then open the GitHub run linked above and select **checks** to inspect its successful steps. The approved feature branch is on GitHub; main has not been pushed or merged by this work.
 
 ## 6. Known issues and shortcuts
 
-- Remote GitHub checks remain unverified until the separately approved push/run. Their configuration alone is not a CI pass; M1 remains In progress.
+- Remote GitHub checks passed for the exact approved commit. M1 remains awaiting owner acceptance; this does not authorize M2, merging or deployment.
 - ESLint 9.39.5 is deprecated/out of support upstream; it is the approved compatible choice for the current React lint plugin. Audit reports zero vulnerabilities. Revisit tooling compatibility in later maintenance/hardening; no forced upgrade or check disabling occurred.
 - npm labels two optional native/WASM packages extraneous in the local tree; both are lockfile-recorded. No unapproved direct dependency or destructive pruning was introduced. Transitive licenses and disk footprints are recorded in the inventory, including native-library notices to preserve for later deployment packaging.
 - Browser artifacts use 1,332,489,890 bytes, within the approved 3 GiB budget; installed `node_modules` uses 516,527,933 bytes. These are disk sizes, not browser bundle sizes.
 - Styling/fonts/motion, auth/admin/database/content and commerce are later milestones. No fake shop data, money calculation or security policy was invented to decorate M1.
 - Console color-environment notices, Windows line-ending notices and sandbox global-ignore warnings are tool-environment messages, not browser errors or ignored test failures. Scoped execution escalation was used for approved network/cache/Git operations; no global configuration was changed.
+- The owner's local preview remains running. It generated dev-mode type references in `next-env.d.ts`; that working change was preserved locally and was not included in the approved push or subsequent documentation commits.
 
 ## 7. Proposed next step
 
-Owner approves pushing only the reviewed `feat/m1-local-scaffold` tip to `raisul-hasan/GoodyVerse` and running the configured GitHub checks. The final reviewed tip is supplied in chat after the report commit. This permission must cover only feature-branch/CI activity; no main push, merge or deployment. After a real green CI run, update this report with its URL/result and request owner `ACCEPTED`. Do not start M2 before M1 acceptance and selection of the next task.
+Owner reviews the successful GitHub run and this report, then replies `ACCEPTED` or requests fixes. After acceptance, separately confirm M2 planning for the approved Paper & Pine tokens, fonts and responsive components. No merge, deployment or further milestone implementation starts automatically.
 
 ## 8. Docs updated
 
@@ -94,4 +112,4 @@ Owner approves pushing only the reviewed `feat/m1-local-scaffold` tip to `raisul
 - Visual tokens/fonts: unchanged and deferred to M2; no custom design constants introduced. Mobile/keyboard/reduced-motion behavior of the semantic shell passed the browser checks.
 - No SQL/CSV/data-entry/deployment was needed for the local scaffold. The future merchant workflow remains admin-first.
 
-Final acceptance is pending the required remote CI gate. Once CI passes: **Reply `ACCEPTED` to mark this done, or tell me what to fix.**
+**Reply `ACCEPTED` to mark this done, or tell me what to fix.**

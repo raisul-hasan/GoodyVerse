@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** M1 local scaffold (local checks passed; awaiting feature-push/CI approval)
+**Active task:** M1 local scaffold (local checks and GitHub CI passed; awaiting owner ACCEPTED)
 **Active branch:** feat/m1-local-scaffold
 **Active agent:** Codex (single agent)
 **Last updated:** 2026-11-28 (Asia/Dhaka)
@@ -39,6 +39,14 @@ The milestone table below preserves earlier owner-approved history. The owner ex
 
 ## Task log (newest first)
 
+### 2026-11-28 — M1 GitHub CI verified
+
+- Owner explicitly approved pushing reviewed commit `ac746d63bcbd0f71c9c2ff8d126d8c7c14be2156` on `feat/m1-local-scaffold` and running its GitHub workflow.
+- Pushed only that feature branch to `raisul-hasan/GoodyVerse`; no main push, merge, release or deployment.
+- GitHub run [46072496982](https://github.com/raisul-hasan/GoodyVerse/actions/runs/46072496982) completed with **success** for the exact approved commit. Job `checks` and every setup/check/cleanup step completed successfully: clean install, audit, lint, format, type-check, unit tests, production build, browser installation and end-to-end tests.
+- The CI exit gate is satisfied. M1 now awaits owner `ACCEPTED`; do not start M2 until acceptance and a separately confirmed next task/approved plan.
+- CI verification/report updates are committed locally after the checked code commit; no second push is implied. The running local preview generated a `next-env.d.ts` dev-type reference change, which is preserved locally and excluded from the CI/documentation push.
+
 ### 2026-11-28 — M1 implementation resumed
 
 - Owner explicitly approved Amendment 1: TypeScript 6.0.3 and compatible ESLint 9.39.5; strict checking and all other scope retained.
@@ -73,5 +81,5 @@ The milestone table below preserves earlier owner-approved history. The owner ex
 
 - Repository prerequisite for this supplemental task is resolved; the local checkout is `G:\GoodyVerse`.
 - Business facts marked unconfirmed remain unconfirmed. Their dependent milestone gates are listed in section 13.6 of the plan; they do not block local M1 planning/scaffolding by themselves.
-- The new M1 scope, separate environment/tool-download permissions and Plan Amendment 1 are approved. All local checks passed. Remote feature-push/CI authorization is required before the CI-green M1 exit gate can be checked; no push, merge or deployment occurred.
+- The new M1 scope, separate environment/tool-download permissions, Amendment 1 and feature-push/CI action are approved and executed. Local checks and the exact approved commit's GitHub CI passed. Owner `ACCEPTED` is the remaining M1 sign-off gate; no merge or deployment occurred.
 - Admin-to-public, commerce and final visual acceptance scenarios remain later milestones; M1 is only a preparation shell and quality foundation.

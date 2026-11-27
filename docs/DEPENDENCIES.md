@@ -43,7 +43,7 @@ Checked 2026-11-27 using read-only `npm view` metadata from the npm registry. Th
 - Downloaded browser artifacts: Chromium 1255, Chromium headless shell 1255, Firefox 1572, WebKit 2388, FFmpeg 1013 and Winldd 1007. Their measured combined disk footprint is **1,332,489,890 bytes**, below the approved 3 GiB ceiling.
 - Lint, formatting, strict type-check with library declaration checks, production build, 14 unit tests and 24 built-app browser tests pass. The real development smoke and invalid-startup redaction checks also pass. See the M1 report for the actual summaries.
 - Installer warning: ESLint 9.39.5 is deprecated/out of support upstream. This exact version was approved because the selected React plugin's peer range does not accept ESLint 10. No advisory was reported by the audit; re-evaluate the toolchain before upgrades/production hardening. No rule or audit was disabled.
-- GitHub CI is configured but has **not run**; no push is authorized yet.
+- GitHub CI ran after the owner's separate feature-push approval: [run 46072496982](https://github.com/raisul-hasan/GoodyVerse/actions/runs/46072496982) completed successfully for `ac746d63bcbd0f71c9c2ff8d126d8c7c14be2156`. Remote clean install, audit, lint, format, type-check, unit, build and browser checks all passed. No main push, merge or deployment occurred.
 
 ## CI source pins
 
