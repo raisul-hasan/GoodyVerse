@@ -1,0 +1,86 @@
+# 04. Data model
+
+Conventions: `id uuid pk`, `created_at timestamptz`, `updated_at timestamptz` on every table unless noted. Money columns are `integer` poisha and end in `_poisha`. Add foreign keys with sensible `ON DELETE` rules. Add check constraints in the database (`stock >= 0`, `price_poisha >= 0`, `quantity > 0`). Use enums or checked text for statuses.
+
+## People and access
+- **users**: name, email (unique, nullable), email_verified_at, phone (unique, nullable, normalized), phone_verified_at, password_hash (nullable), role (`customer|staff|admin`) with **content-write permission only for admin** and no public admin enrollment, status (`active|blocked|deleted`), two_factor_secret (nullable, encrypted), two_factor_enabled, last_login_at.
+- **auth_accounts**: user_id, provider (`google|facebook`), provider_account_id (unique with provider).
+- **sessions**: per auth library.
+- **verification_tokens**: user_id, purpose (`verify_email|reset_password`), token_hash, expires_at, used_at.
+- **otp_codes**: phone, purpose (`register|checkout|login|phone_change`), code_hash, expires_at, attempts, consumed_at, ip.
+- **recovery_codes**: user_id, code_hash, used_at (admin 2FA).
+- **addresses**: user_id, recipient_name, phone, division, district, area, address_line, delivery_zone_id, is_default.
+
+## Catalog
+- **authors**: name, slug (unique), bio, optional portrait_media_id, created_by, updated_by; managed via admin.
+- **categories**: parent_id (nullable), type (`book|stationery`), name, slug (unique), description, image_media_id (FK `media_assets`), sort_order, is_active, created_by, updated_by.
+- **products**: type (`book|stationery`), title, slug (unique), author_id (nullable), summary, description, language, isbn, pages, dimensions, binding, paper, cover_finish, genre_note, status (`draft|scheduled|published|archived`, canonical), is_featured, published_at, scheduled_for, created_by, updated_by, version (optimistic lock), search_vector (tsvector), popularity_score. Use one canonical publication state; avoid simultaneously treating `is_active` as a competing publication flag.
+- **product_categories**: product_id, category_id.
+- **tags**, **product_tags**.
+- **variants**: product_id, sku (unique), edition (`local_premium|original_imported|null`), format (`paperback|hardcover|null`), color, size, price_poisha, compare_at_price_poisha (nullable), stock (int >= 0), availability (`in_stock|out_of_stock|pre_order`), low_stock_threshold, weight_grams, is_active, sort_order.
+- **media_assets**: storage_provider, bucket, object_key (unique with bucket), content_type, bytes, width, height, alt, caption, status (`pending|ready|archived|failed`), uploaded_by, created_at, updated_at. Files themselves live in object storage, not DB.
+- **product_images**: product_id, variant_id (nullable), media_asset_id (FK), sort_order, is_primary; public images require ready status and meaningful alt text.
+- **media_usages** (optional): media_asset_id, entity_type, entity_id, usage_role, to track references and protect against deletion.
+- **collections**: name, slug (unique), description, image_media_id (FK), is_featured, sort_order, status (`draft|published|archived`), created_by, updated_by.
+- **collection_products**: collection_id, product_id, sort_order.
+
+## Customer lists
+- **carts**: user_id (nullable), guest_token (nullable, unique), promo_code (nullable), expires_at.
+- **cart_items**: cart_id, variant_id, quantity (unique with cart_id + variant_id).
+- **wishlists**: user_id (nullable), guest_token (nullable), share_token (unique, nullable).
+- **wishlist_items**: wishlist_id, product_id, variant_id (nullable).
+
+## Pricing and promotions
+- **sale_campaigns**: name, percent (1-90), starts_at, ends_at, is_active, scope (`products|categories`).
+- **sale_campaign_targets**: campaign_id, product_id (nullable), category_id (nullable).
+- **promo_codes**: code (unique, citext), type (`percent|fixed`), value, min_subtotal_poisha, starts_at, ends_at, usage_limit, per_user_limit, is_active.
+- **promo_code_categories**: promo_code_id, category_id.
+- **promo_redemptions**: promo_code_id, order_id, user_id (nullable), phone, created_at.
+- **promotions** (free gift): name, trigger (`always|min_subtotal`), min_subtotal_poisha, gift_variant_id, gift_quantity, starts_at, ends_at, is_active.
+- **delivery_zones**: name, fee_poisha, days_min, days_max, free_over_poisha (nullable), cod_allowed, is_active.
+- **zone_areas**: zone_id, division, district, area (nullable).
+
+## Orders
+- **orders**: number (unique, from sequence), user_id (nullable), guest_email, guest_phone, customer_name, status, payment_status, payment_method (`cod|online`), subtotal_poisha, discount_poisha, delivery_fee_poisha, total_poisha, promo_code, address_snapshot (jsonb), delivery_zone_id, notes, admin_notes, ip_address, user_agent, utm (jsonb), reservation_expires_at (nullable), idempotency_key (unique), needs_review (bool), review_reason, confirmed_by (nullable), confirmed_at.
+- **order_items**: order_id, variant_id, product_title_snapshot, sku_snapshot, edition_snapshot, format_snapshot, image_url_snapshot, unit_price_poisha, original_price_poisha, quantity, line_total_poisha, is_gift.
+- **payments**: order_id, provider (`sslcommerz|cod`), method (`card|bkash|nagad|rocket|cod|other`), tran_id (unique), val_id, amount_poisha, currency (`BDT`), status (`initiated|paid|failed|cancelled|refunded`), raw_payload (jsonb), verified_at.
+- **shipments**: order_id, courier, consignment_id, tracking_code, status, cod_amount_poisha, label_url, events (jsonb), created_by.
+- **returns**: order_id, reason, status (`requested|approved|rejected|received|refunded`), refund_amount_poisha, refund_method, photos (jsonb), handled_by.
+- **return_items**: return_id, order_item_id, quantity, restock (bool).
+- **order_events**: order_id, from_status, to_status, actor_user_id (nullable), actor_type (`customer|staff|system|webhook`), note.
+- **inventory_movements**: variant_id, delta (int, nonzero), reason (`restock|sale|cancel|return|adjustment|gift|write_off`), order_id (nullable), user_id (nullable), note. Current stock must always equal the sum of movements (plus the opening balance movement).
+
+## Engagement and content
+- **reviews**: product_id, user_id, order_item_id, rating (1-5), title, body, photos (jsonb), status (`pending|approved|rejected`), moderated_by, helpful_count. Unique (user_id, order_item_id).
+- **questions**: product_id (nullable), name, contact, message, answer, status (`new|answered|published|spam`), answered_by.
+- **newsletter_subscribers**: email (unique), confirmed_at, unsubscribed_at, consent_at, source.
+- **bestseller_snapshots**: period (`this_month|this_year|all_time`), product_id, rank, units, computed_at.
+- **homepage_sections**: key (`hero|announcement|collections|new_arrivals|quality|social_proof|bestselling_books|bestselling_genres|newsletter`), type, content (schema-validated jsonb), sort_order, starts_at, ends_at, status (`draft|published|archived`), version, updated_by. Hero/media references point to `media_assets` IDs; no arbitrary HTML.
+- **banners**: placement, title, text, image_media_id (FK), link_url (validated), starts_at, ends_at, status (`draft|published|archived`), updated_by.
+- **pages**: slug (unique), title, body (validated sanitized structured rich text or markdown), status (`draft|published|archived`), seo_title, seo_description, version, published_at, updated_by.
+- **navigation_menus**: key (`header|footer|mobile`), name, status, version, updated_by.
+- **navigation_items**: navigation_menu_id, label, url (validated internal or allowlisted external), parent_id (nullable), sort_order, is_active.
+- **content_revisions**: actor_user_id, entity_type, entity_id, revision_number, validated_snapshot (jsonb with no secrets), created_at; or equivalent history through `audit_logs`.
+- **settings**: key (unique), value (schema-validated jsonb), updated_by. Examples: store name, address, phone, VAT display, low-stock default, notification recipients, payment method toggles.
+
+## Operations and security
+- **blocklist**: type (`phone|ip|address`), value, reason, created_by.
+- **audit_logs**: actor_user_id, action, entity, entity_id, before (jsonb), after (jsonb), ip, user_agent, created_at (no updates or deletes allowed).
+- **notification_queue**: channel (`email|sms`), to, template, payload (jsonb), status (`queued|sent|failed`), attempts, next_attempt_at, provider_message_id, last_error.
+- **webhook_log**: provider, event, payload (jsonb), result, created_at.
+- **rate_limits**: key, count, window_start (if not using an external store).
+
+## Required indexes
+product slug; category slug; variant sku; order number; orders by (user_id, created_at desc) and (status, created_at); payments tran_id; cart guest_token; wishlist share_token; trigram and full-text indexes on product title, author name and ISBN; inventory_movements by variant_id.
+
+## Safe bootstrap and development fixtures (M3/M5)
+- **Development/testing only:** optional clearly labeled demo categories/products/images, promotions and homepage copy to test behavior, resettable and forbidden for `APP_ENV=production`. Do not use fabricated books/stock in the real shop.
+- **Production:** migrate an empty real catalog and CMS; first administrator bootstrapped through a separate explicitly approved verified/2FA-enabled mechanism, never a hard-coded seed password. Store settings/initial taxonomy can be created from approved defaults via admin or a reviewed one-time bootstrap. Admin publishes actual books/media/pages/stock from UI in M6/M7/M22.
+- **Important:** the database is structural persistence, not the product-entry interface. Admin forms create/edit records; public queries select published records only. See `docs/11-admin-cms-and-media.md`.
+
+## Required additional constraints and tests
+- Unique (product slug, variant SKU, media storage key) and robust FKs for media/category/collection; no public orphan media references.
+- Publication status and schedule determine visibility; no accidental leaked drafts in search, sitemap, recommendations or guessed URLs.
+- Prevent concurrent admin edits from overwriting each other (version check) and create immutable actor audit entries.
+- Image upload authorization, bucket policies and provider path access enforced server-side, not merely in UI.
+- Inventory adjustments always write movements; order snapshots remain stable after product updates.

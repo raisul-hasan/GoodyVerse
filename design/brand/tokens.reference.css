@@ -1,0 +1,26 @@
+/* Reference only. Agent implements and tests src/styles/tokens.css in an approved M2 plan.
+ * Goody Verse: Paper & Pine starter; client can change semantic values in ONE place.
+ */
+:root {
+  --color-bg: #F8F7F2;
+  --color-bg-section: #F0EEE6;
+  --color-surface: #FFFFFF;
+  --color-surface-raised: #F3F4EE;
+  --color-border: #D1D7CD;
+  --color-text: #1E2923;
+  --color-text-muted: #526258;
+  --color-accent: #245340;
+  --color-accent-hover: #1B4333;
+  --color-accent-contrast: #FFFFFF;
+  --color-accent-soft: #E1EBE4;
+  --color-sale: #914630;
+  --color-success: #266443;
+  --color-warning: #8D5A15;
+  --color-danger: #A12F38;
+  --color-overlay: rgb(16 27 20 / 55%);
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Assign these font-family vars from centralized Next.js font variables at build. */
+}

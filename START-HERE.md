@@ -1,0 +1,31 @@
+# GOODY VERSE — START HERE (Agent Handoff)
+
+**This is the owner's final updated instruction package, 2026-11-23.** Proceed through the **M0–M24 roadmap** with planning and explicit approvals. You are NOT authorized to start writing application code from this document alone.
+
+## Non-negotiable owner intent
+
+- Build a complete ecommerce site for **Goody Verse**, a licensed physical bookstore and stationery seller in Banglabazar, Dhaka; not a sample UI.
+- Visual design starter: **Paper & Pine** = warm ivory (`#F8F7F2`), forest green (`#245340`), dark ink (`#1E2923`), with **Fraunces** display and **DM Sans** body. Light, editorial, minimal, accessible. Colors/fonts are easy to swap for the client later; no scattered hard-coded theme values.
+- **Only verified admins** can enter/edit/publish product data and site content via **admin panel**: books, images, author, ISBN, description, categories, price, variants, stock, collection, banners, homepage, footer/nav, FAQ/policy pages, etc. No required product CSV or manual DB entry. Staff cannot publish content.
+- DB = PostgreSQL; file storage = proposed Supabase Storage. Admin uploads/storefront image references and catalog/CMS records link correctly. Draft/preview/publish lifecycle and immediate cache invalidation are mandatory.
+- Motion is elegant, subtle and meaningful. Favor delight without busy scroll effects; honor reduced motion and mobile performance; do not distract during purchase.
+- Preserve every e-commerce/security feature in the original kit. Most importantly: server-side prices; integer poisha; atomic stock movement ledger; verified payments; protected admin 2FA; order snapshots; tests, logging and backups.
+
+## Files to read (in order)
+
+1. `AGENTS.md` (approval/security master rules)
+2. `docs/DECISIONS.md`, `docs/PROGRESS.md`, `docs/09-roadmap.md` (memory, work order)
+3. `docs/01-brief-and-scope.md`, `docs/02-business-rules.md`, `docs/OWNER_INPUTS.md`
+4. `docs/05-design-system.md` and `docs/12-visual-direction-and-motion.md`
+5. `docs/11-admin-cms-and-media.md` and `docs/13-admin-operating-guide.md`
+6. The remaining `docs/`, plus 11 images in `design/reference/` (their **layout**, not their dark colors)
+
+## M0 only — your immediate task
+
+Read, describe the system, check gaps, propose ORM/auth/storage choices (do not claim they are final), list merchant decisions required at the relevant stage and write an M0 **plan**. Summarize it. **STOP and wait for the owner to type `APPROVED`.** Do not create app files, install packages, make DB connections or set up cloud services yet. Later milestones also need their own plans and acceptance.
+
+## Mandatory acceptance scenario for eventual website
+
+Admin logs in with 2FA → Add Book → enters author/category/description/variants/prices → uploads cover and adds alt text → opening stock movement → Save Draft → private Preview → Publish → book, image, availability and correct price appear in Shop, Category, Search and chosen homepage areas without any SQL, CSV or deployment. A non-admin cannot access any of those editor actions. Admin can edit homepage hero/about/nav/footer the same way. Tests demonstrate this, not just screenshots.
+
+Start by following `prompts/00-kickoff.md` exactly.

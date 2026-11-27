@@ -1,0 +1,91 @@
+# 03. Architecture and conventions
+
+## Stack (approved baseline; anything else needs a plan and approval)
+| Layer | Choice |
+|---|---|
+| Framework | Next.js (App Router) with React and **TypeScript strict** |
+| Styling | Tailwind CSS driven by design tokens (CSS variables) |
+| Animation | Motion (Framer Motion) for component motion; CSS for simple effects |
+| Database | PostgreSQL (Supabase, **Singapore region**) |
+| ORM and migrations | Prisma **or** Drizzle (agent proposes one in M1 plan; owner approves) |
+| Validation | Zod |
+| Auth | Auth.js **or** Better Auth (agent proposes one in M4 plan; owner approves) |
+| Email | Resend or Postmark; templates with React Email |
+| SMS | Provider adapter (see `docs/07-integrations.md`) |
+| Storage | **Supabase Storage** is the proposed starting provider, integrated with Supabase Postgres; R2 behind an adapter if later approved. Media objects in storage, metadata in Postgres. |
+| Hosting | Vercel (production needs a paid plan once real orders arrive) |
+| Jobs | Vercel Cron calling secured route handlers; DB-backed queue for email/SMS |
+| Tests | Vitest (unit, integration), Playwright (end-to-end) |
+| Quality | ESLint, Prettier, TypeScript strict, GitHub Actions CI |
+| Errors and uptime | Sentry and an uptime monitor |
+
+Versions: latest stable at project start, pinned by the lockfile. Do not upgrade major versions without approval.
+
+## Folder structure
+```
+src/
+  app/
+    (shop)/              public storefront routes
+    (account)/           logged-in customer routes
+    admin/               protected admin-only content CMS, media, catalog, publishing and operations
+    api/                 webhooks (payments, courier), cron endpoints only
+  components/
+    ui/                  design-system components (Button, Input, Card...)
+    shop/                ProductCard, Price, FilterSidebar, CartDrawer...
+    admin/               accessible product editor, image picker, draft/preview/publish, orders and CMS forms
+  server/                ALL business logic. Pages call these, never the DB directly.
+    auth/  catalog/  pricing/  cart/  wishlist/  checkout/  orders/
+    inventory/  payments/  notifications/  reviews/  questions/
+    newsletter/  bestsellers/  promotions/  delivery/  shipments/
+    fraud/  audit/  settings/  search/  reports/
+    media/  cms/  publishing/  navigation/  admin-permissions/
+    db/                  database client, schema, migrations, seed
+  lib/                   helpers (money, dates, slugs, phone validation, rate limit)
+  emails/                email templates
+  styles/                tokens.css, globals (single Paper & Pine palette source)
+  config/                brand.ts, fonts.ts (centralized client-changeable identity)
+tests/                   unit/, integration/, e2e/
+docs/  prompts/  design/
+```
+Rules: pages and components import from `src/server` only through typed functions. Server functions validate input with Zod and return typed results. No business logic in components.
+
+## Conventions
+- IDs: UUID. Timestamps: UTC `timestamptz`. Money: integer `_poisha`.
+- Server mutations use Server Actions or route handlers, each with: auth check, permission check, Zod validation, rate limit (where public), audit log (admin), typed result `{ ok: true, data } | { ok: false, error }`.
+- Public routes query **only published** DB records via server services. On admin publish/price/stock/image/banner/category/page changes invalidate relevant caches using the version-correct Next.js API (see official docs; do not assume older `revalidateTag` signatures). Preview, cart, checkout, account and admin data must be fresh and not publicly cached.
+- Admin input workflow: admin creates draft → uploads approved media to storage → DB stores relationships → preview → publish → invalidate caches → storefront/search read current published record. No live content in hard-coded arrays, SQL scripts or mandatory CSV.
+- Only admins may mutate catalog/CMS/media. Authorized staff can perform specific fulfillment actions; all admin/server actions need server-side permission+2FA and audit records.
+- Phone numbers are normalized to `01XXXXXXXXX` (11 digits, Bangladesh mobile) and stored with a normalized form for matching.
+- Slugs: lowercase, hyphenated, unique; redirect when changed.
+- Logging: structured logs; never log passwords, OTPs, tokens, full payment payloads (store gateway payload in `payments`/`webhook_log`, not console).
+- Feature flags and modes: `PAYMENT_MODE`, `SMS_MODE`, `COURIER_MODE` = `sandbox` or `live`. Live mode requires explicit owner approval and a production environment.
+
+## Environments
+| Env | Purpose | Data |
+|---|---|---|
+| local | development | dev-only clearly labeled demo fixtures or an empty DB; admin creates data through UI |
+| staging | previews, owner testing, sandbox integrations | fake test data and/or owner-entered admin data; never production personal data |
+| production | real customers | **only genuine admin-entered and published content**; bootstrap settings/admin by approved secure procedure, never sample catalog |
+Each environment has its **own database** and its own secrets. Migrations run automatically in CI/deploy for staging and production **only after owner approval** for each release.
+
+## Background jobs
+| Job | Schedule | Purpose |
+|---|---|---|
+| `notifications.process` | every minute | send queued email/SMS with retries |
+| `orders.release-unpaid` | every 5 minutes | cancel unpaid online orders past reservation expiry; return stock |
+| `bestsellers.compute` | daily (or weekly) | write `bestseller_snapshots` |
+| `sales.activate-expire` | every minute | (optional) cache invalidation at campaign start/end |
+| `carts.cleanup` | daily | remove old guest carts |
+| `otp.cleanup` | daily | remove expired OTPs and tokens |
+All job endpoints require `CRON_SECRET`.
+
+## Caching and images
+- Images: files go to guarded object storage through admin upload flow, while `media_assets` in PostgreSQL stores metadata/path/alt/usage. Serve optimized WebP/AVIF when supported; covers suggested 2:3. Do not store binary images in DB; reject unauthorized upload attempts.
+- Implement owner-controlled media library, draft-vs-public asset rules, integrity checks, orphan cleanup and revalidation as specified in `docs/11-admin-cms-and-media.md`.
+- Revalidate by tag when products, prices, stock, banners or collections change.
+
+## Environment variables
+See `.env.example` (names only). The app validates variables required **for the enabled feature/provider/environment** at startup with Zod and refuses to boot in staging/production when required ones are missing. Do not demand live-payment credentials while only sandbox COD is enabled. Storage service credentials are server-only.
+
+## Dependency policy
+Prefer few, well-maintained packages. Every new dependency needs: name, reason, license, size, and owner approval in a plan. Run the package audit in CI.

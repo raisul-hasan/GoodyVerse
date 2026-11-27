@@ -1,0 +1,3 @@
+# 09. Client requests a new palette or fonts (copy when needed)
+
+The Goody Verse client requests a brand adjustment. Read `AGENTS.md`, `docs/05-design-system.md`, `docs/12-visual-direction-and-motion.md` and `docs/DECISIONS.md`. Current **starter** is Paper & Pine with Fraunces and DM Sans. Do NOT rewrite product/catalog logic or alter database data. Propose a **token/font-only** change plan with color values, central files touched, contrast results, sample Home/Shop/Product/Admin previews at mobile and desktop, font-loading/performance implications and rollback. Ask me which client-requested values remain unknown. Wait for `APPROVED` before changing tokens or fonts; wait for `ACCEPTED` before treating it as the new baseline.

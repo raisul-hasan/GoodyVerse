@@ -1,0 +1,79 @@
+# OWNER INPUTS (merchant-specific facts; agents ask when needed for the dependent milestone)
+
+Never write passwords, API keys or secrets in this file. Secrets go in `.env.local` or the hosting dashboard only.
+
+## 1. Business identity
+- Shop name (exactly as on the trade license):
+- Brand name shown on the site: Goody Verse
+- Tagline: Books and stationery for people who write in the margins.
+- Shop address (Banglabazar):
+- Public phone number:
+- WhatsApp number (optional):
+- Public email address (orders / support):
+- Facebook page URL:
+- Instagram URL:
+- Messenger or WhatsApp chat link:
+- Opening hours (for the Contact page):
+- Google Maps link:
+- Trade license no. / TIN / BIN-VAT (for invoices; confirm what must print):
+
+## 2. Domain and accounts (tick when done; never paste credentials)
+- [ ] Domain chosen: ______  registered: [ ]
+- [ ] GitHub private repo created
+- [ ] Vercel account    - [ ] Supabase project (Singapore)    - [ ] Cloudflare (DNS, storage)
+- [ ] Email sending service account (Resend / Postmark / other: ____)
+- [ ] SMS provider account (name: ____)   masking sender ID applied: [ ] approved: [ ]
+- [ ] SSLCommerz sandbox account   - [ ] SSLCommerz live application submitted   - [ ] live approved
+- [ ] Courier account(s): ____________   API access: [ ]
+- [ ] Google Cloud OAuth app   - [ ] Meta developer app (Facebook login + Pixel)
+- [ ] Google Analytics 4   - [ ] Search Console   - [ ] Sentry   - [ ] Uptime monitor
+
+## 3. Design decisions — STARTER ALREADY SELECTED BY OWNER REQUEST
+- **Selected temporary/client-changeable preset:** **Paper & Pine** (warm light ivory `#F8F7F2`, forest green `#245340`, charcoal `#1E2923`; full values in `docs/05-design-system.md`). No need to ask for a new palette at kickoff.
+- **Selected fonts:** **Fraunces** (headings), **DM Sans** (body and UI). Centralized in one font module so client can change them later.
+- **Theme:** one light theme by default; dark mode **not required** for v1.
+- Client change request later? colors ______ / fonts ______ / other ______ (leave blank until client supplies)
+- Logo files available (SVG/PNG): yes / no / to be designed (choose before final launch)
+
+## 4. Business values (these override the defaults in docs/02-business-rules.md)
+- Delivery fee and days **inside Dhaka**: Tk 60, 1-2 days (from the design; confirm)
+- Delivery fee and days **outside Dhaka**: ______
+- Any remote-area surcharge: ______
+- Free delivery above Tk: ______ (or none)
+- Cash on Delivery available in all zones: yes / no
+- Free bookmark rule: which orders qualify? ______ (default: every order while the promotion is active, one per order)
+- Gift product (SKU) and how many in stock: ______
+- Promotion start and end dates: ______
+- First order number: GV-______
+- Low-stock warning threshold (copies): 5 (confirm)
+- Max quantity per item per order: 10 (confirm)
+- High-value COD threshold requiring prepayment or call: Tk ______
+- Bestsellers include stationery or books only: ______
+- VAT: prices include VAT? yes / no. Show VAT line on invoice? yes / no
+- Return window and rules (design says 7 days if damaged or wrong): ______
+- Who pays return shipping: ______
+- Refund methods offered: ______
+
+## 5. Content
+- About page story (or "agent drafts, owner edits"):
+- FAQ questions and answers (or "agent drafts"):
+- Policy pages: lawyer-checked? yes / no
+- Number of products to load at launch: ______
+- **Product entry:** through **Admin → Add Product** (required). No spreadsheet needed. Optional CSV bulk import desired later? yes / no / undecided.
+- Product photos ready for **direct admin upload**: yes / no (images stored in media storage, references in DB)
+- "Our books quality" video ready: yes / no
+- Real review or quote for the home page (with permission): ______
+
+## 6. Operations
+- Who confirms COD orders by phone:
+- Who packs orders:
+- Courier pickup arrangement:
+- Who will hold the first **admin-only content publishing** account (do not enter credentials here):
+- Optional fulfillment staff (name, delegated order permissions only; never content publishing):
+
+## 7. Admin and publishing preferences (technical defaults already selected)
+- Preferred initial media provider: Supabase Storage (proposed; confirm at M0, or request R2): ______
+- Image size policy: 10 MB per image suggested; approve/change before M6: ______
+- Homepage imagery/brand photography ready to upload from admin: yes / no
+- Do you want client theme settings editable **in admin** later? Optional phase-2 feature, NOT necessary for initial development: yes / no / decide later
+- **Confirmed workflow:** administrator creates all products, descriptions, covers, prices, variants, stock movements and website content via `/admin`; publish to the DB-backed public site; no manual SQL or required CSV. This was requested by the owner on 2026-11-23.
