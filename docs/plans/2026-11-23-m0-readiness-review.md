@@ -2,8 +2,10 @@
 
 **Date:** 2026-11-23 (Asia/Dhaka)
 **Milestone:** M0 only; supplemental review of an already accepted milestone
-**Branch:** `feat/m0-readiness-review` (proposed; not created; this folder is not a Git repository)
-**Status:** DRAFT (waiting for owner approval; implementation has not started)
+**Branch:** `feat/m0-readiness-review` (created 2026-11-27)
+**Status:** EXECUTED (documentation verified; waiting for owner `ACCEPTED`)
+**Owner approval:** Explicit `APPROVED` reply in this conversation on 2026-11-23
+**Execution resumed:** 2026-11-27 (Asia/Dhaka), after the owner created the repository
 
 ## 1. Goal
 
@@ -29,7 +31,7 @@ On 2026-11-23 the owner explicitly confirmed that earlier approval happened and 
 - Changes to business rules, security/permissions logic, design tokens/fonts, historical plans, or the roadmap.
 - Advancing any milestone beyond this supplemental M0 review.
 
-**Execution prerequisite:** Read-only Git commands report that `G:\GoodyVerse` is not a repository. Drafting this explicitly requested plan is permitted now. Before post-approval documentation edits/commits, the owner must identify the intended existing checkout, or approve a separate repository-setup plan. Stop at that boundary rather than initialize M1 implicitly. If another checkout differs from this kit, reread its instructions and amend this plan before changing it.
+**Execution prerequisite:** At drafting time, read-only Git commands reported that `G:\GoodyVerse` was not a repository. Drafting the explicitly requested plan was permitted, but post-approval documentation edits/commits had to wait for an existing checkout or a separately approved setup task. **Resolved 2026-11-27:** the owner created the repository at the same path and supplied its status. Read-only checks confirmed root `G:/GoodyVerse`, initial commit `d1dfe75`, branch `main` tracking `origin/main`, and no tracked/staged changes. The only untracked file was `.env.example`; it remains outside this task. The approved feature branch was then created. This agent did not initialize the repository or change its remote/configuration.
 
 ## 3. Files
 
@@ -120,17 +122,21 @@ Later plans must validate variables only for enabled features. The local M1 shel
 - **Git checks after the checkout prerequisite:** Capture actual `git diff --check` and staged-file results, inspect the four allowed paths, and verify no unrelated file enters the commit.
 - **Manual checks for the owner:** Open this plan in the editor, review scope/files/commands, compare the technical proposals and gaps against the linked sources, and confirm that approval authorizes documentation only. After execution, open `docs/m0-readiness-review.md`, `docs/PROGRESS.md`, and `docs/DECISIONS.md`. There is no application URL or UI to click in M0.
 
+**Execution observations, 2026-11-27:** Git initially could not create the feature-branch lock file because the sandbox grants read-only access to `.git`. A scoped execution escalation for the already approved `git switch -c feat/m0-readiness-review` succeeded. No plan scope or Git configuration was changed. Sandboxed read-only Git commands also warn that the global ignore file is inaccessible; the four explicit documentation paths are used for staging. These are tooling observations, not application-test failures.
+
+**Documentation verification result, 2026-11-27:** Passed the ordered plan/report section checks, 21-source and 11-screenshot inventories, M0-M24 coverage, historical milestone-table equality and decisions-prefix preservation, allowed-path/whitespace checks, report-to-plan link and absence-of-app check. `git diff --check` exited 0 with no whitespace errors. Actual output is recorded in `docs/m0-readiness-review.md` section 4. The repository's existing line-ending settings produce LF-to-CRLF notices; no setting was changed. Git staging is restricted to the four explicit section 3 files and verified before commit.
+
 ## 11. Acceptance criteria
 
-- [ ] Owner has replied `APPROVED` to this supplemental M0 plan; execution stayed within it or an explicitly approved amendment.
-- [ ] Historical M0 acceptance and M1 status are preserved, as the owner instructed on 2026-11-23; this session is clearly labeled a supplemental M0 review.
-- [ ] The complete source inventory and 11 visual references are accounted for.
-- [ ] Paper & Pine, centralized Fraunces/DM Sans and motion tokens, mobile accessibility, and admin-first content are accurately understood without reopening those selected defaults.
-- [ ] ORM/auth/storage recommendations explain alternatives and safeguards; they do not claim package compatibility or installation approval without verification.
-- [ ] Conflicts, technical gaps, business uncertainties, and M0-M24 dependencies have explicit owners/gates; no unrelated future business answer blocks M1 local scaffolding.
-- [ ] No app code, package/configuration/environment/DB change, external connection, resource provisioning, deployment, or real message occurred.
-- [ ] Intended Git checkout is resolved before documentation implementation, feature-branch discipline is followed, and actual documentation verification results are reported honestly.
-- [ ] The report and append-only memory entries are complete; automated app checks are marked not applicable with the reason.
+- [x] Owner has replied `APPROVED` to this supplemental M0 plan; execution stayed within it or an explicitly approved amendment.
+- [x] Historical M0 acceptance and M1 status are preserved, as the owner instructed on 2026-11-23; this session is clearly labeled a supplemental M0 review.
+- [x] The complete source inventory and 11 visual references are accounted for.
+- [x] Paper & Pine, centralized Fraunces/DM Sans and motion tokens, mobile accessibility, and admin-first content are accurately understood without reopening those selected defaults.
+- [x] ORM/auth/storage recommendations explain alternatives and safeguards; they do not claim package compatibility or installation approval without verification.
+- [x] Conflicts, technical gaps, business uncertainties, and M0-M24 dependencies have explicit owners/gates; no unrelated future business answer blocks M1 local scaffolding.
+- [x] No app code, package/configuration/environment/DB change, external connection, resource provisioning, deployment, or real message occurred during approved documentation execution.
+- [x] Intended Git checkout is resolved before documentation implementation, feature-branch discipline is followed, and actual documentation verification results are reported honestly.
+- [x] The report and append-only memory entries are complete; automated app checks are marked not applicable with the reason.
 - [ ] Owner replies `ACCEPTED` to this supplemental task's report. No later task starts without the owner selecting it and approving its own plan.
 
 ## 12. Rollback
@@ -153,7 +159,7 @@ The 21 pre-existing Markdown documents under `docs/` were read in full:
 
 Also reviewed: root `AGENTS.md`, `START-HERE.md`, `README.md`, `CLAUDE.md`, `.gitignore`, `.cursor/rules/goody-verse.mdc`, `prompts/00-kickoff.md`, `design/reference/README.md`, and `design/brand/tokens.reference.css`. The brand reference agrees with the canonical starter color/motion values. No environment file was opened, and no secret was requested.
 
-The current folder contains the specification kit and reference assets; the inspected file inventory contains no application source, package manifest/lockfile, or test configuration. Git commands fail because this folder has no repository. This is an observation about this checkout, not a claim that earlier approved work never happened elsewhere. The owner confirmed the saved historical milestone status should be preserved.
+At the initial 2026-11-23 review, the folder contained the specification kit and reference assets, with no application source, package manifest/lockfile, test configuration or Git repository. This was an observation about the supplied kit, not a claim that earlier approved work never happened elsewhere. The owner confirmed the saved historical milestone status should be preserved. On 2026-11-27 the owner-created Git repository was verified as described in section 2; no application implementation is part of this supplemental review.
 
 ### 13.2 Understanding of the finished system
 
@@ -187,7 +193,7 @@ All screenshots are desktop references. Their near-black colors and gray cover b
 
 | Finding | Proposed handling; no silent implementation | Resolve before |
 |---|---|---|
-| Historical M0 is Accepted and M1 In progress, although plans still say Draft and this folder has no Git/app | Owner has resolved the status question: preserve it. Append this session's review separately; identify the actual checkout before commits. Do not infer new permission from either draft. | Post-approval documentation execution / M1 |
+| Historical M0 is Accepted and M1 In progress, although the earlier plans still say Draft and the supplied kit had no Git/app | Owner resolved the status question: preserve it. The owner-created checkout was verified on 2026-11-27. Append this review separately and do not infer new permission from either earlier draft. | Checkout gate resolved; historical status preserved |
 | Earlier M0 draft says no installs but lists installation, initialization, environment and service work; its acceptance wording also conflates approval with moving milestones | This supplemental plan explicitly excludes those commands. Keep old files/history intact. Fresh milestone plans must separate `APPROVED`, report, `ACCEPTED`, and selection of the next task. | Any execution |
 | Earlier M1 draft specifies Next.js 14/Node 20-era commands, unverified flags/sizes, theme/components/helpers/protection outside basic scaffolding, and automatic workaround suggestions | Revalidate a new or amended M1 plan against current official docs; do not copy commands, silently fix audits, bypass peer checks, or implement auth in scaffold. Exact theme/components belong in M2; business logic in its own milestone. | M1 |
 | Current tools and adapters can have incompatible major versions | Select a supported runtime and compatible pinned stable framework/ORM/auth versions together; measure dependencies. Local Node v22.18.0 is observed, not certified as the final target. Supabase has ended Node 20 SDK support. | M1/M3/M4 |
@@ -229,7 +235,7 @@ Public documentation was reviewed on 2026-11-23. Version-specific implementation
 
 ### 13.6 Merchant decisions needed progressively
 
-**Required now:** No delivery, VAT, contact, gift, courier or payment credential is needed to complete this M0 plan. Approve or adjust this documentation review. The earlier status question has already been answered: preserve historical status. The intended Git checkout is a technical execution prerequisite, not a request for merchant credentials.
+**M0 decision state:** No delivery, VAT, contact, gift, courier or payment credential is needed for this documentation review. The owner approved this plan and instructed us to preserve historical status. The intended Git checkout prerequisite was resolved on 2026-11-27. Business uncertainties below remain open until their dependent milestones; this task's report still requires `ACCEPTED`.
 
 | Gate | Owner-specific facts/decisions to request then | Safe proposed handling until answered |
 |---|---|---|
@@ -282,11 +288,11 @@ Cross-cutting requirements are not deferred merely because a later milestone nam
 
 ## 14. Owner decision
 
-- [ ] APPROVED
+- [x] APPROVED — explicit owner reply on 2026-11-23; execution resumed 2026-11-27 after repository setup by the owner
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
 
-Approval covers only the documentation work in this plan. It does not authorize M1, install packages, connect services, alter business/security/design rules, or resolve an unanswered business value by accepting a default. The Git prerequisite in section 2 remains necessary before execution.
+Approval covers only the documentation work in this plan. It does not authorize M1, install packages, connect services, alter business/security/design rules, or resolve an unanswered business value by accepting a default. The Git prerequisite in section 2 is resolved. No amendment or additional implementation scope was approved or used. Owner acceptance of the supplemental task is pending.
 
 ## 15. Admin-first content and visual impact (required for relevant tasks)
 

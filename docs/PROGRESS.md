@@ -1,9 +1,11 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** none
-**Active branch:** none
-**Active agent:** none
-**Last updated:** (date)
+**Active task:** Supplemental M0 readiness review (documentation complete; awaiting owner ACCEPTED)
+**Active branch:** feat/m0-readiness-review
+**Active agent:** Codex (single agent)
+**Last updated:** 2026-11-27 (Asia/Dhaka)
+
+The milestone table below preserves earlier owner-approved history. The owner explicitly confirmed on 2026-11-23 that M0 acceptance and M1 status must remain unchanged. The active supplemental M0 task does not advance M1.
 
 ## Milestone status
 
@@ -37,8 +39,20 @@
 
 ## Task log (newest first)
 
-(Agents add an entry per task: date, task, branch, what changed, test results, open issues.)
+### 2026-11-27 — Supplemental M0 readiness review
+
+- Plan: `docs/plans/2026-11-23-m0-readiness-review.md`; owner replied `APPROVED` on 2026-11-23.
+- Branch: `feat/m0-readiness-review`, based on the owner-created initial specification commit `d1dfe75`.
+- The owner created the local/GitHub repository independently. This agent verified the local checkout and resumed only the approved documentation task; no repository initialization, remote/configuration change, push or M1 implementation was performed by this agent.
+- Finalized system understanding, all 11 screenshot reviews, technical recommendations, gap/risk register, progressive owner-input gates and M0-M24 dependencies in the plan; the report is `docs/m0-readiness-review.md`.
+- Review inventory: all 21 Markdown documents that predated the supplemental plan, the entry instructions and all 11 original screenshots. Paper & Pine, Fraunces/DM Sans, purposeful reduced-motion-safe interactions and admin-first content remain the selected direction.
+- Verification passed: 15 plan sections; 8 report sections plus admin/publishing/branding verification; inventory of 21 pre-existing Markdown documents and 11 screenshots; M0-M24 coverage; exact historical milestone-table preservation and unchanged decisions prefix; allowed-file/whitespace checks; report link; absent-application confirmation; `git diff --check` exit 0. Application lint/type-check/unit/integration/end-to-end checks are not applicable because no application project/test harness is present.
+- Existing `.env.example` is untracked and outside scope. Its contents have not been read, changed, staged or committed by this agent.
+- Outcome: documentation complete, awaiting owner `ACCEPTED`. Commit scope is limited to the plan, report, progress and decisions files. The owner must select the next task separately; no push, merge or M1 implementation is authorized by this outcome.
 
 ## Open issues and blockers
 
-(none yet)
+- Repository prerequisite for this supplemental task is resolved; the local checkout is `G:\GoodyVerse`.
+- Business facts marked unconfirmed remain unconfirmed. Their dependent milestone gates are listed in section 13.6 of the plan; they do not block local M1 planning/scaffolding by themselves.
+- A fresh or amended M1 plan must resolve the earlier draft's scope/version/command issues and receive approval before any further scaffold work. Historical M1 In progress status is not new implementation authorization.
+- No app exists to validate the future admin-to-public acceptance scenarios yet; those remain explicit implementation/test gates.
