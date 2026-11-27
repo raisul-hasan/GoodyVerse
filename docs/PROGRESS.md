@@ -1,11 +1,11 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** M1 scaffold/tooling planning (selected by owner; implementation not yet approved)
-**Active branch:** feat/m0-readiness-review
+**Active task:** M1 local scaffold (local checks passed; awaiting feature-push/CI approval)
+**Active branch:** feat/m1-local-scaffold
 **Active agent:** Codex (single agent)
-**Last updated:** 2026-11-27 (Asia/Dhaka)
+**Last updated:** 2026-11-28 (Asia/Dhaka)
 
-The milestone table below preserves earlier owner-approved history. The owner explicitly confirmed on 2026-11-23 that M0 acceptance and M1 status must remain unchanged. The supplemental M0 review was accepted on 2026-11-27; M1 is now selected for planning and needs a new approved implementation plan. The branch above records the current checkout while the M0 acceptance is committed.
+The milestone table below preserves earlier owner-approved history. The owner explicitly confirmed on 2026-11-23 that M0 acceptance and M1 status must remain unchanged. The supplemental M0 review was accepted on 2026-11-27. The new M1 plan and its separate environment-example/download permissions were approved on 2026-11-27; implementation is in progress on the feature branch above.
 
 ## Milestone status
 
@@ -39,6 +39,25 @@ The milestone table below preserves earlier owner-approved history. The owner ex
 
 ## Task log (newest first)
 
+### 2026-11-28 — M1 implementation resumed
+
+- Owner explicitly approved Amendment 1: TypeScript 6.0.3 and compatible ESLint 9.39.5; strict checking and all other scope retained.
+- Prior `.env.example` review/update and npm/official Playwright download approvals persist. Only `.env.example` exists at the root; other environment files remain unread and absent from the observed filename inventory.
+- Implementing the exact-version local shell, configuration validation and quality tooling on `feat/m1-local-scaffold`. Tests/install results will be recorded when actually run. No remote CI, push, merge or deployment is authorized.
+- Local scaffold committed as `1ef8abf`. Final local results: lint exit 0; format check passed; strict type-check exit 0 (`skipLibCheck=false`, `allowJs=false`); 14 unit tests passed; production build succeeded; 24 browser tests passed in Chromium/Firefox/WebKit at desktop and 360px with reduced motion; audit found 0 vulnerabilities; dev HTTP 200 and invalid-startup redaction checks passed.
+- WebKit's two initial keyboard failures were fixed in the app with an explicit skip-link tabindex; the tests were retained. Next's default agent-rule generator temporarily rewrote `AGENTS.md` during a dev smoke; it was disabled with `agentRules:false`, the exact original instructions were restored, and preservation was verified. Fresh route-type generation before type-check avoids duplicate dev/build declarations while checking app/tests and the current generated validator.
+- `.env.example` was privately reviewed/updated and committed under its separate permission; no values were printed, and no other environment file was read. The preparation screen has no fake catalog, no auth/privileged endpoints and no new design tokens/fonts.
+- Report: `docs/reports/2026-11-27-m1-local-scaffold.md`. M1 remains In progress until a separately authorized feature push produces a real green CI run and the owner accepts the final report. No M2 work begins.
+
+### 2026-11-27 — M1 local scaffold (in progress)
+
+- Approved plan: `docs/plans/2026-11-27-m1-local-scaffold.md`.
+- Branch: `feat/m1-local-scaffold`, based on accepted M0 commit `8e4cc5c`; main unchanged.
+- Separate explicit owner approval covers reviewing/updating the existing `.env.example` without printing values or reading other environment files, and npm/official Playwright downloads.
+- Filename-only inventory found no other environment files at the root. Private example review found only empty/recognized harmless defaults after comments were stripped; no values were printed or changed during review.
+- Direct dependency metadata has been verified before installation and recorded in `docs/DEPENDENCIES.md`. The original TypeScript 7 pin conflicts with the official lint toolchain's `>=4.8.4 <6.1.0` peer range. Plan Amendment 1 proposes TypeScript 6.0.3 and records compatible ESLint 9.39.5; explicit owner approval is required before proceeding. No package installation, application source, build/test result or remote CI pass is claimed yet.
+- No push, merge, deployment, paid resource or live provider action is authorized.
+
 ### 2026-11-27 — Supplemental M0 readiness review
 
 - Plan: `docs/plans/2026-11-23-m0-readiness-review.md`; owner replied `APPROVED` on 2026-11-23.
@@ -54,5 +73,5 @@ The milestone table below preserves earlier owner-approved history. The owner ex
 
 - Repository prerequisite for this supplemental task is resolved; the local checkout is `G:\GoodyVerse`.
 - Business facts marked unconfirmed remain unconfirmed. Their dependent milestone gates are listed in section 13.6 of the plan; they do not block local M1 planning/scaffolding by themselves.
-- A fresh or amended M1 plan must resolve the earlier draft's scope/version/command issues and receive approval before any further scaffold work. Historical M1 In progress status is not new implementation authorization.
-- No app exists to validate the future admin-to-public acceptance scenarios yet; those remain explicit implementation/test gates.
+- The new M1 scope, separate environment/tool-download permissions and Plan Amendment 1 are approved. All local checks passed. Remote feature-push/CI authorization is required before the CI-green M1 exit gate can be checked; no push, merge or deployment occurred.
+- Admin-to-public, commerce and final visual acceptance scenarios remain later milestones; M1 is only a preparation shell and quality foundation.

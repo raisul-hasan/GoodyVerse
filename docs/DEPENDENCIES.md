@@ -1,0 +1,50 @@
+# Dependency inventory — M1 metadata preflight
+
+Checked 2026-11-27 using read-only `npm view` metadata from the npm registry. The owner approved Plan Amendment 1 on 2026-11-28; installation now proceeds with the exact releases below. These are registry-reported package unpacked sizes, not compressed downloads, browser bundle sizes or complete dependency trees.
+
+| Direct package | Exact release | License | Unpacked bytes | Scope / state |
+|---|---|---|---:|---|
+| next | 16.4.6 | MIT | 192293410 | Runtime; approved pin |
+| react | 19.3.1 | MIT | 178663 | Runtime; approved pin |
+| react-dom | 19.3.1 | MIT | 8067632 | Runtime; React peer ^19.3.1 |
+| zod | 4.6.7 | MIT | 6148944 | Runtime; resolved within approved family |
+| server-only | 0.0.1 | MIT | 611 | Runtime; approved pin |
+| typescript | 6.0.3 | Apache-2.0 | 24346827 | Development; approved Amendment 1 |
+| @types/node | 22.20.7 | MIT | 2439812 | Development; matches runtime major |
+| @types/react | 19.3.3 | MIT | 408472 | Development |
+| @types/react-dom | 19.3.0 | MIT | 32862 | Development; @types/react peer ^19.3.0 |
+| tailwindcss | 4.3.5 | MIT | 787200 | Development; approved pin |
+| @tailwindcss/postcss | 4.3.5 | MIT | 101328 | Development; matches Tailwind |
+| postcss | 8.5.34 | MIT | 221407 | Development; satisfies Vite dependency ^8.5.33 |
+| eslint | 9.39.5 | MIT | 3008896 | Development; compatible stable selection |
+| eslint-config-next | 16.4.6 | MIT | 22082 | Development; matches Next |
+| prettier | 3.10.1 | MIT | 11442158 | Development |
+| eslint-config-prettier | 10.1.9 | MIT | 59099 | Development; ESLint peer >=7 |
+| vitest | 5.1.2 | MIT | 2903430 | Development; approved pin |
+| vite | 8.4.0 | MIT | 2497515 | Development; required Vitest peer |
+| @playwright/test | 1.65.1 | Apache-2.0 | 28542 | Development; browser/core downloads additional |
+
+## Compatibility evidence
+
+- Node 22.18.0 and npm 11.6.1 are installed; no runtime/global tool was changed.
+- Next 16.4.6 requires Node >=20.9.0 and accepts React/React DOM ^19; React DOM 19.3.1 requires React ^19.3.1.
+- Vitest 5.1.2 requires Node ^22.12.0, ^24 or >=26, with Vite ^6.4, ^7 or ^8. Vite 8.4.0 accepts Node >=22.12.0. The selected runtime satisfies these constraints.
+- Next's lint config declares `typescript-eslint@^8.56.0`; observed latest within that family is 8.74.0, supporting TypeScript `>=4.8.4 <6.1.0`. The approved TypeScript 7.0.2 pin therefore fails preflight. Proposed TypeScript 6.0.3 meets the range and its Node requirement is >=14.17.
+- Observed `eslint-plugin-react@7.37.5` accepts ESLint ^9.7 but not 10. ESLint 9.39.5 meets that peer range and the Next lint config's >=9 requirement. Its engine accepts the installed runtime.
+- TypeScript 7.0.2 metadata was verified (Apache-2.0; 2,497,498 unpacked bytes for its wrapper); that release will not be installed without resolving the peer incompatibility. Plan Amendment 1 explicitly proposes the earlier supported compiler and its larger footprint.
+
+## Installation and local verification — 2026-11-28
+
+- Installation: `added 478 packages, and audited 485 packages in 2m`; no peer overrides or audit fixes were used. All 19 direct dependencies match the exact manifest versions.
+- `npm audit --audit-level=high`: **found 0 vulnerabilities**.
+- Lockfile: 485 package records including the root; the 484 dependency records have declared licenses. The license inventory is MIT (386), Apache-2.0 (38), LGPL-3.0-or-later (10), Apache-2.0 AND LGPL-3.0-or-later AND MIT (1), Apache-2.0 AND LGPL-3.0-or-later (3), BlueOak-1.0.0 (3), 0BSD (2), ISC (16), Python-2.0 (1), MPL-2.0 (13), CC-BY-4.0 (1), BSD-2-Clause (7), BSD-3-Clause (2), CC0-1.0 (1). This includes platform-optional records, not just installed packages. Preserve vendor notices and review redistribution obligations when packaging for deployment; there is no deployment in M1.
+- Local `npm ls --depth=0` reports all selected direct versions. It also labels optional `@emnapi/runtime@1.11.3` and `@img/sharp-wasm32@0.35.5` as extraneous. Both are present in the lockfile; their licenses are MIT and Apache-2.0 AND LGPL-3.0-or-later AND MIT respectively. They are not unapproved direct dependencies. No pruning/deletion was performed.
+- Measured installed `node_modules`: **516,527,933 bytes**. This is disk footprint, not browser JavaScript.
+- Downloaded browser artifacts: Chromium 1255, Chromium headless shell 1255, Firefox 1572, WebKit 2388, FFmpeg 1013 and Winldd 1007. Their measured combined disk footprint is **1,332,489,890 bytes**, below the approved 3 GiB ceiling.
+- Lint, formatting, strict type-check with library declaration checks, production build, 14 unit tests and 24 built-app browser tests pass. The real development smoke and invalid-startup redaction checks also pass. See the M1 report for the actual summaries.
+- Installer warning: ESLint 9.39.5 is deprecated/out of support upstream. This exact version was approved because the selected React plugin's peer range does not accept ESLint 10. No advisory was reported by the audit; re-evaluate the toolchain before upgrades/production hardening. No rule or audit was disabled.
+- GitHub CI is configured but has **not run**; no push is authorized yet.
+
+## CI source pins
+
+Verified against the official release/commit pages on 2026-11-28: [checkout v4.2.2](https://github.com/actions/checkout/commit/11bd71901bbe5b1630ceea73d27597364c9af683) and [setup-node v4.4.0](https://github.com/actions/setup-node/commit/49933ea5288caeca8642d1e84afbd3f7d6820020). The workflow uses these immutable SHAs with read-only contents permission and no persisted checkout credential. It activates npm 11.6.1 on the disposable runner to match the approved local package-manager version; the bundled npm in Node 22.18.0 is older. No local global tool was changed.

@@ -65,3 +65,9 @@ Cloudflare Turnstile (or similar) on contact, question, review and registration 
 
 ## 9. Monitoring
 Sentry for errors (scrub personal data), an uptime monitor with alerts to the owner's phone, and platform logs.
+
+## 10. M1 development tool downloads (owner approved)
+
+On 2026-11-27 the owner separately approved npm package metadata/package downloads and official Playwright browser downloads for the M1 local scaffold. Sources are `registry.npmjs.org`, `cdn.playwright.dev`, `playwright.download.prss.microsoft.com` and their official documented download redirects. npm dependency audit may send the dependency inventory to its registry audit endpoint. Packages remain exact-version/lockfile pinned under the M1 plan; unexpected additional downloader services require review before use.
+
+This permission does not authorize paid resources, deployments, live integrations, real messages or Git pushes. The GitHub Actions workflow is prepared locally; its remote execution and official action/Node tool downloads require the separate reviewed feature-push/CI permission described in the M1 plan.
