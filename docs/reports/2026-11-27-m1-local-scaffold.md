@@ -5,7 +5,7 @@
 **Date:** 2026-11-28 (Asia/Dhaka)
 **Code commit:** `1ef8abf`
 **CI-tested commit:** `ac746d63bcbd0f71c9c2ff8d126d8c7c14be2156`
-**Status:** Local checks and GitHub CI passed; awaiting owner `ACCEPTED`.
+**Status:** ACCEPTED by the owner on 2026-11-28 (explicit `Accepted` reply); local checks and GitHub CI passed.
 
 ## 1. What was done (plain language)
 
@@ -85,7 +85,7 @@ The code/workflow needed no remote fixes, reruns or weakened checks. This final 
 
 ## 6. Known issues and shortcuts
 
-- Remote GitHub checks passed for the exact approved commit. M1 remains awaiting owner acceptance; this does not authorize M2, merging or deployment.
+- Remote GitHub checks passed for the exact approved commit, and the owner accepted M1. This does not authorize M2, merging or deployment.
 - ESLint 9.39.5 is deprecated/out of support upstream; it is the approved compatible choice for the current React lint plugin. Audit reports zero vulnerabilities. Revisit tooling compatibility in later maintenance/hardening; no forced upgrade or check disabling occurred.
 - npm labels two optional native/WASM packages extraneous in the local tree; both are lockfile-recorded. No unapproved direct dependency or destructive pruning was introduced. Transitive licenses and disk footprints are recorded in the inventory, including native-library notices to preserve for later deployment packaging.
 - Browser artifacts use 1,332,489,890 bytes, within the approved 3 GiB budget; installed `node_modules` uses 516,527,933 bytes. These are disk sizes, not browser bundle sizes.
@@ -95,7 +95,7 @@ The code/workflow needed no remote fixes, reruns or weakened checks. This final 
 
 ## 7. Proposed next step
 
-Owner reviews the successful GitHub run and this report, then replies `ACCEPTED` or requests fixes. After acceptance, separately confirm M2 planning for the approved Paper & Pine tokens, fonts and responsive components. No merge, deployment or further milestone implementation starts automatically.
+The owner accepted the successful GitHub run and this report on 2026-11-28. Await separate confirmation of the next task; proposed next is M2 planning for Paper & Pine tokens, fonts and responsive components. No merge, deployment or further milestone implementation starts automatically.
 
 ## 8. Docs updated
 
@@ -112,4 +112,4 @@ Owner reviews the successful GitHub run and this report, then replies `ACCEPTED`
 - Visual tokens/fonts: unchanged and deferred to M2; no custom design constants introduced. Mobile/keyboard/reduced-motion behavior of the semantic shell passed the browser checks.
 - No SQL/CSV/data-entry/deployment was needed for the local scaffold. The future merchant workflow remains admin-first.
 
-**Reply `ACCEPTED` to mark this done, or tell me what to fix.**
+**Owner sign-off:** `Accepted`, received 2026-11-28. M1 is accepted.

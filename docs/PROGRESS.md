@@ -1,18 +1,18 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** M1 local scaffold (local checks and GitHub CI passed; awaiting owner ACCEPTED)
+**Active task:** None — M1 accepted; awaiting owner selection of the next task
 **Active branch:** feat/m1-local-scaffold
-**Active agent:** Codex (single agent)
+**Active agent:** None
 **Last updated:** 2026-11-28 (Asia/Dhaka)
 
-The milestone table below preserves earlier owner-approved history. The owner explicitly confirmed on 2026-11-23 that M0 acceptance and M1 status must remain unchanged. The supplemental M0 review was accepted on 2026-11-27. The new M1 plan and its separate environment-example/download permissions were approved on 2026-11-27; implementation is in progress on the feature branch above.
+The milestone table preserves earlier M0 history. The owner accepted supplemental M0 on 2026-11-27 and explicitly accepted the completed M1 report on 2026-11-28 after local and remote checks passed. M1's status below now reflects that new sign-off. The branch above is the retained local checkout; no next milestone has been selected or started.
 
 ## Milestone status
 
 | ID | Milestone | Status | Accepted on |
 |---|---|---|---|
 | M0 | Owner inputs and readiness | Accepted | 2026-11-23 |
-| M1 | Project scaffold and tooling | In progress | |
+| M1 | Project scaffold and tooling | Accepted | 2026-11-28 |
 | M2 | Design tokens, fonts, responsive components | Not started | |
 | M3 | Database, media storage foundation, safe fixtures | Not started | |
 | M4 | Customer auth core | Not started | |
@@ -38,6 +38,13 @@ The milestone table below preserves earlier owner-approved history. The owner ex
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-11-28 — M1 accepted by owner
+
+- Owner replied `Accepted` after reviewing the successful CI/report summary. M1 is accepted; its plan and report record the sign-off.
+- Local checks and GitHub run [46072496982](https://github.com/raisul-hasan/GoodyVerse/actions/runs/46072496982) passed for the reviewed code. This acceptance update changes documentation only; no application tests are rerun for sign-off text.
+- M2 remains Not started. Await a separately confirmed next task and approved plan; no merge, deployment or additional push is inferred from acceptance.
+- Preserve the running preview and its unstaged generated `next-env.d.ts` change. Stage/commit only this acceptance record's plan/report/progress/decisions files locally.
 
 ### 2026-11-28 — M1 GitHub CI verified
 
@@ -81,5 +88,5 @@ The milestone table below preserves earlier owner-approved history. The owner ex
 
 - Repository prerequisite for this supplemental task is resolved; the local checkout is `G:\GoodyVerse`.
 - Business facts marked unconfirmed remain unconfirmed. Their dependent milestone gates are listed in section 13.6 of the plan; they do not block local M1 planning/scaffolding by themselves.
-- The new M1 scope, separate environment/tool-download permissions, Amendment 1 and feature-push/CI action are approved and executed. Local checks and the exact approved commit's GitHub CI passed. Owner `ACCEPTED` is the remaining M1 sign-off gate; no merge or deployment occurred.
+- M1 local and remote checks passed and the owner accepted it on 2026-11-28. No M1 sign-off blocker remains. Await selection of the next milestone task; no merge or deployment occurred.
 - Admin-to-public, commerce and final visual acceptance scenarios remain later milestones; M1 is only a preparation shell and quality foundation.

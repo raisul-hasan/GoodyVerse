@@ -3,7 +3,7 @@
 **Date:** 2026-11-27 (Asia/Dhaka)
 **Milestone:** M1 only
 **Branch:** `feat/m1-local-scaffold` (created from accepted M0 commit `8e4cc5c`; main unchanged)
-**Status:** LOCAL AND REMOTE CHECKS PASSED — awaiting owner `ACCEPTED`
+**Status:** ACCEPTED — explicit owner `Accepted` reply on 2026-11-28
 **Approval record:** Owner replied `Approved` to this M1 plan on 2026-11-27, then separately replied `APPROVED for both actions` for the environment-example review/update and npm/official Playwright tool downloads.
 
 ## 1. Goal
@@ -155,7 +155,7 @@ The separately requested download permission is required under `AGENTS.md` secti
 - [x] Lint, format, type-check, unit and built-app browser checks pass with actual output; no check is disabled or weakened. DB integration is correctly marked not applicable.
 - [x] The GitHub workflow is present and the CI-green gate is satisfied by [successful run 46072496982](https://github.com/raisul-hasan/GoodyVerse/actions/runs/46072496982) after the separately approved feature push of exact commit `ac746d63bcbd0f71c9c2ff8d126d8c7c14be2156`.
 - [x] README/setup, dependency inventory, report, progress and append-only decisions are accurate; no cloud connection, deployment, main change or unrelated milestone work.
-- [ ] Owner replies `ACCEPTED` to M1's final report, then selects the next milestone separately.
+- [x] Owner replied `Accepted` to M1's final report on 2026-11-28. Selection and plan approval for the next milestone remain separate.
 
 ## 12. Rollback
 
@@ -209,7 +209,7 @@ At completion of local verification, GitHub workflow configuration was still loc
 
 The owner explicitly approved that concrete feature-push/CI action. The exact reviewed commit `ac746d63bcbd0f71c9c2ff8d126d8c7c14be2156` was pushed only to `feat/m1-local-scaffold`. GitHub Actions [run 46072496982](https://github.com/raisul-hasan/GoodyVerse/actions/runs/46072496982) and job `checks` completed with conclusion `success`. Every setup, clean-install, audit, lint, format, type-check, unit-test, build, browser-install, browser-test and cleanup step completed successfully. No rerun, source fix, changed rule or skipped check was needed remotely.
 
-The CI exit gate is now complete. The final report/CI evidence updates are local documentation commits after the checked code commit; pushing additional commits is not inferred from the exact original push approval. The owner's preview remains running and its generated `next-env.d.ts` dev-reference change is not part of those documentation commits. M1 still requires owner `ACCEPTED`. No main change, merge, release, deployment or M2 work is authorized by this result.
+The CI exit gate is complete, and the owner accepted M1 on 2026-11-28. The final report/CI evidence and acceptance updates are local documentation commits after the checked code commit; pushing additional commits is not inferred from the original push approval or milestone acceptance. The owner's preview remains running and its generated `next-env.d.ts` dev-reference change is not part of those documentation commits. No main change, merge, release, deployment or M2 work is authorized by this result.
 
 ## 15. Admin-first content and visual impact
 
