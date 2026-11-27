@@ -3,7 +3,7 @@
 **Date:** 2026-11-23 (Asia/Dhaka)
 **Milestone:** M0 only; supplemental review of an already accepted milestone
 **Branch:** `feat/m0-readiness-review` (created 2026-11-27)
-**Status:** EXECUTED (documentation verified; waiting for owner `ACCEPTED`)
+**Status:** ACCEPTED (explicit owner `accepted` reply on 2026-11-27)
 **Owner approval:** Explicit `APPROVED` reply in this conversation on 2026-11-23
 **Execution resumed:** 2026-11-27 (Asia/Dhaka), after the owner created the repository
 
@@ -137,7 +137,7 @@ Later plans must validate variables only for enabled features. The local M1 shel
 - [x] No app code, package/configuration/environment/DB change, external connection, resource provisioning, deployment, or real message occurred during approved documentation execution.
 - [x] Intended Git checkout is resolved before documentation implementation, feature-branch discipline is followed, and actual documentation verification results are reported honestly.
 - [x] The report and append-only memory entries are complete; automated app checks are marked not applicable with the reason.
-- [ ] Owner replies `ACCEPTED` to this supplemental task's report. No later task starts without the owner selecting it and approving its own plan.
+- [x] Owner replied `accepted` to this supplemental task's report on 2026-11-27 and requested building next. M1 planning is selected; implementation requires its own approved plan.
 
 ## 12. Rollback
 
@@ -292,7 +292,7 @@ Cross-cutting requirements are not deferred merely because a later milestone nam
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
 
-Approval covers only the documentation work in this plan. It does not authorize M1, install packages, connect services, alter business/security/design rules, or resolve an unanswered business value by accepting a default. The Git prerequisite in section 2 is resolved. No amendment or additional implementation scope was approved or used. Owner acceptance of the supplemental task is pending.
+Approval covered only the documentation work in this plan. It did not authorize M1, package installation, service connections, business/security/design changes, or unconfirmed business defaults. The Git prerequisite was resolved. No scope amendment was used. The owner accepted the completed supplemental task on 2026-11-27; M1 requires its own approved plan.
 
 ## 15. Admin-first content and visual impact (required for relevant tasks)
 

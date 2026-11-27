@@ -3,7 +3,7 @@
 **Plan:** [2026-11-23-m0-readiness-review.md](plans/2026-11-23-m0-readiness-review.md)
 **Branch:** `feat/m0-readiness-review`
 **Date:** 2026-11-27 (Asia/Dhaka)
-**Status:** Documentation verified; awaiting owner `ACCEPTED`
+**Status:** ACCEPTED by the owner on 2026-11-27 (explicit `accepted` reply)
 
 ## 1. What was done (plain language)
 
@@ -69,7 +69,7 @@ Git staging/commit preflight checks the exact four documentation paths in sectio
 
 ## 7. Proposed next step
 
-Owner reviews this report and replies `ACCEPTED` or requests fixes. After acceptance, the owner separately confirms the next task; the suggested task is a fresh/amended M1 scaffold/tooling plan with current compatible versions, exact package/license/size entries, local setup commands and a separately scoped environment-example decision. No M1 implementation, push or merge starts automatically.
+The owner accepted this report on 2026-11-27 and requested that building begin. The selected next task is a fresh M1 scaffold/tooling plan with current compatible versions, package/license/size entries, local setup commands and a separately scoped environment-example decision. M1 implementation waits for its own plan approval; no push or merge is authorized.
 
 ## 8. Docs updated
 

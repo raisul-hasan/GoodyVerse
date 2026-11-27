@@ -1,11 +1,11 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Supplemental M0 readiness review (documentation complete; awaiting owner ACCEPTED)
+**Active task:** M1 scaffold/tooling planning (selected by owner; implementation not yet approved)
 **Active branch:** feat/m0-readiness-review
 **Active agent:** Codex (single agent)
 **Last updated:** 2026-11-27 (Asia/Dhaka)
 
-The milestone table below preserves earlier owner-approved history. The owner explicitly confirmed on 2026-11-23 that M0 acceptance and M1 status must remain unchanged. The active supplemental M0 task does not advance M1.
+The milestone table below preserves earlier owner-approved history. The owner explicitly confirmed on 2026-11-23 that M0 acceptance and M1 status must remain unchanged. The supplemental M0 review was accepted on 2026-11-27; M1 is now selected for planning and needs a new approved implementation plan. The branch above records the current checkout while the M0 acceptance is committed.
 
 ## Milestone status
 
@@ -48,7 +48,7 @@ The milestone table below preserves earlier owner-approved history. The owner ex
 - Review inventory: all 21 Markdown documents that predated the supplemental plan, the entry instructions and all 11 original screenshots. Paper & Pine, Fraunces/DM Sans, purposeful reduced-motion-safe interactions and admin-first content remain the selected direction.
 - Verification passed: 15 plan sections; 8 report sections plus admin/publishing/branding verification; inventory of 21 pre-existing Markdown documents and 11 screenshots; M0-M24 coverage; exact historical milestone-table preservation and unchanged decisions prefix; allowed-file/whitespace checks; report link; absent-application confirmation; `git diff --check` exit 0. Application lint/type-check/unit/integration/end-to-end checks are not applicable because no application project/test harness is present.
 - Existing `.env.example` is untracked and outside scope. Its contents have not been read, changed, staged or committed by this agent.
-- Outcome: documentation complete, awaiting owner `ACCEPTED`. Commit scope is limited to the plan, report, progress and decisions files. The owner must select the next task separately; no push, merge or M1 implementation is authorized by this outcome.
+- Outcome: owner replied `accepted` on 2026-11-27 and requested building next. Supplemental M0 is complete; M1 planning is selected. Its implementation, any push and any merge still require the corresponding approval. Acceptance-record commit scope remains the same four documentation files.
 
 ## Open issues and blockers
 
