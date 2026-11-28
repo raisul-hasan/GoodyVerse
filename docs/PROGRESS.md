@@ -49,6 +49,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 - Supabase metadata: connected organization `jgnudbpuruzzxppcbdko` has Free tier; project quote returned `{type: project, recurrence: monthly, amount: 0}`. Owner selection of the organization is still required by the connector and pending in the updated question. Do not create in an assumed organization, touch the unrelated project, request secrets in chat or infer paid-resource permission.
 - No new cloud resource/bucket, DB connection/schema/migration, environment-file access/secret setup or admin bootstrap yet. Required real-database/Storage/merchant workflow tests remain unrun. Continue persistence setup after organization selection and private inputs; no new plan approval is needed within the approved scope.
 - Interim report: `docs/reports/2026-11-28-working-app.md`; local instructions: `docs/LOCAL_SETUP.md`. This is not completion or an ACCEPTED request. Preserve unrelated generated next-env.d.ts; no feature push/merge/deployment authorized.
+- Verified foundation committed locally as `46eb256` on `feat/working-app`. Loopback development preview is running in exec session **3332** at `http://127.0.0.1:3000`; both `/` and `/dev/components` returned HTTP 200 with the expected screens. Next's generated preview references remain unstaged. No app source or environment file is left uncommitted; no push was performed. On resume, verify process availability rather than assuming it survived the session.
 
 ### 2026-11-28 — Working-app Amendment 1 approved
 

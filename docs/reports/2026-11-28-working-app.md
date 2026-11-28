@@ -5,6 +5,8 @@
 **Date:** 2026-11-28 (Asia/Dhaka)
 **Status:** IN PROGRESS; this is not the final batch report or an acceptance request
 
+The verified partial foundation is committed locally as **46eb256**. The development preview was started at `http://127.0.0.1:3000`; root and workshop HTTP checks passed. Restart with the documented command if it is no longer running. No feature push or deployment was performed.
+
 ## 1. What was done (plain language)
 
 - Installed the exact approved runtime/development dependencies and applied the separately approved scoped Effect 3.22.1 security override. Every direct pin remains unchanged.
