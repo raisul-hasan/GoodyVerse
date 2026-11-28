@@ -61,6 +61,8 @@ Update `docs/PROGRESS.md` and `docs/DECISIONS.md`. Then end with:
 
 Do not start the next task or milestone until the owner says `ACCEPTED` and then confirms what is next. One milestone at a time.
 
+**Owner-approved exception, 2026-11-28:** The approved [working-app plan](docs/plans/2026-11-28-working-app.md) combines only its specified M2–M9 foundations and core M14 pages on `feat/working-app`. Its four checkpoints require verification and working commits, with one final batch report and `ACCEPTED` rather than separate intermediate milestone sign-offs. Do not mark whole original milestones Accepted for partial coverage. This exception does not waive §1.7 or authorize work outside that plan.
+
 ### 1.6 What does NOT need a plan
 Only: fixing a typo in text, answering a question, reading and explaining code, or running read-only commands. Anything that changes behavior, data, dependencies or configuration needs a plan.
 

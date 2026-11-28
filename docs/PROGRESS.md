@@ -1,11 +1,11 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Paused at owner request — resume M2 planning only
-**Active branch:** feat/m1-local-scaffold
-**Active agent:** None
+**Active task:** Working-app batch — approved; independent shared helpers first, separate setup permissions pending
+**Active branch:** feat/working-app
+**Active agent:** Codex
 **Last updated:** 2026-11-28 (Asia/Dhaka)
 
-The milestone table preserves earlier M0 history. The owner accepted supplemental M0 on 2026-11-27 and explicitly accepted the completed M1 report on 2026-11-28 after local and remote checks passed. The owner then selected M2 planning with `Start`, but paused the session before a plan was written. M2 implementation has not started or been approved. The branch above is the retained local checkout.
+The milestone table preserves earlier M0 history and the owner's M1 acceptance on 2026-11-28. The owner subsequently selected and explicitly approved the combined working-app plan. It has four tested checkpoints and one final batch sign-off; original milestone coverage remains partial until verified. Separate permissions in the plan's section 14 are still pending; do not perform their affected operations without explicit approval.
 
 ## Milestone status
 
@@ -38,6 +38,13 @@ The milestone table preserves earlier M0 history. The owner accepted supplementa
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-11-28 — Working-app plan approved
+
+- Owner selected building the frontend/backend/database together, reviewed `docs/plans/2026-11-28-working-app.md`, and replied `APPROVED`. Work uses `feat/working-app` from `f1e7f29` with the approved scoped workflow exception recorded in AGENTS/roadmap.
+- Read-only official documentation/package metadata research was separately approved. Owner selected a separate Singapore Supabase development project with no paid resources and approved 10 MB per-image input uploads. No project/database/bucket has been created or connected to the app.
+- The separate four-action setup prompt remains unanswered: design/auth/permissions/bootstrap changes; environment/local secret handling; implementation package/engine/font downloads; and verified zero-cost development/test resource creation/connection. Start only independent shared-helper implementation/tests while these are pending. No environment file access, installation, token/auth implementation or cloud mutation yet.
+- Preserve unstaged generated `next-env.d.ts` and any running preview; do not include unrelated work in task commits. All real merchant data will enter through the guarded admin UI, not fixtures/CSV/SQL. No checkout/payment/order work or deployment is authorized.
 
 ### 2026-11-28 — Owner paused work and requested a push and handoff
 

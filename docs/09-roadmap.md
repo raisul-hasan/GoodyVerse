@@ -3,6 +3,8 @@
 **Every milestone requires a plan, `APPROVED`, implementation/test report and `ACCEPTED`** under `AGENTS.md`. No milestone is pre-approved by the existence of this document. Unlike the original kit, the **protected admin and content-entry workflow are built BEFORE the customer storefront**. The merchant can manage real content without SQL, seed scripts, code edits or CSV. Keep the full Goody Verse v1 scope; ordering is a delivery strategy, not a scope cut.
 
 ## M0. Project understanding, approved defaults and owner inputs
+**2026-11-28 delivery exception:** The owner approved [the working-app batch](plans/2026-11-28-working-app.md), building its selected frontend/backend/database/admin/catalog/CMS/public-read foundations together through four tested checkpoints. One final batch acceptance replaces intermediate sign-offs for that scope only. Preserve every original milestone and report its remaining requirements; no complete milestone acceptance is inferred. Separate sensitive-action permissions remain required.
+
 **Agent:** Read all kit docs and 11 mockups; acknowledge **Paper & Pine** palette (Fraunces + DM Sans) and admin-first CMS as owner-selected project defaults. Confirm business values marked OWNER TO CONFIRM; propose ORM, auth and primary media provider and document risks. Prepare an owner-friendly approval plan.
 **Owner:** Confirm delivery, VAT, COD, returns, phone/contact, payment/courier accounts; give client-specific changes if desired. These may be completed progressively when the dependent milestone begins.
 **Acceptance:** Business uncertainties are recorded; no technical work executed without approval; no re-questioning already-decided theme or admin-first direction.
