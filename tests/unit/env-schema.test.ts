@@ -2,6 +2,14 @@ import { describe, expect, it } from "vitest";
 import { parseEnvironment } from "../../src/server/config/env-schema";
 
 describe("application configuration", () => {
+  it("allows only fixed build-cache targets rather than arbitrary paths", () => {
+    expect(
+      parseEnvironment({ APP_BUILD_TARGET: "components" }).APP_BUILD_TARGET,
+    ).toBe("components");
+    expect(() =>
+      parseEnvironment({ APP_BUILD_TARGET: "../../outside" }),
+    ).toThrow("APP_BUILD_TARGET");
+  });
   it("starts locally without credentials for future providers", () => {
     expect(parseEnvironment({})).toMatchObject({
       APP_ENV: "local",

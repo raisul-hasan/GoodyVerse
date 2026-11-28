@@ -26,8 +26,19 @@
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/check/types/**/*.ts",
+    ".next/check/dev/types/**/*.ts",
+    ".next/components/types/**/*.ts",
+    ".next/components/dev/types/**/*.ts",
+    ".next/preview/types/**/*.ts",
+    ".next/preview/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", ".next/dev"]
+  "exclude": [
+    "node_modules",
+    ".next/dev",
+    ".next/check/dev",
+    ".next/types",
+    ".next/preview",
+    ".next/components"
+  ]
 }

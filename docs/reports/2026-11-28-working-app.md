@@ -1,0 +1,88 @@
+# Report: Working-app foundation — interim status
+
+**Plan:** docs/plans/2026-11-28-working-app.md
+**Branch:** feat/working-app
+**Date:** 2026-11-28 (Asia/Dhaka)
+**Status:** IN PROGRESS; this is not the final batch report or an acceptance request
+
+## 1. What was done (plain language)
+
+- Installed the exact approved runtime/development dependencies and applied the separately approved scoped Effect 3.22.1 security override. Every direct pin remains unchanged.
+- Built the initial centralized Paper & Pine theme, Fraunces/DM Sans module, honest preparation screen, shared header/footer and reusable controls with a development-only workshop.
+- Added exact decimal-text/poisha conversion and display helpers, safe-link/structured-content validation, Bangladesh date display and actual-token contrast validation.
+- Added isolated, server-only password, authenticator, protected-secret, recovery-code-hash and exact-action permission helpers. These are tested foundations, **not a working login or database-backed admin guard yet**.
+- Isolated Next preview/component/build caches and kept strict checking. Prepared a dedicated browser harness for the workshop. Fixed observed WebKit dialog focus restoration and the production workshop's early HTTP 404 rejection.
+- Inspected only account/project metadata for Supabase. The existing organization is Free and its project-creation quote is 0 monthly. Owner organization selection remains pending. No project/bucket, database connection/migration, credential/env-file access or admin bootstrap has occurred.
+
+## 2. Files changed
+
+- package.json/package-lock.json: exact approved dependencies, approved scoped override and contrast/component test commands.
+- next.config.ts, tsconfig.json, vitest.config.ts and environment schema: fixed cache-target allowlist, strict generated-type handling and real server-runtime conditions for unit tests.
+- src/config, src/styles, root layout/page, shop header/footer and initial src/components/ui controls: central theme/fonts and accessible frontend foundation.
+- src/app/dev/components, development workshop and src/proxy.ts: local-development-only showcase, rejected before production streaming begins.
+- src/lib and src/server/auth/security helper modules, unit/browser tests, script and workshop test config: verified boundary logic and interactions.
+- Official font notices in design/brand/licenses; architecture/design/dependency/setup/plan/progress/decisions documentation.
+- The pre-existing generated next-env.d.ts change stays outside authored commits. No other owner changes are incorporated.
+
+## 3. Deviations from the plan
+
+Approved **Amendment 1** only: patch the vulnerable Effect dependency beneath Prisma's config package using a scoped override, retaining Prisma 7 and every direct pin. The first component test run hit restricted font/browser execution and exposed a real WebKit focus defect; it was corrected and rerun with approved access. Production tests exposed streamed `notFound()` returning HTTP 200; an early request guard fixed it. Tests were retained.
+
+No fake persistence or relaxed authentication substitutes for missing infrastructure. Most of the planned batch remains to be implemented after resource selection and private setup inputs.
+
+## 4. Test results
+
+Actual successful summaries for the current foundation:
+
+```text
+npm install (approved Effect override): changed 1 package, and audited 725 packages in 5s
+npm audit --audit-level=high: found 0 vulnerabilities
+Prisma CLI/client: 7.10.1; @prisma/config@7.10.1 -> effect@3.22.1 overridden
+PASS: Prisma configuration, Argon2id native hash/verify, Sharp native decode/re-encode
+Unit: Test Files 7 passed (7); Tests 117 passed (117)
+Contrast: 35/35 contrast pairs passed
+Formatting: All matched files use Prettier code style!
+Lint: exit 0
+Strict type-check: exit 0
+Production build: compiled successfully; TypeScript finished; static pages generated
+Production browser regression: 24 passed (15.8s)
+Component browser checks (including real fonts/no external browser requests): 12 passed (20.2s)
+```
+
+- Browser coverage: Chromium, Firefox and WebKit at 360px and 1280px, keyboard/reduced motion, labeled controls, focus restoration, tab navigation, no overflow, no console errors, real self-hosted font loading and production workshop exclusion. The post-guard development rerun also passed all 12 checks.
+- 724 lockfile dependency records, all with declared licenses. Installed node_modules measured **840,303,542 bytes**, below the approved 1.5 GiB budget.
+- Two initially preloaded Latin WOFF2 files measured **36,980 + 36,560 = 73,540 bytes**, below the 200 KiB budget. Font notices preserved.
+- Database/Storage integration and end-to-end merchant publishing: **not run; required infrastructure/inputs pending**. No remote CI/push/deployment was performed for this batch. These foundation results do not satisfy full batch acceptance.
+
+## 5. How you can check it by hand
+
+1. Follow [LOCAL_SETUP.md](../LOCAL_SETUP.md) to run the loopback development preview.
+2. Open `http://127.0.0.1:3000/`: light Paper & Pine preparation screen, selected fonts and honest ordering-unavailable notice.
+3. Open `http://127.0.0.1:3000/dev/components`: development-only form/action/state examples; try tab arrows, disclosure, overlays and Escape/focus return at 360px.
+4. The production browser suite checks that the workshop returns **404**. `/admin`, `/shop`, `/checkout` and account routes remain unavailable at this interim stage; do not enter real credentials or expect product entry yet.
+
+## 6. Known issues and shortcuts
+
+- The complete backend/database/admin/catalog/CMS/storefront workflow is unfinished. No resource selection or secret input is assumed. No fake books, stock, dashboard totals or business facts are shipped to fill the gap.
+- Isolated security helper tests are not a substitute for real-database session/2FA/rate/audit/permission-negative tests and browser admin workflows. Those remain mandatory before exposing admin writes.
+- Full CSP/HTTPS bootstrap, media pipeline, pricing service, schema/migrations, real storage tests, remaining components, tablet/normal-motion work and CI expansion remain within the approved batch, not completed here.
+- ESLint's previously documented support-status limitation remains; it was not upgraded. Vendor licenses/notices, including Prisma Studio's EPL-2.0 elkjs dependency, must be preserved/reviewed when packaging; no deployment packaging occurs here.
+
+## 7. Proposed next step
+
+Obtain the owner's Supabase organization choice, create only the verified zero-cost Singapore development project, establish the private configuration and continue checkpoint 1 persistence and then guarded admin workflows under the existing approvals. Do not request ACCEPTED for this interim report.
+
+## 8. Docs updated
+
+- [x] PROGRESS.md / DECISIONS.md / approved plan and amendment
+- [x] Architecture, design status, dependency inventory and local setup
+- [ ] Final batch completion report and owner acceptance — still pending
+
+## Admin/publishing/branding verification
+
+- Admin UI Create → Publish: not implemented/tested yet.
+- Public merchant records without deployment: not implemented/tested yet.
+- Negative-role/action matrix: isolated helper tests pass; authoritative DB guards/actions still pending.
+- Media storage/audit integrity: pending real infrastructure and implementation.
+- Visual: central tokens/fonts, actual contrast matrix and initial 360px/desktop/reduced-motion browser checks pass.
+- Merchant SQL/CSV: no merchant content has been entered at all; the required eventual UI-only workflow remains the acceptance gate.

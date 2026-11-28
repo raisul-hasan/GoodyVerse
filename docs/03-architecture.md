@@ -1,6 +1,8 @@
 # 03. Architecture and conventions
 
 ## Stack (approved baseline; anything else needs a plan and approval)
+
+**Working-app choice, approved 2026-11-28:** Prisma 7.10.1 CLI/client/pg adapter, Better Auth 1.7.28 for the planned credential/session layer, and OTPAuth plus a hashed-recovery/admin-assurance service for the required admin second factor. Initial security helpers are tested; database/auth routes are not yet connected. A separate free Supabase Singapore development project awaits owner organization selection. These concrete choices do not complete customer-auth, production or transaction requirements. See the [approved batch/amendment](plans/2026-11-28-working-app.md).
 | Layer | Choice |
 |---|---|
 | Framework | Next.js (App Router) with React and **TypeScript strict** |

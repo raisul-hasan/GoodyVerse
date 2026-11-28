@@ -4,7 +4,7 @@
 **Milestone:** Combined working-app batch: selected M2–M9 foundations and core M14 pages; remaining roadmap requirements stay open
 **Branch:** feat/working-app
 **Base:** f1e7f29 on feat/m1-local-scaffold; preserve the existing unstaged next-env.d.ts preview change
-**Status:** APPROVED 2026-11-28; all four setup permissions approved; execution stopped pending Plan Amendment 1
+**Status:** APPROVED 2026-11-28; all four setup permissions and Plan Amendment 1 approved; implementation in progress
 
 ## 1. Goal
 
@@ -475,7 +475,7 @@ Record the owner's actual words/date when received. If any permission is withhel
 
 ### Plan Amendment 1 — Patch vulnerable Prisma tooling dependency (2026-11-28)
 
-**Status: WAITING FOR APPROVED.** Stop further implementation until this amendment is approved under AGENTS.md §§1.4 and 1.7. The initial plan and four setup permissions remain approved; this is a new dependency override outside the original list.
+**Status: APPROVED 2026-11-28.** Owner replied `Approved` after reviewing the amendment summary. The initial plan and four setup permissions remain approved; execute this exact scoped override and verify it before continuing.
 
 **Finding:** Exact approved runtime installation succeeded (`added 181 packages`, audit initially clean). Exact approved development installation succeeded (`added 146 packages`, `audited 725 packages`) but npm audit now exits 1 with **three high-severity entries**: `effect`, its parent `@prisma/config`, and `prisma`. These are one advisory propagated through the toolchain, not three independent flaws. Installed `@prisma/config@7.10.1` pins `effect@3.20.0`. [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw) identifies a regular-expression denial-of-service issue in Effect's schema template-literal handling; affected versions are <=3.22.0 and the patched 3.x version is **3.22.1**. This finding is in the CLI/config dependency path; it must be fixed before declaring the batch checks green. No exploit or incident is asserted.
 
@@ -501,6 +501,8 @@ Keep Prisma CLI/client/adapter **7.10.1**, Better Auth **1.7.28**, all other app
 
 **Risk/rollback:** The override replaces an exact upstream internal pin with a later minor release in the same major. Compatibility is unproven until the stated checks pass. Keep the current source and lockfile history; no automatic reset/removal or destructive database rollback. A failed candidate stops work for a reviewed correction. No deployment/paid action is authorized.
 
-**Current partial state:** Shared money/content/link/Dhaka-time helpers and initial token/font/shell/UI source are written. **76 unit tests passed; lint and strict type-check exited 0.** Production build, contrast/browser/database/native compatibility checks and the full app are not complete. The separate Supabase organization-choice question is still pending; no development project/bucket, database connection, migration or secret/environment-file handling has occurred.
+**State when this amendment was proposed:** Shared money/content/link/Dhaka-time helpers and initial token/font/shell/UI source were written. **76 unit tests passed; lint and strict type-check exited 0.** Production build, contrast/browser/database/native compatibility checks and the full app were not complete. The separate Supabase organization-choice question was still pending; no development project/bucket, database connection, migration or secret/environment-file handling had occurred.
 
-**Owner decision:** [ ] APPROVED — [ ] APPROVED WITH CHANGES — [ ] REJECTED.
+**Owner decision:** [x] APPROVED — [ ] APPROVED WITH CHANGES — [ ] REJECTED.
+
+**Verified after approval:** The scoped override installed with one package changed; npm audit reports 0 vulnerabilities; Prisma configuration/CLI and native Argon2id/Sharp smoke pass. The foundation now passes 117 unit tests, 35 contrast pairs, strict lint/format/type/build checks, 24 production browser tests and 12 component browser tests (actual fonts, keyboard/focus, no external browser requests). These are partial batch results; persistence and the full admin-to-public workflow remain unfinished pending organization selection and private setup. See the interim report and memory for the current state.

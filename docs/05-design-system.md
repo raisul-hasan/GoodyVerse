@@ -4,6 +4,8 @@
 
 ## 1. Brand personality
 
+**Implementation status, 2026-11-28:** The working-app batch has implemented the exact central starter tokens/fonts and an initial responsive shell/control workshop. Thirty-five actual token contrast pairs and initial three-browser 360px/desktop/reduced-motion/font checks pass. The complete M2 component list and database-driven storefront remain unfinished; this is partial coverage, not milestone acceptance. See the [interim report](reports/2026-11-28-working-app.md).
+
 A warm, modern independent bookshop: paper, ink, quiet shelves, careful craftsmanship. Premium without looking expensive or old-fashioned; welcoming to readers and stationery shoppers. **Editorial minimalism**: generous whitespace, beautifully photographed covers, understated rules, restrained contrast and small moments of delight. Do not imitate a generic fashion shop or use large blocks of dark gray. One light theme by default; dark mode is not a v1 requirement unless the client approves it later.
 
 ## 2. Brand tokens — single theme source

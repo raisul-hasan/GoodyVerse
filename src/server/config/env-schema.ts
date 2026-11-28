@@ -4,6 +4,9 @@ const environmentSchema = z
   .object({
     APP_ENV: z.enum(["local", "staging", "production"]).default("local"),
     NODE_ENV: z.enum(["development", "test", "production"]).optional(),
+    APP_BUILD_TARGET: z
+      .enum(["default", "preview", "components", "check"])
+      .default("default"),
     NEXT_PUBLIC_BASE_URL: z.url().default("http://localhost:3000"),
     PAYMENT_MODE: z.literal("sandbox").default("sandbox"),
     SMS_MODE: z.literal("sandbox").default("sandbox"),

@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Working-app checkpoint 1 — stopped pending security Plan Amendment 1 approval
+**Active task:** Working-app checkpoint 1 — verified frontend/security helpers; persistence awaits organization choice
 **Active branch:** feat/working-app
 **Active agent:** Codex
 **Last updated:** 2026-11-28 (Asia/Dhaka)
@@ -13,10 +13,10 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 |---|---|---|---|
 | M0 | Owner inputs and readiness | Accepted | 2026-11-23 |
 | M1 | Project scaffold and tooling | Accepted | 2026-11-28 |
-| M2 | Design tokens, fonts, responsive components | Not started | |
+| M2 | Design tokens, fonts, responsive components | Partial in working-app batch; not accepted | |
 | M3 | Database, media storage foundation, safe fixtures | Not started | |
 | M4 | Customer auth core | Not started | |
-| M5 | Admin identity, 2FA, permissions | Not started | |
+| M5 | Admin identity, 2FA, permissions | Helpers only in working-app batch; no admin routes yet | |
 | M6 | Admin product/catalog/media/inventory | Not started | |
 | M7 | Admin content/CMS and site settings | Not started | |
 | M8 | Catalog read/search/published cache | Not started | |
@@ -38,6 +38,22 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-11-28 — Working-app frontend/security foundation verified; persistence pending
+
+- Approved Amendment 1 is applied: only Effect below `@prisma/config@7.10.1` is overridden to 3.22.1. `npm install` changed one package; audit reports **0 vulnerabilities**. Prisma remains 7.10.1 and its config import/CLI works. Argon2id/Sharp native smoke passed.
+- Implemented initial central Paper & Pine/Fraunces/DM Sans, header/footer/preparation screen and reusable controls, development workshop, exact money/content/link/date helpers and isolated password/TOTP/encryption/recovery-hash/action-permission helpers. No actual auth/admin/catalog backend route or database is exposed yet.
+- Actual results: **117 unit tests**, **35 contrast pairs**, lint/format/strict type-check/production build pass; **24 production browser tests** pass (15.8s); workshop interaction/real-font/no-third-party-request checks **12 pass** (20.2s) across three browsers and 360px/1280px. Production workshop returns early 404; page-level notFound alone previously streamed HTTP 200, corrected without weakening the test. WebKit opener-focus restoration was fixed using an explicit trigger ref.
+- Next caches are isolated within ignored `.next/check`, `.next/preview` and `.next/components`; strict checks retain all authored source and current generated validator, excluding only stale dev caches. Vitest uses the marker package's real server conditional export; production client-import protection stays active.
+- node_modules measured **840,303,542 bytes**; 724 dependency records all declare licenses. Initially preloaded Latin fonts total **73,540 bytes**; official OFL notices saved. See dependency inventory and interim report for limitations.
+- Supabase metadata: connected organization `jgnudbpuruzzxppcbdko` has Free tier; project quote returned `{type: project, recurrence: monthly, amount: 0}`. Owner selection of the organization is still required by the connector and pending in the updated question. Do not create in an assumed organization, touch the unrelated project, request secrets in chat or infer paid-resource permission.
+- No new cloud resource/bucket, DB connection/schema/migration, environment-file access/secret setup or admin bootstrap yet. Required real-database/Storage/merchant workflow tests remain unrun. Continue persistence setup after organization selection and private inputs; no new plan approval is needed within the approved scope.
+- Interim report: `docs/reports/2026-11-28-working-app.md`; local instructions: `docs/LOCAL_SETUP.md`. This is not completion or an ACCEPTED request. Preserve unrelated generated next-env.d.ts; no feature push/merge/deployment authorized.
+
+### 2026-11-28 — Working-app Amendment 1 approved
+
+- Owner replied `Approved` to the proposed scoped Effect 3.22.1 override. Keep every direct package pin, security gate and original working-app boundary. Apply the override, regenerate the lockfile and verify audit/Prisma/native/type compatibility before continuing.
+- Supabase organization selection remains pending; no project creation or database access is inferred from the amendment approval.
 
 ### 2026-11-28 — Working-app installation audit requires Amendment 1
 

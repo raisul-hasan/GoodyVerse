@@ -53,6 +53,7 @@ test("privileged and commerce routes are not exposed by scaffolding", async ({
     "/account",
     "/shop",
     "/checkout",
+    "/dev/components",
   ]) {
     expect((await request.get(route)).status(), route).toBe(404);
   }

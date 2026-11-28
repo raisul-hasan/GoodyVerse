@@ -1,0 +1,79 @@
+:root {
+  color-scheme: light;
+  --color-bg: #f8f7f2;
+  --color-bg-section: #f0eee6;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f3f4ee;
+  --color-border: #d1d7cd;
+  --color-text: #1e2923;
+  --color-text-muted: #526258;
+  --color-accent: #245340;
+  --color-accent-hover: #1b4333;
+  --color-accent-contrast: #ffffff;
+  --color-accent-soft: #e1ebe4;
+  --color-sale: #914630;
+  --color-success: #266443;
+  --color-warning: #8d5a15;
+  --color-danger: #a12f38;
+  --color-overlay: rgb(16 27 20 / 55%);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --type-meta: 14px;
+  --type-body: 16px;
+  --type-lead: 18px;
+  --type-h1: clamp(2rem, 1rem + 4vw, 4rem);
+  --type-h2: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
+  --type-h3: 1.375rem;
+  --leading-body: 1.65;
+  --leading-heading: 1.18;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+  --weight-bold: 700;
+  --radius-control: 6px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --touch-target: 44px;
+  --container-max: 1240px;
+  --reading-max: 65ch;
+  --dialog-max: 38rem;
+  --drawer-max: 28rem;
+  --dialog-max-height: 90dvh;
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --disabled-opacity: 0.6;
+  --skeleton-opacity: 0.7;
+  --cover-ratio: 2 / 3;
+  --stationery-ratio: 1;
+  --spinner-size: 1.25rem;
+}
+
+@theme inline {
+  --color-page: var(--color-bg);
+  --color-section: var(--color-bg-section);
+  --color-ink: var(--color-text);
+  --color-muted: var(--color-text-muted);
+  --color-pine: var(--color-accent);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
+
+@theme {
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
