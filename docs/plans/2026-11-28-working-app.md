@@ -4,7 +4,7 @@
 **Milestone:** Combined working-app batch: selected M2–M9 foundations and core M14 pages; remaining roadmap requirements stay open
 **Branch:** feat/working-app
 **Base:** f1e7f29 on feat/m1-local-scaffold; preserve the existing unstaged next-env.d.ts preview change
-**Status:** APPROVED 2026-11-28; separate section 14 setup permissions pending
+**Status:** APPROVED 2026-11-28; all four setup permissions approved; execution stopped pending Plan Amendment 1
 
 ## 1. Goal
 
@@ -452,16 +452,16 @@ Use isolated Next build directories for the owner preview, production checks and
 
 - [x] APPROVED   - [ ] APPROVED WITH CHANGES: ____   - [ ] REJECTED
 
-Owner replied `APPROVED` on 2026-11-28 after the plan summary. This approves the plan and scoped workflow exception; the separate four-action setup prompt has not yet received a reply.
+Owner replied `APPROVED` on 2026-11-28 after the plan summary. The owner then separately replied `APPROVED for all four scoped actions` to the section 14 setup prompt. The organization choice, verified zero-cost quote and private credential/first-admin input remain prerequisites for their affected setup steps.
 
 Plan approval includes the narrowly scoped combined-checkpoint workflow exception in §2, the exact dependency list, development schema changes and the functional scope. It is **not** a blanket exception to AGENTS.md §1.7.
 
 Separate, explicit permissions required before their respective operations:
 
-- [ ] Implement the exact already selected Paper & Pine tokens/fonts and the authentication, 2FA, action-permission, rate-limit and non-production owner-only bootstrap design described here.
-- [ ] Privately read/update only `.env.example` and `.env.local`, and generate/use ignored local test/TLS/bootstrap secrets without printing values or reading other environment files.
-- [ ] Fetch the exact planned npm/transitive/native packages, Prisma engine artifacts at binaries.prisma.sh and Fraunces/DM Sans build-time files at fonts.googleapis.com/fonts.gstatic.com; update the integration allowlist accordingly. No unreviewed downloader destinations.
-- [ ] Verify zero cost and create/connect only the proposed free Singapore development project/private bucket and dedicated local/CI test databases; no paid resources, production/staging migration, unrelated data access or deployment.
+- [x] Implement the exact already selected Paper & Pine tokens/fonts and the authentication, 2FA, action-permission, rate-limit and non-production owner-only bootstrap design described here.
+- [x] Privately read/update only `.env.example` and `.env.local`, and generate/use ignored local test/TLS/bootstrap secrets without printing values or reading other environment files.
+- [x] Fetch the exact planned npm/transitive/native packages, Prisma engine artifacts at binaries.prisma.sh and Fraunces/DM Sans build-time files at fonts.googleapis.com/fonts.gstatic.com; update the integration allowlist accordingly. No unreviewed downloader destinations.
+- [x] Verify zero cost and create/connect only the proposed free Singapore development project/private bucket and dedicated local/CI test databases; no paid resources, production/staging migration, unrelated data access or deployment.
 
 Record the owner's actual words/date when received. If any permission is withheld, stop the dependent work and obtain a revised plan; do not substitute fake persistence or weaker security while calling the app complete.
 
@@ -472,3 +472,35 @@ Record the owner's actual words/date when received. If any permission is withhel
 - **Media consistency:** bytes in private object storage, typed metadata/references/usage in DB; decoded/re-encoded/metadata-stripped images only. Pending/failed/archived assets cannot publish. Private preview and public-reference checks guard delivery. Archive is denied for referenced media; destructive cleanup stays excluded.
 - **Visual changes:** yes—implement the selected centralized tokens/fonts only after separate explicit approval. Test actual foreground/background/focus pairs, restrained motion, 360px/tablet/desktop, keyboard and all feedback states. Historical dark styling and sample covers/claims are not shipped.
 - **Owner independence:** after one-time approved infrastructure/admin setup, every real product, picture, stock entry, homepage section, menu and editorial/contact change in this batch is entered and published through admin. No SQL, CSV, source edit or deployment is required to add the next product or update its public content.
+
+### Plan Amendment 1 — Patch vulnerable Prisma tooling dependency (2026-11-28)
+
+**Status: WAITING FOR APPROVED.** Stop further implementation until this amendment is approved under AGENTS.md §§1.4 and 1.7. The initial plan and four setup permissions remain approved; this is a new dependency override outside the original list.
+
+**Finding:** Exact approved runtime installation succeeded (`added 181 packages`, audit initially clean). Exact approved development installation succeeded (`added 146 packages`, `audited 725 packages`) but npm audit now exits 1 with **three high-severity entries**: `effect`, its parent `@prisma/config`, and `prisma`. These are one advisory propagated through the toolchain, not three independent flaws. Installed `@prisma/config@7.10.1` pins `effect@3.20.0`. [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw) identifies a regular-expression denial-of-service issue in Effect's schema template-literal handling; affected versions are <=3.22.0 and the patched 3.x version is **3.22.1**. This finding is in the CLI/config dependency path; it must be fixed before declaring the batch checks green. No exploit or incident is asserted.
+
+**Proposed exact change:** Add only this scoped npm override to package.json, then regenerate the lockfile with `npm install`:
+
+```json
+{
+  "overrides": {
+    "@prisma/config@7.10.1": {
+      "effect": "3.22.1"
+    }
+  }
+}
+```
+
+Keep Prisma CLI/client/adapter **7.10.1**, Better Auth **1.7.28**, all other approved direct pins, strict checking and the original scope. Do not use `npm audit fix --force` (which proposes Prisma 6.12.0), install Effect 4 (current latest is 4.1.7), suppress the advisory or weaken the audit gate. If the scoped 3.x override is incompatible, stop and propose a different reviewed amendment.
+
+**Dependency:** Effect 3.22.1, transitive development/config dependency; purpose: patched schema implementation. MIT; registry unpacked size **27,163,807 bytes**, excluding its transitive dependencies. Metadata verified read-only; this patched version has not been installed. Existing approved registry download permission covers its source once the new override is explicitly approved.
+
+**Files:** package.json, package-lock.json, this plan, docs/DEPENDENCIES.md, docs/PROGRESS.md and docs/DECISIONS.md only for this amendment. No DB/environment/service changes. No added source paths or test exclusions.
+
+**Commands/tests after approval:** `npm install` respecting the unchanged direct pins and scoped override; `npm ls effect @prisma/config prisma`; `npm audit --audit-level=high`; a Node import/defineConfig smoke for `prisma/config`; `npx --no-install prisma --version`; then existing lint/format/type/unit checks. Continue the already approved schema work and require `prisma validate`, generation, real migrations and the full planned tests to prove CLI/client compatibility before checkpoint acceptance. Any unexpected new dependency resolution/peer/audit issue is reviewed rather than forced.
+
+**Risk/rollback:** The override replaces an exact upstream internal pin with a later minor release in the same major. Compatibility is unproven until the stated checks pass. Keep the current source and lockfile history; no automatic reset/removal or destructive database rollback. A failed candidate stops work for a reviewed correction. No deployment/paid action is authorized.
+
+**Current partial state:** Shared money/content/link/Dhaka-time helpers and initial token/font/shell/UI source are written. **76 unit tests passed; lint and strict type-check exited 0.** Production build, contrast/browser/database/native compatibility checks and the full app are not complete. The separate Supabase organization-choice question is still pending; no development project/bucket, database connection, migration or secret/environment-file handling has occurred.
+
+**Owner decision:** [ ] APPROVED — [ ] APPROVED WITH CHANGES — [ ] REJECTED.

@@ -1,11 +1,11 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Working-app batch — approved; independent shared helpers first, separate setup permissions pending
+**Active task:** Working-app checkpoint 1 — stopped pending security Plan Amendment 1 approval
 **Active branch:** feat/working-app
 **Active agent:** Codex
 **Last updated:** 2026-11-28 (Asia/Dhaka)
 
-The milestone table preserves earlier M0 history and the owner's M1 acceptance on 2026-11-28. The owner subsequently selected and explicitly approved the combined working-app plan. It has four tested checkpoints and one final batch sign-off; original milestone coverage remains partial until verified. Separate permissions in the plan's section 14 are still pending; do not perform their affected operations without explicit approval.
+The milestone table preserves earlier M0 history and the owner's M1 acceptance on 2026-11-28. The owner explicitly approved the combined working-app plan and separately approved all four setup permissions in section 14. It has four tested checkpoints and one final batch sign-off; original milestone coverage remains partial until verified. Verify the zero-cost cloud quote, organization selection and private setup inputs before their affected operations.
 
 ## Milestone status
 
@@ -39,11 +39,21 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 
 ## Task log (newest first)
 
+### 2026-11-28 — Working-app installation audit requires Amendment 1
+
+- All four setup permissions were separately approved. The exact runtime and development dependencies were installed without peer overrides; no force audit fix or dependency upgrade was applied.
+- Runtime install: `added 181 packages`, initially clean audit. Development install: `added 146 packages, and audited 725 packages`; npm audit now exits 1 with three high-severity entries tracing to one Effect ReDoS advisory through `@prisma/config@7.10.1` and Prisma.
+- Installed config pins Effect 3.20.0. Plan Amendment 1 proposes only a scoped `@prisma/config@7.10.1` override to patched Effect 3.22.1 (MIT, 27,163,807 unpacked bytes). The patch is not installed. Stop implementation until the owner approves this new override; retain all security checks.
+- Initial shared money/structured-content/safe-link/Dhaka-time helpers and centralized theme/font/shell/UI source are written. Actual checks: **76 unit tests passed**, lint exit 0 and strict type-check exit 0. No full build, browser/contrast/database/native smoke or final checkpoint acceptance yet. Source/dependency work is not a completed app.
+- Supabase connector shows one free organization, `jgnudbpuruzzxppcbdko`; the tool requires asking the owner to select an organization, and that question is pending. No cost quote, project/bucket creation, DB connection/migration, credential/environment-file access or bootstrap has occurred. Do not reuse the unrelated Classroom Booking System project.
+- Branch `feat/working-app`; approved plan/workflow commit `dc13de4`. Preserve the original unstaged generated `next-env.d.ts`; new app/dependency changes remain uncommitted until a verified working step. No push, merge or deployment.
+
 ### 2026-11-28 — Working-app plan approved
 
 - Owner selected building the frontend/backend/database together, reviewed `docs/plans/2026-11-28-working-app.md`, and replied `APPROVED`. Work uses `feat/working-app` from `f1e7f29` with the approved scoped workflow exception recorded in AGENTS/roadmap.
 - Read-only official documentation/package metadata research was separately approved. Owner selected a separate Singapore Supabase development project with no paid resources and approved 10 MB per-image input uploads. No project/database/bucket has been created or connected to the app.
 - The separate four-action setup prompt remains unanswered: design/auth/permissions/bootstrap changes; environment/local secret handling; implementation package/engine/font downloads; and verified zero-cost development/test resource creation/connection. Start only independent shared-helper implementation/tests while these are pending. No environment file access, installation, token/auth implementation or cloud mutation yet.
+- Subsequently the owner replied `APPROVED for all four scoped actions`. Those gates are satisfied within the exact plan boundaries; organization selection, actual zero-cost verification and private first-admin/credential input are still required. Begin checkpoint 1; no paid resources or real messages are authorized.
 - Preserve unstaged generated `next-env.d.ts` and any running preview; do not include unrelated work in task commits. All real merchant data will enter through the guarded admin UI, not fixtures/CSV/SQL. No checkout/payment/order work or deployment is authorized.
 
 ### 2026-11-28 — Owner paused work and requested a push and handoff

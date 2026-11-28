@@ -1,5 +1,13 @@
 # Dependency inventory — M1 metadata preflight
 
+## Working-app installation status — 2026-11-28
+
+The owner approved the exact packages in [the working-app plan](plans/2026-11-28-working-app.md) and separately approved their scoped downloads/setup. Runtime install completed with `added 181 packages` and an initially clean audit. Development install completed with `added 146 packages, and audited 725 packages`. No forced peer override, pruning or automatic audit fix was used.
+
+The expanded audit now fails: **3 high-severity entries**, all from [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw), propagating from `effect@3.20.0` through `@prisma/config@7.10.1` to `prisma@7.10.1`. The installed config pins Effect exactly. The patched same-major release is **3.22.1**, MIT, **27,163,807 registry unpacked bytes**; it has not been installed. Plan Amendment 1 proposes a narrowly scoped override and full compatibility/audit checks. Current npm latest is Effect 4.1.7 and Prisma CLI 8.0.0-rc.36; neither is approved for installation. npm's forced Prisma 6.12.0 downgrade is not applied.
+
+Work is stopped pending amendment approval. Strict lint/type checks and 76 current unit tests pass; full build/browser/database/native checks, installed license/footprint inventory and the batch remain unfinished. The M1 historical clean audit below applies to its earlier dependency tree, not this working-app installation.
+
 Checked 2026-11-27 using read-only `npm view` metadata from the npm registry. The owner approved Plan Amendment 1 on 2026-11-28; installation now proceeds with the exact releases below. These are registry-reported package unpacked sizes, not compressed downloads, browser bundle sizes or complete dependency trees.
 
 | Direct package | Exact release | License | Unpacked bytes | Scope / state |
