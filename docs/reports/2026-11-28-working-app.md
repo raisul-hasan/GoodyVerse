@@ -5,6 +5,8 @@
 **Date:** 2026-11-28 (Asia/Dhaka)
 **Status:** IN PROGRESS; this is not the final batch report or an acceptance request
 
+**Later infrastructure update:** Owner selected the connected organization. After rechecking the zero monthly quote, `goody-verse-dev` was created in Singapore as `nsbxedrbzdqikjowbusp`. It is healthy on PostgreSQL 17.12; initial public tables are empty and the security advisor returned no lints. Ignored private configuration/app-only secrets are prepared, without printing values. Owner input for DIRECT_URL and SUPABASE_SECRET_KEY is pending; no schema migration, app DB connection, bucket or merchant data yet. The earlier foundation sections below describe their earlier verification point.
+
 The verified partial foundation is committed locally as **46eb256**. The development preview was started at `http://127.0.0.1:3000`; root and workshop HTTP checks passed. Restart with the documented command if it is no longer running. No feature push or deployment was performed.
 
 ## 1. What was done (plain language)

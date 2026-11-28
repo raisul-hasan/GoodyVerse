@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Working-app checkpoint 1 — verified frontend/security helpers; persistence awaits organization choice
+**Active task:** Working-app checkpoint 1 — development project created; private connection/key input pending
 **Active branch:** feat/working-app
 **Active agent:** Codex
 **Last updated:** 2026-11-28 (Asia/Dhaka)
@@ -14,7 +14,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M0 | Owner inputs and readiness | Accepted | 2026-11-23 |
 | M1 | Project scaffold and tooling | Accepted | 2026-11-28 |
 | M2 | Design tokens, fonts, responsive components | Partial in working-app batch; not accepted | |
-| M3 | Database, media storage foundation, safe fixtures | Not started | |
+| M3 | Database, media storage foundation, safe fixtures | Development project created; schema/storage still pending | |
 | M4 | Customer auth core | Not started | |
 | M5 | Admin identity, 2FA, permissions | Helpers only in working-app batch; no admin routes yet | |
 | M6 | Admin product/catalog/media/inventory | Not started | |
@@ -38,6 +38,15 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-11-28 — Owner selected connected organization; development project created
+
+- Owner replied `USE CONNECTED ORG`. Rechecked project list and creation quote: 0 monthly. The connector required a cost-confirmation ID even at zero; obtained it under the owner's explicit zero-cost approval and created only `goody-verse-dev` in organization `jgnudbpuruzzxppcbdko`.
+- **Project ID: nsbxedrbzdqikjowbusp. Region: ap-southeast-1 (Singapore). Status: ACTIVE_HEALTHY. PostgreSQL: 17.12.0.002 (17). API URL: https://nsbxedrbzdqikjowbusp.supabase.co.** Verify these identifiers before any migration, storage or app connection. Do not recreate the project or reuse the unrelated Classroom Booking System project.
+- Initial inspection: public tables empty; security advisor returned no lints. No app schema/migration, bucket or merchant data created. This does not prove future app/storage access policies; those tests remain required.
+- Under the existing separate environment permission, safely added missing blank names to `.env.example`, prepared ignored `.env.local` with the verified project URL/bucket name/project confirmation ID, and generated app-only auth/encryption/pepper secrets locally. No private values were printed. Existing nonempty values were preserved; `APP_BUILD_TARGET=default` keeps the current preview valid. Private file ignore was verified.
+- Owner needs to fill **DIRECT_URL** (complete session-pooler PostgreSQL URI, port 5432) and **SUPABASE_SECRET_KEY** privately in `.env.local`. They replied `Help me find the two fields`; provide the new project's Connect dialog and Settings/API Keys steps. Never request actual values in chat, retrieve provider credentials from unrelated sources, or treat a placeholder password as configured.
+- Continue approved persistence/schema/client/storage implementation after the private inputs are ready; no new plan/setup approval is needed. First-admin identity and real test-database access remain later prerequisites. No paid resource, deployment, real message or unrelated project change occurred.
 
 ### 2026-11-28 — Working-app frontend/security foundation verified; persistence pending
 

@@ -34,8 +34,17 @@ The approved fonts are downloaded by the development/build server and served loc
 
 ## Next required setup
 
-1. Owner selects the Supabase organization. The connected organization `jgnudbpuruzzxppcbdko` is Free and the provider quoted 0 monthly for project creation on 2026-11-28. This is a quote, not a created project or a guarantee that unrelated paid actions are authorized.
-2. Create only the approved zero-cost `goody-verse-dev` project in Singapore after that choice. Verify project health, identity, version and access settings. Leave the unrelated existing project untouched.
+**Project now created:** `goody-verse-dev`, ID `nsbxedrbzdqikjowbusp`, Singapore, healthy PostgreSQL 17.12. Initial public tables are empty and the security advisor is clear. The owner selected the connected Free organization and the creation quote was zero monthly. Do not create a duplicate project.
+
+**Current private setup:** ignored `.env.local` already exists with app-only secrets generated locally. Keep those values intact. Fill these two existing lines privately in your editor, never in chat:
+
+- `DIRECT_URL`: open [this project's Connect dialog](https://supabase.com/dashboard/project/nsbxedrbzdqikjowbusp?showConnect=true), choose URI and **Session pooler**, port **5432**, and copy the complete connection URI. Replace any password placeholder with this new project's real database password. If unknown, set/reset the password for this project in Database Settings first. Password characters reserved in URLs must be percent-encoded.
+- `SUPABASE_SECRET_KEY`: open [Settings → API Keys](https://supabase.com/dashboard/project/nsbxedrbzdqikjowbusp/settings/api-keys/), find **Secret keys**, reveal/copy the `sb_secret_...` key privately and put it after the existing equals sign. If none exists, create a secret key there. Do not substitute the publishable key or a personal access token. [Official API-key guide](https://supabase.com/docs/guides/getting-started/api-keys).
+
+Save the file and tell the agent only that configuration is ready. Do not paste the file or any values into chat. Setup order and current state:
+
+1. Completed: owner selected the connected Free organization `jgnudbpuruzzxppcbdko`; the creation quote was verified as 0 monthly on 2026-11-28. No unrelated paid action is authorized.
+2. Completed: `goody-verse-dev` was created in Singapore as `nsbxedrbzdqikjowbusp` and verified healthy on PostgreSQL 17.12. The unrelated existing project stays untouched. Private Storage bucket creation is still pending.
 3. Configure separate runtime/migration credentials and private Storage credentials through the approved private environment workflow. Do not paste passwords, secret API keys, 2FA secrets or recovery codes into chat, documentation or command-line arguments. Never print environment-file contents. Only `.env.example` and ignored `.env.local` are approved environment-file targets.
 4. Complete/review the Prisma schema and forward migrations, dedicated test database setup and real private Storage adapter/access checks. No staging/production migrations, resets or shared-data cleanup.
 5. Establish the first administrator privately using the non-production-only bootstrap and verified authenticator enrollment, then implement/test the guarded browser content-entry workflow. Do not reuse Git identity as an administrator or install a default password.

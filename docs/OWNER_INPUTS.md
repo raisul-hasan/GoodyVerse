@@ -20,7 +20,8 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 ## 2. Domain and accounts (tick when done; never paste credentials)
 - [ ] Domain chosen: ______  registered: [ ]
 - [ ] GitHub private repo created
-- [ ] Vercel account    - [ ] Supabase project (Singapore)    - [ ] Cloudflare (DNS, storage)
+- [ ] Vercel account    - [x] Supabase development project (Singapore)    - [ ] Cloudflare (DNS, storage)
+- Development project created 2026-11-28 under the approved zero-cost setup: `goody-verse-dev`, ID `nsbxedrbzdqikjowbusp`. No production project/deployment or paid resource is approved by this entry.
 - [ ] Email sending service account (Resend / Postmark / other: ____)
 - [ ] SMS provider account (name: ____)   masking sender ID applied: [ ] approved: [ ]
 - [ ] SSLCommerz sandbox account   - [ ] SSLCommerz live application submitted   - [ ] live approved
@@ -72,8 +73,8 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 - Optional fulfillment staff (name, delegated order permissions only; never content publishing):
 
 ## 7. Admin and publishing preferences (technical defaults already selected)
-- Preferred initial media provider: Supabase Storage (proposed; confirm at M0, or request R2): ______
-- Image size policy: 10 MB per image suggested; approve/change before M6: ______
+- Preferred initial media provider: Supabase Storage, approved for the working-app development setup on 2026-11-28; private bucket setup pending credentials.
+- Image size policy: owner approved 10 MB (10,000,000 bytes) per input image on 2026-11-28; decode/re-encode/pixel/metadata safeguards follow the approved working-app plan.
 - Homepage imagery/brand photography ready to upload from admin: yes / no
 - Do you want client theme settings editable **in admin** later? Optional phase-2 feature, NOT necessary for initial development: yes / no / decide later
 - **Confirmed workflow:** administrator creates all products, descriptions, covers, prices, variants, stock movements and website content via `/admin`; publish to the DB-backed public site; no manual SQL or required CSV. This was requested by the owner on 2026-11-23.

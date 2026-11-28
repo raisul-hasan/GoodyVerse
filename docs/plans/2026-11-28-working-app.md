@@ -432,9 +432,9 @@ Use isolated Next build directories for the owner preview, production checks and
 
 **Required before affected execution, not a reason to block writing this plan:**
 
-1. Verify the connected organization can host the proposed project for zero cost; if it cannot, ask the owner to create/select a suitable free organization/project or approve a changed plan. No paid fallback.
+1. Completed 2026-11-28: owner selected the connected organization with `USE CONNECTED ORG`; rechecked zero monthly cost, created `goody-verse-dev` (`nsbxedrbzdqikjowbusp`) in Singapore and verified ACTIVE_HEALTHY/PostgreSQL 17.12. No paid fallback or unrelated project use.
 2. Owner privately supplies/sets the first admin identity and the approved environment credentials. Do not infer an administrator from the Git author identity or existing unrelated accounts. No secrets in docs/chat.
-3. Obtain the separate token/font, auth/permission/bootstrap, environment/secret, implementation-download and free-resource permissions in §14. Research permission alone does not authorize these mutations.
+3. Completed: the separate token/font, auth/permission/bootstrap, environment/secret, implementation-download and free-resource permissions in §14 were explicitly approved. Preserve their exact boundaries; no broader authorization is inferred.
 
 **Explicit initial limitations:** no real order-taking; preorder ordering not enabled; no low-stock marketing message until its threshold is confirmed; no schedule/import/customer/fulfillment features; no merchant contact/policy text invented. Unknown fees, VAT, gift/COD/return rules and provider accounts are requested when the later purchasing batch needs them. The selected brand name/tagline are planning-approved labels; runtime merchant details are populated/published through admin settings.
 
@@ -452,7 +452,7 @@ Use isolated Next build directories for the owner preview, production checks and
 
 - [x] APPROVED   - [ ] APPROVED WITH CHANGES: ____   - [ ] REJECTED
 
-Owner replied `APPROVED` on 2026-11-28 after the plan summary. The owner then separately replied `APPROVED for all four scoped actions` to the section 14 setup prompt. The organization choice, verified zero-cost quote and private credential/first-admin input remain prerequisites for their affected setup steps.
+Owner replied `APPROVED` on 2026-11-28 after the plan summary, then separately `APPROVED for all four scoped actions` to the setup prompt. They subsequently selected the connected organization with `USE CONNECTED ORG`. Zero monthly cost was rechecked; `goody-verse-dev` (`nsbxedrbzdqikjowbusp`) was created in Singapore and verified healthy on PostgreSQL 17.12, with empty public tables/no initial security lints. Private `.env.local` and app-only secrets are prepared without printing values. Provider connection/key and first-admin input remain prerequisites; no app schema migration or bucket creation has occurred yet.
 
 Plan approval includes the narrowly scoped combined-checkpoint workflow exception in §2, the exact dependency list, development schema changes and the functional scope. It is **not** a blanket exception to AGENTS.md §1.7.
 
