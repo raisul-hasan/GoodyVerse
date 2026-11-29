@@ -79,9 +79,10 @@ async function native(
   args: string[],
   env: NodeJS.ProcessEnv = process.env,
   input?: string,
+  executable = resolve(binaries, `${name}.exe`),
 ) {
   return new Promise<void>((accept, reject) => {
-    const child = spawn(resolve(binaries, `${name}.exe`), args, {
+    const child = spawn(executable, args, {
       env,
       windowsHide: true,
       stdio: ["pipe", "pipe", "pipe"],
@@ -345,7 +346,27 @@ async function setupLocal() {
         "CREATE DATABASE goody_verse_shadow OWNER goody_verse_test_setup",
       );
   });
+  await migrateLocal();
+}
+
+async function migrateLocal() {
   await verifyLocal();
+  await native(
+    "Prisma",
+    [
+      resolve(workspace, "node_modules/prisma/build/index.js"),
+      "migrate",
+      "deploy",
+      "--config",
+      resolve(workspace, "prisma7.config.ts"),
+    ],
+    { ...process.env, DIRECT_URL: process.env.TEST_DIRECT_URL },
+    undefined,
+    process.execPath,
+  );
+  console.log(
+    "Local forward migrations applied; existing test records preserved.",
+  );
 }
 
 async function checkDevelopment(setupRuntime = false) {
@@ -484,6 +505,7 @@ async function checkDevelopment(setupRuntime = false) {
 
 try {
   if (process.argv.includes("--setup-local")) await setupLocal();
+  else if (process.argv.includes("--migrate-test")) await migrateLocal();
   else if (process.argv.includes("--test")) await verifyLocal();
   else await checkDevelopment(process.argv.includes("--setup-development"));
 } catch (error) {

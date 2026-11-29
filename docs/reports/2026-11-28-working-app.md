@@ -119,3 +119,31 @@ Initial browser runs inside the sandbox failed with Firefox `browserContext.newP
 Manual checks remain the preparation screen/workshop described above, plus `npm run db:setup:test` and `npm run db:check:test` from owner PowerShell. No sign-in/admin/product entry is available yet. Current local startup and secret handling are documented in [LOCAL_SETUP.md](../LOCAL_SETUP.md).
 
 **Next gate:** separate explicit permission under AGENTS §1.7 for Prisma to clear/recreate only the disposable local shadow application schema during generation. Do not reset the development or real test records. Continue checkpoint 1 migrations/DB tests after that permission; first-admin private identity is a later prerequisite. This update is not a batch completion report or ACCEPTED request.
+
+## Persistence checkpoint verified — 2026-11-29
+
+The owner subsequently approved only disposable local shadow-schema recreation. The installed CLI generated three timestamped migrations; reviewed SQL now creates the private schema, constraints, immutable snapshot/history and stock-ledger triggers, indexes, RLS and restricted runtime grants. All three apply from an empty shadow and are applied to local test and the exact Supabase development project. No development fixture/admin/merchant row or image object was created. Future changes must use forward migrations rather than editing these applied files.
+
+Two local attempts exposed malformed/duplicated trigger SQL from JavaScript replacement-string expansion. Both transactions rolled back completely; verified absence of their new index/function, preserved failed history and marked them rolled back with Prisma. Corrected the still-unapplied SQL, proved a fresh shadow application, and then applied the corrected migration to test. No test/development reset or erased failure history. The cloud received only the corrected, tested files and has no failed migration.
+
+Actual verification:
+
+```text
+Fresh local shadow: all 3 migrations applied
+Local test: all 3 migrations applied; repeated forward deployment preserved fixtures
+Real DB tests: 5 files passed; 21 tests passed (4.96s)
+Supabase development PostgreSQL 17.12: all 3 migrations applied
+Cloud metadata: 31 app tables / 31 RLS enabled; 3 finished / 0 failed migrations
+Runtime DDL and audit rewrite: false
+Anon/authenticated schema usage: false; direct reads denied with 42501
+Restricted runtime ORM queries: passed; development merchant/user/media/settings counts zero
+Supabase security advisor: no lints
+Units: 8 files passed; 143 tests passed (906ms)
+Lint, format, strict type-check and production build: pass
+```
+
+The 21 tests cover grants/RLS, immutable audit/snapshots/usages, real FK/source ownership, draft versus published URL/data, duplicate live slugs, media alt/size/variant/primary/reference guards, normalized email, session-assurance ownership/expiry, transactional ledger/audit failure and two concurrent last-copy adjustments. They do not claim a working admin UI or actual order creation. Earlier unchanged frontend browser suites passed 24 + 12 tests; no UI changed in this checkpoint.
+
+CI preparation adds an isolated PostgreSQL 17.12 container with generated/masked credentials, migration and integration steps. It has not been run remotely; no Docker installation/download or feature push was performed. A later concrete push/image-download approval is required. Owner manual database checks: `npm run db:setup:test`, `npm run db:check:test`, `npm run test:integration`. These touch only task-owned local test data.
+
+Checkpoint 1 is verified for continuation under the approved batch exception. Continue checkpoint 2 secure admin without a separate ACCEPTED. A private input question is pending for the owner's chosen bootstrap name/email/password; no inferred Git identity/default password. Full auth/2FA/CSRF/rate/role/browser and real object workflow tests remain mandatory. The overall batch is unfinished.

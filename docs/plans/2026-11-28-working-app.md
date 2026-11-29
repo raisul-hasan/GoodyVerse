@@ -530,3 +530,5 @@ Keep Prisma CLI/client/adapter **7.10.1**, Better Auth **1.7.28**, all other app
 **Acceptance:** The owner need not know or reset the existing PostgreSQL service password; the isolated test instance is loopback-only, password-protected and ownership-verified; real integration tests run with restricted application credentials. No batch completion or milestone acceptance is implied.
 
 **Owner decision:** [x] APPROVED — [ ] APPROVED WITH CHANGES — [ ] REJECTED. Owner replied `Approved` on 2026-11-29.
+
+**Separate operational permission, 2026-11-29:** Owner subsequently replied `approved` to Prisma clearing/recreating only `goody_verse` inside the verified disposable local `goody_verse_shadow` database on `127.0.0.1:55432` for migration generation. This is the sole exception to the plan's reset/deletion exclusion. Never reset development, `goody_verse_test`, other schemas/databases, files or services. Verify task marker, local server identity and exact shadow target before the operation.

@@ -764,6 +764,7 @@ model PublicationSnapshot {
   @@unique([pageId, revision])
   @@unique([navigationMenuId, revision])
   @@unique([settingId, revision])
+  @@index([createdById, createdAt])
   @@map("publication_snapshots")
   @@schema("goody_verse")
 }

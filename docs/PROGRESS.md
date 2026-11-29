@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Working-app checkpoint 1 — test instance/runtime adapters verified; separate local shadow-schema recreation permission pending
+**Active task:** Working-app checkpoint 1 verified; continuing checkpoint 2 secure admin under the approved batch
 **Active branch:** feat/working-app
 **Active agent:** Codex
 **Last updated:** 2026-11-29 (Asia/Dhaka)
@@ -14,7 +14,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M0 | Owner inputs and readiness | Accepted | 2026-11-23 |
 | M1 | Project scaffold and tooling | Accepted | 2026-11-28 |
 | M2 | Design tokens, fonts, responsive components | Partial in working-app batch; not accepted | |
-| M3 | Database, media storage foundation, safe fixtures | Connection/private bucket verified; schema validates; migrations/test setup pending | |
+| M3 | Database, media storage foundation, safe fixtures | Working-app foundation verified; full milestone not accepted | |
 | M4 | Customer auth core | Not started | |
 | M5 | Admin identity, 2FA, permissions | Helpers only in working-app batch; no admin routes yet | |
 | M6 | Admin product/catalog/media/inventory | Not started | |
@@ -38,6 +38,20 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-11-29 — Reviewed migrations applied; persistence checkpoint verified
+
+- Installed Prisma generated `20261129130434_app_foundation`, `20261129130548_catalog_cms` and `20261129130628_publication_integrity`. Reviewed/split the generated foundation/catalog DDL; each file uses an explicit transaction and private search path. Added planned integer/stock/media/normalized-email/FK/publication/ledger/history/access constraints. After successful application, do not edit these migration files; use reviewed forward migrations for future changes.
+- Local validation found malformed/duplicated trigger text caused by JavaScript replacement-string expansion. Both failed third-migration attempts rolled back completely: checked that the first-created index/function were absent, preserved failed history, marked the failed transactions rolled back with Prisma, corrected the unapplied SQL and changed approach to a fresh disposable-shadow migration test. A config check also correctly rejected a datasource/shadow URL collision; generation is now allowed only from the test target, and forward deployment to shadow has no recursive shadow configuration. No test/development database reset was used.
+- Used only the separately approved shadow-schema recreation. All three corrected migrations passed from empty shadow, then the test DB's corrected third migration applied. **21/21 real local database tests across five files pass**, including runtime RLS/grants, append-only history, ledger reconciliation, last-copy concurrency, audit rollback, normalized email, session-assurance ownership/expiry, source/pointer/live-slug isolation and private media-reference constraints. Test fixtures remain only in the dedicated local test DB; no teardown deletes were run.
+- Reverified the exact healthy Supabase project and empty app/public tables, then applied the same three files over verified TLS to development PostgreSQL 17.12. Actual cloud checks: **31 tables/31 RLS enabled; 3 finished migrations/0 failed; runtime DDL and audit rewrite denied; anon/authenticated schema access false and direct reads denied (42501)**. Restricted Prisma runtime queries pass. Users/products/media/settings counts remain zero. Security advisor returns **no lints**. No merchant fixture, admin bootstrap or image object was created there.
+- Prepared isolated PostgreSQL **17.12-bookworm** CI startup with generated/masked test-only credentials, loopback binding, runtime role, forward migrations and integration suite. Tag verified against the official Docker image manifest on GitHub. No local Docker installation/download, feature push or remote CI run. A future concrete push approval must cover the new official image download destinations; do not infer it from M1 approval.
+- Current verification: **143 unit tests**, **21 DB integration tests**, lint, format, strict type-check and production build pass. Earlier unchanged UI suites remain **24 production + 12 component browser tests passed**; no UI changed in this migration step. `db:migrate:test` verifies ownership before forward-only migration; repeated application passed with fixtures preserved. `db:setup:test` now includes that forward migration step for a new local setup.
+- Checkpoint 1 can continue into checkpoint 2 under the approved four-checkpoint exception, without a separate ACCEPTED. Required full auth/session/CSRF/2FA/rate/role/browser and real object workflow tests remain. A private owner-input question is pending: fill only BOOTSTRAP_ADMIN_NAME/EMAIL/PASSWORD in ignored `.env.local` and reply `Admin configured`; never infer Git identity or print values. Build the sign-in/security implementation while waiting; do not bootstrap without the owner's chosen inputs.
+
+### 2026-11-29 — Owner approved only disposable local shadow-schema recreation
+
+- Owner replied `approved` to the explicit separate request. Prisma may clear/recreate only the `goody_verse` application schema inside task-owned local `goody_verse_shadow` at `127.0.0.1:55432` for migration generation. Verify marker, target and identity first. No reset/deletion of development, `goody_verse_test`, unrelated databases, files or services is authorized. Continue the approved checkpoint after this gate; no new general deletion permission is inferred.
 
 ### 2026-11-29 — Isolated test setup and private persistence adapters verified
 

@@ -50,10 +50,14 @@ if (raw?.trim()) {
       throw new Error("The approved provider CA certificate is required.");
     url.searchParams.set("sslmode", "verify-full");
     url.searchParams.set("sslrootcert", ca);
-  } else {
+  } else if (url.pathname === "/goody_verse_test") {
     const shadow = new URL(url);
     shadow.pathname = "/goody_verse_shadow";
     shadowDatabaseUrl = shadow.toString();
+  } else if (process.argv.includes("dev") && process.argv.includes("migrate")) {
+    throw new Error(
+      "Generate migrations only from the dedicated test database.",
+    );
   }
 }
 

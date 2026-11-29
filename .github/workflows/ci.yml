@@ -41,10 +41,44 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run db:validate
       - run: npm run db:generate
+      - name: Start an isolated PostgreSQL 17 test service
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { randomBytes } from 'node:crypto';
+          import { appendFileSync } from 'node:fs';
+          import { spawnSync } from 'node:child_process';
+          import { setTimeout } from 'node:timers/promises';
+          import pg from 'pg';
+          if (process.env.CI !== 'true' || process.env.GITHUB_ACTIONS !== 'true') throw new Error('Disposable CI only');
+          const setupPassword = randomBytes(32).toString('base64url');
+          const runtimePassword = randomBytes(32).toString('base64url');
+          const setupUrl = `postgresql://goody_verse_test_setup:${setupPassword}@127.0.0.1:55432/goody_verse_test`;
+          const runtimeUrl = `postgresql://goody_verse_runtime:${runtimePassword}@127.0.0.1:55432/goody_verse_test`;
+          for (const value of [setupPassword, runtimePassword, setupUrl, runtimeUrl]) console.log(`::add-mask::${value}`);
+          const started = spawnSync('docker', ['run', '--detach', '--name', 'goody-verse-isolated-test', '--publish', '127.0.0.1:55432:5432', '--env', 'POSTGRES_PASSWORD', '--env', 'POSTGRES_USER=goody_verse_test_setup', '--env', 'POSTGRES_DB=goody_verse_test', '--env', 'POSTGRES_HOST_AUTH_METHOD=scram-sha-256', '--env', 'POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=scram-sha-256', 'postgres:17.12-bookworm'], { env: { ...process.env, POSTGRES_PASSWORD: setupPassword }, encoding: 'utf8', timeout: 120000 });
+          if (started.status !== 0) throw new Error('Isolated test service could not start');
+          let client;
+          for (let attempt = 0; attempt < 30; attempt++) {
+            const candidate = new pg.Client({ connectionString: setupUrl, connectionTimeoutMillis: 1000 });
+            try { await candidate.connect(); client = candidate; break; } catch { await candidate.end(); await setTimeout(1000); }
+          }
+          if (!client) throw new Error('Isolated test service did not become ready');
+          try {
+            const state = await client.query("SELECT current_database() AS name, current_setting('server_version_num')::integer AS version, (SELECT count(*)::integer FROM pg_tables WHERE schemaname='goody_verse') AS app_tables");
+            if (state.rows[0].name !== 'goody_verse_test' || state.rows[0].version < 170000 || state.rows[0].version >= 180000 || state.rows[0].app_tables !== 0) throw new Error('Unexpected CI database');
+            const role = await client.query("SELECT format('CREATE ROLE goody_verse_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %L', $1::text) AS sql", [runtimePassword]);
+            await client.query(role.rows[0].sql);
+            appendFileSync(process.env.GITHUB_ENV, `DIRECT_URL=${setupUrl}\nTEST_DIRECT_URL=${setupUrl}\nTEST_DATABASE_URL=${runtimeUrl}\nTEST_STORAGE_MODE=fake\n`);
+          } catch { throw new Error('Isolated CI setup verification failed'); } finally { await client.end(); }
+          NODE
+      - name: Apply reviewed migrations to the isolated test database
+        run: npx --no-install prisma migrate deploy --config prisma7.config.ts
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test:unit
+      - run: npm run test:integration
       - run: npm run build
       - run: npx --no-install playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
