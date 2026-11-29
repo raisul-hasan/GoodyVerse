@@ -90,3 +90,32 @@ Obtain the owner's Supabase organization choice, create only the verified zero-c
 - Media storage/audit integrity: pending real infrastructure and implementation.
 - Visual: central tokens/fonts, actual contrast matrix and initial 360px/desktop/reduced-motion browser checks pass.
 - Merchant SQL/CSV: no merchant content has been entered at all; the required eventual UI-only workflow remains the acceptance gate.
+
+## Interim update — 2026-11-29 (batch unfinished)
+
+Approved Amendment 2 was executed. The task-owned PostgreSQL 18 test instance listens only on `127.0.0.1:55432`; SCRAM, wrong-password denial, ownership and restricted runtime checks pass. The original Windows service is unchanged. Supabase development now has its private media bucket and a separate restricted runtime login, with verified CA/hostname connections and credentials kept private. No application migration, admin bootstrap or image object upload has run.
+
+Added the validated private-schema Prisma model/config, separate draft/live slugs, bounded runtime/test clients, local setup/check commands, image validation/re-encoding and private storage adapters. Prepared database integration tests are **unrun**. Supabase's auth/DOM declarations exposed a TypeScript 6 conflict; the Storage interface uses standard HTTP fetch instead, with no package/check changes. Its API-key header approach passed a real read-only private-bucket settings check. Full object workflow/access testing remains required.
+
+Actual results:
+
+```text
+Prisma format/validate/generate: pass
+Local ownership/SCRAM/restricted-runtime/wrong-password checks: pass
+Cloud setup/runtime identity and verified TLS checks: pass
+Private bucket/MIME/6 MB normalized-object settings check: pass
+Unit: 8 files passed; 143 tests passed (964ms)
+Contrast: 35/35 pairs passed
+Lint, formatting and strict type-check: exit 0
+Production build: compiled successfully; TypeScript finished; static pages generated
+Browser regression outside sandbox: 24 passed (21.5s)
+Component suite outside sandbox: 12 passed (26.2s)
+Client private-value scan: 19 files; 0 matches
+Migrations/database integration/merchant workflow/remote CI: not run
+```
+
+Initial browser runs inside the sandbox failed with Firefox `browserContext.newPage: Target crashed`. Stopped those runners and ran both complete suites serially outside the sandbox without changing assertions, configuration or browser security. All three browsers then passed. The test-image animation fixture initially contained identical frames that the encoder collapsed; corrected the authored fixture to two different timed frames and retained the animation rejection assertion.
+
+Manual checks remain the preparation screen/workshop described above, plus `npm run db:setup:test` and `npm run db:check:test` from owner PowerShell. No sign-in/admin/product entry is available yet. Current local startup and secret handling are documented in [LOCAL_SETUP.md](../LOCAL_SETUP.md).
+
+**Next gate:** separate explicit permission under AGENTS §1.7 for Prisma to clear/recreate only the disposable local shadow application schema during generation. Do not reset the development or real test records. Continue checkpoint 1 migrations/DB tests after that permission; first-admin private identity is a later prerequisite. This update is not a batch completion report or ACCEPTED request.

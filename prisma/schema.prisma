@@ -1,0 +1,798 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["goody_verse"]
+}
+
+enum Role {
+  customer
+  staff
+  admin
+
+  @@schema("goody_verse")
+}
+
+enum UserStatus {
+  active
+  blocked
+  deleted
+
+  @@schema("goody_verse")
+}
+
+enum ProductType {
+  book
+  stationery
+
+  @@schema("goody_verse")
+}
+
+enum PublicationState {
+  draft
+  scheduled
+  published
+  archived
+
+  @@schema("goody_verse")
+}
+
+enum MediaStatus {
+  pending
+  ready
+  archived
+  failed
+
+  @@schema("goody_verse")
+}
+
+enum Availability {
+  in_stock
+  out_of_stock
+  pre_order
+
+  @@schema("goody_verse")
+}
+
+enum MovementReason {
+  restock
+  sale
+  cancel
+  return
+  adjustment
+  gift
+  write_off
+
+  @@schema("goody_verse")
+}
+
+model User {
+  id                     String                  @id @default(uuid()) @db.Uuid
+  createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
+  name                   String
+  email                  String?                 @unique
+  emailVerified          Boolean                 @default(false) @map("email_verified")
+  emailVerifiedAt        DateTime?               @map("email_verified_at") @db.Timestamptz(6)
+  phone                  String?                 @unique
+  phoneVerifiedAt        DateTime?               @map("phone_verified_at") @db.Timestamptz(6)
+  image                  String?
+  role                   Role                    @default(customer)
+  status                 UserStatus              @default(active)
+  twoFactorEnabled       Boolean                 @default(false) @map("two_factor_enabled")
+  securityVersion        Int                     @default(0) @map("security_version")
+  lastLoginAt            DateTime?               @map("last_login_at") @db.Timestamptz(6)
+  accounts               Account[]               @relation("Account_user")
+  sessions               Session[]               @relation("Session_user")
+  twoFactor              AdminTwoFactor?         @relation("AdminTwoFactor_user")
+  assurances             AdminSessionAssurance[] @relation("AdminSessionAssurance_user")
+  recoveryCodes          RecoveryCode[]          @relation("RecoveryCode_user")
+  bootstrapEvents        BootstrapEvent[]        @relation("BootstrapEvent_user")
+  auditEntries           AuditLog[]              @relation("AuditLog_actor")
+  uploadedAssets         MediaAsset[]            @relation("MediaAsset_uploadedBy")
+  inventoryMovements     InventoryMovement[]     @relation("InventoryMovement_actor")
+  publicationSnapshots   PublicationSnapshot[]   @relation("PublicationSnapshot_createdBy")
+  contentRevisions       ContentRevision[]       @relation("ContentRevision_actor")
+  authorCreated          Author[]                @relation("Author_createdBy")
+  authorUpdated          Author[]                @relation("Author_updatedBy")
+  categoryCreated        Category[]              @relation("Category_createdBy")
+  categoryUpdated        Category[]              @relation("Category_updatedBy")
+  tagCreated             Tag[]                   @relation("Tag_createdBy")
+  tagUpdated             Tag[]                   @relation("Tag_updatedBy")
+  productCreated         Product[]               @relation("Product_createdBy")
+  productUpdated         Product[]               @relation("Product_updatedBy")
+  collectionCreated      Collection[]            @relation("Collection_createdBy")
+  collectionUpdated      Collection[]            @relation("Collection_updatedBy")
+  homepageSectionCreated HomepageSection[]       @relation("HomepageSection_createdBy")
+  homepageSectionUpdated HomepageSection[]       @relation("HomepageSection_updatedBy")
+  bannerCreated          Banner[]                @relation("Banner_createdBy")
+  bannerUpdated          Banner[]                @relation("Banner_updatedBy")
+  pageCreated            Page[]                  @relation("Page_createdBy")
+  pageUpdated            Page[]                  @relation("Page_updatedBy")
+  navigationMenuCreated  NavigationMenu[]        @relation("NavigationMenu_createdBy")
+  navigationMenuUpdated  NavigationMenu[]        @relation("NavigationMenu_updatedBy")
+  settingCreated         Setting[]               @relation("Setting_createdBy")
+  settingUpdated         Setting[]               @relation("Setting_updatedBy")
+
+  @@map("users")
+  @@schema("goody_verse")
+}
+
+model Account {
+  id                    String    @id @default(uuid()) @db.Uuid
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  password              String?   @map("password_hash")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(6)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(6)
+  scope                 String?
+  userId                String    @map("user_id") @db.Uuid
+  user                  User      @relation("Account_user", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("auth_accounts")
+  @@schema("goody_verse")
+}
+
+model Session {
+  id        String                 @id @default(uuid()) @db.Uuid
+  createdAt DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  token     String                 @unique
+  expiresAt DateTime               @map("expires_at") @db.Timestamptz(6)
+  ipAddress String?                @map("ip_address")
+  userAgent String?                @map("user_agent")
+  userId    String                 @map("user_id") @db.Uuid
+  user      User                   @relation("Session_user", fields: [userId], references: [id], onDelete: Restrict)
+  assurance AdminSessionAssurance? @relation("AdminSessionAssurance_session")
+
+  @@index([userId, expiresAt])
+  @@map("sessions")
+  @@schema("goody_verse")
+}
+
+model Verification {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@index([identifier])
+  @@map("verification_tokens")
+  @@schema("goody_verse")
+}
+
+model AdminTwoFactor {
+  id                  String    @id @default(uuid()) @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  encryptedSecret     String    @map("encrypted_secret")
+  verifiedAt          DateTime? @map("verified_at") @db.Timestamptz(6)
+  enrollmentExpiresAt DateTime  @map("enrollment_expires_at") @db.Timestamptz(6)
+  lastCounter         Int?      @map("last_counter")
+  userId              String    @unique @map("user_id") @db.Uuid
+  user                User      @relation("AdminTwoFactor_user", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("admin_two_factors")
+  @@schema("goody_verse")
+}
+
+model AdminSessionAssurance {
+  id              String   @id @default(uuid()) @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  securityVersion Int      @map("security_version")
+  verifiedAt      DateTime @map("verified_at") @db.Timestamptz(6)
+  expiresAt       DateTime @map("expires_at") @db.Timestamptz(6)
+  userId          String   @map("user_id") @db.Uuid
+  user            User     @relation("AdminSessionAssurance_user", fields: [userId], references: [id], onDelete: Restrict)
+  sessionId       String   @unique @map("session_id") @db.Uuid
+  session         Session  @relation("AdminSessionAssurance_session", fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("admin_session_assurances")
+  @@schema("goody_verse")
+}
+
+model RecoveryCode {
+  id        String    @id @default(uuid()) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  codeHash  String    @unique @map("code_hash")
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  userId    String    @map("user_id") @db.Uuid
+  user      User      @relation("RecoveryCode_user", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, usedAt])
+  @@map("recovery_codes")
+  @@schema("goody_verse")
+}
+
+model BootstrapEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  key       String   @unique
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation("BootstrapEvent_user", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("bootstrap_events")
+  @@schema("goody_verse")
+}
+
+model RateLimit {
+  id          String   @id @default(uuid()) @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  key         String   @unique
+  count       Int      @default(0)
+  windowStart DateTime @map("window_start") @db.Timestamptz(6)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@index([expiresAt])
+  @@map("rate_limits")
+  @@schema("goody_verse")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  action    String
+  entity    String
+  entityId  String?  @map("entity_id") @db.Uuid
+  before    Json?
+  after     Json?
+  actorId   String?  @map("actor_user_id") @db.Uuid
+  actor     User?    @relation("AuditLog_actor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([actorId, createdAt])
+  @@index([entity, entityId, createdAt])
+  @@map("audit_logs")
+  @@schema("goody_verse")
+}
+
+model MediaAsset {
+  id               String         @id @default(uuid()) @db.Uuid
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  storageProvider  String         @default("supabase") @map("storage_provider")
+  bucket           String
+  objectKey        String         @map("object_key")
+  contentType      String         @map("content_type")
+  bytes            Int
+  width            Int
+  height           Int
+  alt              String         @default("")
+  caption          String?
+  focalX           Int            @default(50) @map("focal_x")
+  focalY           Int            @default(50) @map("focal_y")
+  renditions       Json           @default("[]")
+  status           MediaStatus    @default(pending)
+  uploadedById     String         @map("uploaded_by") @db.Uuid
+  uploadedBy       User           @relation("MediaAsset_uploadedBy", fields: [uploadedById], references: [id], onDelete: Restrict)
+  authorPortraits  Author[]       @relation("Author_portraitMedia")
+  categoryImages   Category[]     @relation("Category_imageMedia")
+  productImages    ProductImage[] @relation("ProductImage_mediaAsset")
+  collectionImages Collection[]   @relation("Collection_imageMedia")
+  bannerImages     Banner[]       @relation("Banner_imageMedia")
+  usages           MediaUsage[]   @relation("MediaUsage_mediaAsset")
+
+  @@unique([bucket, objectKey])
+  @@index([status, createdAt])
+  @@map("media_assets")
+  @@schema("goody_verse")
+}
+
+model Author {
+  id                  String                @id @default(uuid()) @db.Uuid
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  name                String                @default("")
+  slug                String?               @unique
+  publishedSlug       String?               @unique @map("published_slug")
+  bio                 Json                  @default("[]")
+  portraitMediaId     String?               @map("portrait_media_id") @db.Uuid
+  portraitMedia       MediaAsset?           @relation("Author_portraitMedia", fields: [portraitMediaId], references: [id], onDelete: Restrict)
+  products            Product[]             @relation("Product_author")
+  status              PublicationState      @default(draft)
+  version             Int                   @default(0)
+  publishedAt         DateTime?             @map("published_at") @db.Timestamptz(6)
+  scheduledFor        DateTime?             @map("scheduled_for") @db.Timestamptz(6)
+  createdById         String                @map("created_by") @db.Uuid
+  createdBy           User                  @relation("Author_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById         String                @map("updated_by") @db.Uuid
+  updatedBy           User                  @relation("Author_updatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  publishedSnapshotId String?               @unique @map("published_snapshot_id") @db.Uuid
+  publishedSnapshot   PublicationSnapshot?  @relation("Author_publishedSnapshot", fields: [publishedSnapshotId], references: [id], onDelete: Restrict)
+  snapshots           PublicationSnapshot[] @relation("PublicationSnapshot_author")
+
+  @@index([status, publishedAt])
+  @@map("authors")
+  @@schema("goody_verse")
+}
+
+model Category {
+  id                  String                @id @default(uuid()) @db.Uuid
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  name                String                @default("")
+  slug                String?               @unique
+  publishedSlug       String?               @unique @map("published_slug")
+  type                ProductType
+  description         Json                  @default("[]")
+  sortOrder           Int                   @default(0) @map("sort_order")
+  parentId            String?               @map("parent_id") @db.Uuid
+  parent              Category?             @relation("Category_parent", fields: [parentId], references: [id], onDelete: Restrict)
+  children            Category[]            @relation("Category_parent")
+  imageMediaId        String?               @map("image_media_id") @db.Uuid
+  imageMedia          MediaAsset?           @relation("Category_imageMedia", fields: [imageMediaId], references: [id], onDelete: Restrict)
+  products            ProductCategory[]     @relation("ProductCategory_category")
+  status              PublicationState      @default(draft)
+  version             Int                   @default(0)
+  publishedAt         DateTime?             @map("published_at") @db.Timestamptz(6)
+  scheduledFor        DateTime?             @map("scheduled_for") @db.Timestamptz(6)
+  createdById         String                @map("created_by") @db.Uuid
+  createdBy           User                  @relation("Category_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById         String                @map("updated_by") @db.Uuid
+  updatedBy           User                  @relation("Category_updatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  publishedSnapshotId String?               @unique @map("published_snapshot_id") @db.Uuid
+  publishedSnapshot   PublicationSnapshot?  @relation("Category_publishedSnapshot", fields: [publishedSnapshotId], references: [id], onDelete: Restrict)
+  snapshots           PublicationSnapshot[] @relation("PublicationSnapshot_category")
+
+  @@index([status, publishedAt])
+  @@map("categories")
+  @@schema("goody_verse")
+}
+
+model Tag {
+  id                  String                @id @default(uuid()) @db.Uuid
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  name                String                @default("")
+  slug                String?               @unique
+  publishedSlug       String?               @unique @map("published_slug")
+  products            ProductTag[]          @relation("ProductTag_tag")
+  status              PublicationState      @default(draft)
+  version             Int                   @default(0)
+  publishedAt         DateTime?             @map("published_at") @db.Timestamptz(6)
+  scheduledFor        DateTime?             @map("scheduled_for") @db.Timestamptz(6)
+  createdById         String                @map("created_by") @db.Uuid
+  createdBy           User                  @relation("Tag_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById         String                @map("updated_by") @db.Uuid
+  updatedBy           User                  @relation("Tag_updatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  publishedSnapshotId String?               @unique @map("published_snapshot_id") @db.Uuid
+  publishedSnapshot   PublicationSnapshot?  @relation("Tag_publishedSnapshot", fields: [publishedSnapshotId], references: [id], onDelete: Restrict)
+  snapshots           PublicationSnapshot[] @relation("PublicationSnapshot_tag")
+
+  @@index([status, publishedAt])
+  @@map("tags")
+  @@schema("goody_verse")
+}
+
+model Product {
+  id                  String                @id @default(uuid()) @db.Uuid
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  type                ProductType
+  title               String                @default("")
+  slug                String?               @unique
+  publishedSlug       String?               @unique @map("published_slug")
+  summary             String                @default("")
+  description         Json                  @default("[]")
+  language            String?
+  isbn                String?
+  pages               Int?
+  dimensions          String?
+  binding             String?
+  paper               String?
+  coverFinish         String?               @map("cover_finish")
+  genreNote           String?               @map("genre_note")
+  publisherBrand      String?               @map("publisher_brand")
+  seoTitle            String?               @map("seo_title")
+  seoDescription      String?               @map("seo_description")
+  isFeatured          Boolean               @default(false) @map("is_featured")
+  authorId            String?               @map("author_id") @db.Uuid
+  author              Author?               @relation("Product_author", fields: [authorId], references: [id], onDelete: Restrict)
+  variants            Variant[]             @relation("Variant_product")
+  categories          ProductCategory[]     @relation("ProductCategory_product")
+  tags                ProductTag[]          @relation("ProductTag_product")
+  images              ProductImage[]        @relation("ProductImage_product")
+  collections         CollectionProduct[]   @relation("CollectionProduct_product")
+  status              PublicationState      @default(draft)
+  version             Int                   @default(0)
+  publishedAt         DateTime?             @map("published_at") @db.Timestamptz(6)
+  scheduledFor        DateTime?             @map("scheduled_for") @db.Timestamptz(6)
+  createdById         String                @map("created_by") @db.Uuid
+  createdBy           User                  @relation("Product_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById         String                @map("updated_by") @db.Uuid
+  updatedBy           User                  @relation("Product_updatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  publishedSnapshotId String?               @unique @map("published_snapshot_id") @db.Uuid
+  publishedSnapshot   PublicationSnapshot?  @relation("Product_publishedSnapshot", fields: [publishedSnapshotId], references: [id], onDelete: Restrict)
+  snapshots           PublicationSnapshot[] @relation("PublicationSnapshot_product")
+
+  @@index([status, publishedAt])
+  @@map("products")
+  @@schema("goody_verse")
+}
+
+model Variant {
+  id                   String              @id @default(uuid()) @db.Uuid
+  createdAt            DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sku                  String              @unique
+  edition              String?
+  format               String?
+  color                String?
+  size                 String?
+  pricePoisha          Int                 @map("price_poisha")
+  compareAtPricePoisha Int?                @map("compare_at_price_poisha")
+  stock                Int                 @default(0)
+  availability         Availability        @default(out_of_stock)
+  lowStockThreshold    Int?                @map("low_stock_threshold")
+  weightGrams          Int?                @map("weight_grams")
+  isActive             Boolean             @default(true) @map("is_active")
+  sortOrder            Int                 @default(0) @map("sort_order")
+  productId            String              @map("product_id") @db.Uuid
+  product              Product             @relation("Variant_product", fields: [productId], references: [id], onDelete: Restrict)
+  images               ProductImage[]      @relation("ProductImage_variant")
+  movements            InventoryMovement[] @relation("InventoryMovement_variant")
+
+  @@index([productId, sortOrder])
+  @@map("variants")
+  @@schema("goody_verse")
+}
+
+model ProductCategory {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  productId  String   @map("product_id") @db.Uuid
+  product    Product  @relation("ProductCategory_product", fields: [productId], references: [id], onDelete: Restrict)
+  categoryId String   @map("category_id") @db.Uuid
+  category   Category @relation("ProductCategory_category", fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, categoryId])
+  @@map("product_categories")
+  @@schema("goody_verse")
+}
+
+model ProductTag {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  productId String   @map("product_id") @db.Uuid
+  product   Product  @relation("ProductTag_product", fields: [productId], references: [id], onDelete: Restrict)
+  tagId     String   @map("tag_id") @db.Uuid
+  tag       Tag      @relation("ProductTag_tag", fields: [tagId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, tagId])
+  @@map("product_tags")
+  @@schema("goody_verse")
+}
+
+model ProductImage {
+  id           String     @id @default(uuid()) @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sortOrder    Int        @default(0) @map("sort_order")
+  isPrimary    Boolean    @default(false) @map("is_primary")
+  productId    String     @map("product_id") @db.Uuid
+  product      Product    @relation("ProductImage_product", fields: [productId], references: [id], onDelete: Restrict)
+  variantId    String?    @map("variant_id") @db.Uuid
+  variant      Variant?   @relation("ProductImage_variant", fields: [variantId], references: [id], onDelete: Restrict)
+  mediaAssetId String     @map("media_asset_id") @db.Uuid
+  mediaAsset   MediaAsset @relation("ProductImage_mediaAsset", fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, mediaAssetId, variantId])
+  @@index([productId, sortOrder])
+  @@map("product_images")
+  @@schema("goody_verse")
+}
+
+model Collection {
+  id                  String                @id @default(uuid()) @db.Uuid
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  name                String                @default("")
+  slug                String?               @unique
+  publishedSlug       String?               @unique @map("published_slug")
+  description         Json                  @default("[]")
+  isFeatured          Boolean               @default(false) @map("is_featured")
+  sortOrder           Int                   @default(0) @map("sort_order")
+  imageMediaId        String?               @map("image_media_id") @db.Uuid
+  imageMedia          MediaAsset?           @relation("Collection_imageMedia", fields: [imageMediaId], references: [id], onDelete: Restrict)
+  products            CollectionProduct[]   @relation("CollectionProduct_collection")
+  status              PublicationState      @default(draft)
+  version             Int                   @default(0)
+  publishedAt         DateTime?             @map("published_at") @db.Timestamptz(6)
+  scheduledFor        DateTime?             @map("scheduled_for") @db.Timestamptz(6)
+  createdById         String                @map("created_by") @db.Uuid
+  createdBy           User                  @relation("Collection_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById         String                @map("updated_by") @db.Uuid
+  updatedBy           User                  @relation("Collection_updatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  publishedSnapshotId String?               @unique @map("published_snapshot_id") @db.Uuid
+  publishedSnapshot   PublicationSnapshot?  @relation("Collection_publishedSnapshot", fields: [publishedSnapshotId], references: [id], onDelete: Restrict)
+  snapshots           PublicationSnapshot[] @relation("PublicationSnapshot_collection")
+
+  @@index([status, publishedAt])
+  @@map("collections")
+  @@schema("goody_verse")
+}
+
+model CollectionProduct {
+  id           String     @id @default(uuid()) @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sortOrder    Int        @default(0) @map("sort_order")
+  collectionId String     @map("collection_id") @db.Uuid
+  collection   Collection @relation("CollectionProduct_collection", fields: [collectionId], references: [id], onDelete: Restrict)
+  productId    String     @map("product_id") @db.Uuid
+  product      Product    @relation("CollectionProduct_product", fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([collectionId, productId])
+  @@map("collection_products")
+  @@schema("goody_verse")
+}
+
+model InventoryMovement {
+  id            String         @id @default(uuid()) @db.Uuid
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  delta         Int
+  reason        MovementReason
+  note          String
+  submissionKey String         @unique @map("submission_key")
+  variantId     String         @map("variant_id") @db.Uuid
+  variant       Variant        @relation("InventoryMovement_variant", fields: [variantId], references: [id], onDelete: Restrict)
+  actorId       String         @map("user_id") @db.Uuid
+  actor         User           @relation("InventoryMovement_actor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([variantId, createdAt])
+  @@map("inventory_movements")
+  @@schema("goody_verse")
+}
+
+model HomepageSection {
+  id                  String                @id @default(uuid()) @db.Uuid
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  key                 String                @unique
+  type                String
+  content             Json                  @default("{}")
+  sortOrder           Int                   @default(0) @map("sort_order")
+  startsAt            DateTime?             @map("starts_at") @db.Timestamptz(6)
+  endsAt              DateTime?             @map("ends_at") @db.Timestamptz(6)
+  status              PublicationState      @default(draft)
+  version             Int                   @default(0)
+  publishedAt         DateTime?             @map("published_at") @db.Timestamptz(6)
+  scheduledFor        DateTime?             @map("scheduled_for") @db.Timestamptz(6)
+  createdById         String                @map("created_by") @db.Uuid
+  createdBy           User                  @relation("HomepageSection_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById         String                @map("updated_by") @db.Uuid
+  updatedBy           User                  @relation("HomepageSection_updatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  publishedSnapshotId String?               @unique @map("published_snapshot_id") @db.Uuid
+  publishedSnapshot   PublicationSnapshot?  @relation("HomepageSection_publishedSnapshot", fields: [publishedSnapshotId], references: [id], onDelete: Restrict)
+  snapshots           PublicationSnapshot[] @relation("PublicationSnapshot_homepageSection")
+
+  @@index([status, publishedAt])
+  @@map("homepage_sections")
+  @@schema("goody_verse")
+}
+
+model Banner {
+  id                  String                @id @default(uuid()) @db.Uuid
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  placement           String
+  title               String                @default("")
+  text                String                @default("")
+  linkUrl             String?               @map("link_url")
+  startsAt            DateTime?             @map("starts_at") @db.Timestamptz(6)
+  endsAt              DateTime?             @map("ends_at") @db.Timestamptz(6)
+  imageMediaId        String?               @map("image_media_id") @db.Uuid
+  imageMedia          MediaAsset?           @relation("Banner_imageMedia", fields: [imageMediaId], references: [id], onDelete: Restrict)
+  status              PublicationState      @default(draft)
+  version             Int                   @default(0)
+  publishedAt         DateTime?             @map("published_at") @db.Timestamptz(6)
+  scheduledFor        DateTime?             @map("scheduled_for") @db.Timestamptz(6)
+  createdById         String                @map("created_by") @db.Uuid
+  createdBy           User                  @relation("Banner_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById         String                @map("updated_by") @db.Uuid
+  updatedBy           User                  @relation("Banner_updatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  publishedSnapshotId String?               @unique @map("published_snapshot_id") @db.Uuid
+  publishedSnapshot   PublicationSnapshot?  @relation("Banner_publishedSnapshot", fields: [publishedSnapshotId], references: [id], onDelete: Restrict)
+  snapshots           PublicationSnapshot[] @relation("PublicationSnapshot_banner")
+
+  @@index([status, publishedAt])
+  @@map("banners")
+  @@schema("goody_verse")
+}
+
+model Page {
+  id                  String                @id @default(uuid()) @db.Uuid
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  slug                String?               @unique
+  publishedSlug       String?               @unique @map("published_slug")
+  title               String                @default("")
+  body                Json                  @default("[]")
+  seoTitle            String?               @map("seo_title")
+  seoDescription      String?               @map("seo_description")
+  status              PublicationState      @default(draft)
+  version             Int                   @default(0)
+  publishedAt         DateTime?             @map("published_at") @db.Timestamptz(6)
+  scheduledFor        DateTime?             @map("scheduled_for") @db.Timestamptz(6)
+  createdById         String                @map("created_by") @db.Uuid
+  createdBy           User                  @relation("Page_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById         String                @map("updated_by") @db.Uuid
+  updatedBy           User                  @relation("Page_updatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  publishedSnapshotId String?               @unique @map("published_snapshot_id") @db.Uuid
+  publishedSnapshot   PublicationSnapshot?  @relation("Page_publishedSnapshot", fields: [publishedSnapshotId], references: [id], onDelete: Restrict)
+  snapshots           PublicationSnapshot[] @relation("PublicationSnapshot_page")
+
+  @@index([status, publishedAt])
+  @@map("pages")
+  @@schema("goody_verse")
+}
+
+model NavigationMenu {
+  id                  String                @id @default(uuid()) @db.Uuid
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  key                 String                @unique
+  name                String                @default("")
+  items               NavigationItem[]      @relation("NavigationItem_menu")
+  status              PublicationState      @default(draft)
+  version             Int                   @default(0)
+  publishedAt         DateTime?             @map("published_at") @db.Timestamptz(6)
+  scheduledFor        DateTime?             @map("scheduled_for") @db.Timestamptz(6)
+  createdById         String                @map("created_by") @db.Uuid
+  createdBy           User                  @relation("NavigationMenu_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById         String                @map("updated_by") @db.Uuid
+  updatedBy           User                  @relation("NavigationMenu_updatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  publishedSnapshotId String?               @unique @map("published_snapshot_id") @db.Uuid
+  publishedSnapshot   PublicationSnapshot?  @relation("NavigationMenu_publishedSnapshot", fields: [publishedSnapshotId], references: [id], onDelete: Restrict)
+  snapshots           PublicationSnapshot[] @relation("PublicationSnapshot_navigationMenu")
+
+  @@index([status, publishedAt])
+  @@map("navigation_menus")
+  @@schema("goody_verse")
+}
+
+model NavigationItem {
+  id        String           @id @default(uuid()) @db.Uuid
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  label     String
+  url       String
+  sortOrder Int              @default(0) @map("sort_order")
+  isActive  Boolean          @default(true) @map("is_active")
+  menuId    String           @map("navigation_menu_id") @db.Uuid
+  menu      NavigationMenu   @relation("NavigationItem_menu", fields: [menuId], references: [id], onDelete: Restrict)
+  parentId  String?          @map("parent_id") @db.Uuid
+  parent    NavigationItem?  @relation("NavigationItem_parent", fields: [parentId], references: [id], onDelete: Restrict)
+  children  NavigationItem[] @relation("NavigationItem_parent")
+
+  @@index([menuId, sortOrder])
+  @@map("navigation_items")
+  @@schema("goody_verse")
+}
+
+model Setting {
+  id                  String                @id @default(uuid()) @db.Uuid
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  key                 String                @unique
+  value               Json                  @default("{}")
+  status              PublicationState      @default(draft)
+  version             Int                   @default(0)
+  publishedAt         DateTime?             @map("published_at") @db.Timestamptz(6)
+  scheduledFor        DateTime?             @map("scheduled_for") @db.Timestamptz(6)
+  createdById         String                @map("created_by") @db.Uuid
+  createdBy           User                  @relation("Setting_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById         String                @map("updated_by") @db.Uuid
+  updatedBy           User                  @relation("Setting_updatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  publishedSnapshotId String?               @unique @map("published_snapshot_id") @db.Uuid
+  publishedSnapshot   PublicationSnapshot?  @relation("Setting_publishedSnapshot", fields: [publishedSnapshotId], references: [id], onDelete: Restrict)
+  snapshots           PublicationSnapshot[] @relation("PublicationSnapshot_setting")
+
+  @@index([status, publishedAt])
+  @@map("settings")
+  @@schema("goody_verse")
+}
+
+model PublicationSnapshot {
+  id                       String           @id @default(uuid()) @db.Uuid
+  createdAt                DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  revision                 Int
+  data                     Json
+  createdById              String           @map("created_by") @db.Uuid
+  createdBy                User             @relation("PublicationSnapshot_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+  contentRevision          ContentRevision? @relation("ContentRevision_snapshot")
+  mediaUsages              MediaUsage[]     @relation("MediaUsage_snapshot")
+  publishedAuthor          Author?          @relation("Author_publishedSnapshot")
+  authorId                 String?          @map("author_id") @db.Uuid
+  author                   Author?          @relation("PublicationSnapshot_author", fields: [authorId], references: [id], onDelete: Restrict)
+  publishedCategory        Category?        @relation("Category_publishedSnapshot")
+  categoryId               String?          @map("category_id") @db.Uuid
+  category                 Category?        @relation("PublicationSnapshot_category", fields: [categoryId], references: [id], onDelete: Restrict)
+  publishedTag             Tag?             @relation("Tag_publishedSnapshot")
+  tagId                    String?          @map("tag_id") @db.Uuid
+  tag                      Tag?             @relation("PublicationSnapshot_tag", fields: [tagId], references: [id], onDelete: Restrict)
+  publishedProduct         Product?         @relation("Product_publishedSnapshot")
+  productId                String?          @map("product_id") @db.Uuid
+  product                  Product?         @relation("PublicationSnapshot_product", fields: [productId], references: [id], onDelete: Restrict)
+  publishedCollection      Collection?      @relation("Collection_publishedSnapshot")
+  collectionId             String?          @map("collection_id") @db.Uuid
+  collection               Collection?      @relation("PublicationSnapshot_collection", fields: [collectionId], references: [id], onDelete: Restrict)
+  publishedHomepageSection HomepageSection? @relation("HomepageSection_publishedSnapshot")
+  homepageSectionId        String?          @map("homepage_section_id") @db.Uuid
+  homepageSection          HomepageSection? @relation("PublicationSnapshot_homepageSection", fields: [homepageSectionId], references: [id], onDelete: Restrict)
+  publishedBanner          Banner?          @relation("Banner_publishedSnapshot")
+  bannerId                 String?          @map("banner_id") @db.Uuid
+  banner                   Banner?          @relation("PublicationSnapshot_banner", fields: [bannerId], references: [id], onDelete: Restrict)
+  publishedPage            Page?            @relation("Page_publishedSnapshot")
+  pageId                   String?          @map("page_id") @db.Uuid
+  page                     Page?            @relation("PublicationSnapshot_page", fields: [pageId], references: [id], onDelete: Restrict)
+  publishedNavigationMenu  NavigationMenu?  @relation("NavigationMenu_publishedSnapshot")
+  navigationMenuId         String?          @map("navigation_menu_id") @db.Uuid
+  navigationMenu           NavigationMenu?  @relation("PublicationSnapshot_navigationMenu", fields: [navigationMenuId], references: [id], onDelete: Restrict)
+  publishedSetting         Setting?         @relation("Setting_publishedSnapshot")
+  settingId                String?          @map("setting_id") @db.Uuid
+  setting                  Setting?         @relation("PublicationSnapshot_setting", fields: [settingId], references: [id], onDelete: Restrict)
+
+  @@unique([authorId, revision])
+  @@unique([categoryId, revision])
+  @@unique([tagId, revision])
+  @@unique([productId, revision])
+  @@unique([collectionId, revision])
+  @@unique([homepageSectionId, revision])
+  @@unique([bannerId, revision])
+  @@unique([pageId, revision])
+  @@unique([navigationMenuId, revision])
+  @@unique([settingId, revision])
+  @@map("publication_snapshots")
+  @@schema("goody_verse")
+}
+
+model ContentRevision {
+  id             String              @id @default(uuid()) @db.Uuid
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  revisionNumber Int                 @map("revision_number")
+  snapshotId     String              @unique @map("snapshot_id") @db.Uuid
+  snapshot       PublicationSnapshot @relation("ContentRevision_snapshot", fields: [snapshotId], references: [id], onDelete: Restrict)
+  actorId        String              @map("actor_user_id") @db.Uuid
+  actor          User                @relation("ContentRevision_actor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@map("content_revisions")
+  @@schema("goody_verse")
+}
+
+model MediaUsage {
+  id           String              @id @default(uuid()) @db.Uuid
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  usageRole    String              @map("usage_role")
+  mediaAssetId String              @map("media_asset_id") @db.Uuid
+  mediaAsset   MediaAsset          @relation("MediaUsage_mediaAsset", fields: [mediaAssetId], references: [id], onDelete: Restrict)
+  snapshotId   String              @map("snapshot_id") @db.Uuid
+  snapshot     PublicationSnapshot @relation("MediaUsage_snapshot", fields: [snapshotId], references: [id], onDelete: Restrict)
+
+  @@unique([mediaAssetId, snapshotId, usageRole])
+  @@map("media_usages")
+  @@schema("goody_verse")
+}

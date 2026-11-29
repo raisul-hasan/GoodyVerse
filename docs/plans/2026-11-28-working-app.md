@@ -4,7 +4,7 @@
 **Milestone:** Combined working-app batch: selected M2–M9 foundations and core M14 pages; remaining roadmap requirements stay open
 **Branch:** feat/working-app
 **Base:** f1e7f29 on feat/m1-local-scaffold; preserve the existing unstaged next-env.d.ts preview change
-**Status:** APPROVED 2026-11-28; all four setup permissions and Plan Amendment 1 approved; implementation in progress
+**Status:** APPROVED 2026-11-28; all four setup permissions and Plan Amendments 1–2 approved; implementation in progress
 
 ## 1. Goal
 
@@ -506,3 +506,27 @@ Keep Prisma CLI/client/adapter **7.10.1**, Better Auth **1.7.28**, all other app
 **Owner decision:** [x] APPROVED — [ ] APPROVED WITH CHANGES — [ ] REJECTED.
 
 **Verified after approval:** The scoped override installed with one package changed; npm audit reports 0 vulnerabilities; Prisma configuration/CLI and native Argon2id/Sharp smoke pass. The foundation now passes 117 unit tests, 35 contrast pairs, strict lint/format/type/build checks, 24 production browser tests and 12 component browser tests (actual fonts, keyboard/focus, no external browser requests). These are partial batch results; persistence and the full admin-to-public workflow remain unfinished pending organization selection and private setup. See the interim report and memory for the current state.
+
+### Plan Amendment 2 — Isolated local PostgreSQL test instance (2026-11-29)
+
+**Status: APPROVED 2026-11-29.** Owner replied `Approved` after the amendment summary. This changes only the local test infrastructure specified in sections 2 and 6. The remaining approved app, schema, dependency and service boundaries stay in force.
+
+**Finding:** The owner configured the Supabase session-pooler URI and secret key privately. Read-only authenticated checks succeeded. The separately approved public CA was downloaded and validated; PostgreSQL now connects with certificate and hostname verification enabled. The approved private image bucket exists with public access disabled and the planned normalized-object limits. The draft Prisma schema formats, validates and generates successfully; no application migration has run. Local `TEST_DIRECT_URL` and first-admin identity are not configured. PostgreSQL 18.0 binaries are installed, but credentials for the existing service have not been supplied. No password guessing or access to other credential files is permitted.
+
+**Proposed change:** Instead of using the existing Windows PostgreSQL service, initialize one task-owned local test instance under ignored `.local/test-postgres/`, using the already installed `C:/Program Files/PostgreSQL/18/bin` tools. Bind only to `127.0.0.1:55432`; recheck the port before starting and stop if occupied. Do not install software, register a service, change the existing service, modify trust stores or access existing databases. Launch any background helper with its window hidden.
+
+**Database and secret boundaries:** Create only the named `goody_verse_test` and `goody_verse_shadow` databases and task-specific setup/runtime roles inside this new instance. Require SCRAM password authentication from initialization. Generate strong setup/runtime credentials privately, pass them through environment/private input rather than visible arguments, and persist needed connection values only in ignored `.env.local` using the existing `TEST_DIRECT_URL` and `TEST_DATABASE_URL` names. Any initialization secret artifact stays ignored under the already approved local-secret handling scope. The application runtime retains restricted privileges. Verify cluster path, loopback endpoint and a task ownership marker before later setup/migration/test use. Do not repurpose an existing nonempty directory or database, weaken authentication, accept a reset prompt, or run automatic cleanup/destructive commands. Supabase remains the development database, with its separately restricted runtime role; it is not the automated test target.
+
+**Files:** Implement the already planned `scripts/setup-test-db.ps1` and `scripts/check-db.ts`; adjust the already listed `prisma7.config.ts`, package scripts, environment validation, test configuration, `.env.example`, ignored `.env.local`, `.gitignore`, `docs/LOCAL_SETUP.md`, this plan, `docs/PROGRESS.md` and `docs/DECISIONS.md` where needed. Only paths already listed in this plan will be authored. Generated cluster files/logs are ignored artifacts, not source. No new dependency or authored source path is proposed.
+
+**Commands after approval:** Recheck installed tool versions and the loopback port; run the reviewed setup script invoking `initdb` with SCRAM, `pg_ctl` with the verified local data directory/port, and the installed PostgreSQL role/database tools as required. Verify identity/ownership and restricted runtime permissions with `db:check`; use Prisma's reviewed diff/create-only/deploy workflow against the identified local test/shadow and approved cloud development targets. Never accept a database reset or grant cloud runtime database-creation rights. All original lint, format, strict type, unit, real-database integration, build and browser checks remain required.
+
+**Risks and verification:** This instance consumes local disk/memory and requires an explicit setup/start step after reboot. Document its path/port/lifecycle. Local PostgreSQL 18 differs from the verified Supabase PostgreSQL 17; keep CI's isolated service on PostgreSQL 17 and perform the planned development migration/storage smoke without claiming unrun remote results. Test wrong credentials, loopback-only listening, ownership guards, migrations, schema/audit restrictions, stock concurrency and all planned auth/publication invariants. A port, initialization, TLS, ownership or migration failure stops the dependent operation rather than triggering a fallback or reset.
+
+**Cost/services:** No downloads, paid resources, new cloud service or deployment. Existing separate environment/secret approval remains scoped to the approved files/artifacts. No changes to app roles, business rules, fonts or tokens beyond the existing approved implementation.
+
+**Rollback:** If setup fails, preserve the ignored files and diagnostics without exposing secrets. Do not delete/reset the cluster, databases, files or roles automatically. A running task-owned helper may be stopped through its verified local control command; removing artifacts requires separate approval. Existing Windows services and Supabase data remain untouched by this amendment.
+
+**Acceptance:** The owner need not know or reset the existing PostgreSQL service password; the isolated test instance is loopback-only, password-protected and ownership-verified; real integration tests run with restricted application credentials. No batch completion or milestone acceptance is implied.
+
+**Owner decision:** [x] APPROVED — [ ] APPROVED WITH CHANGES — [ ] REJECTED. Owner replied `Approved` on 2026-11-29.

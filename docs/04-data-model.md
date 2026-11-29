@@ -2,6 +2,8 @@
 
 Conventions: `id uuid pk`, `created_at timestamptz`, `updated_at timestamptz` on every table unless noted. Money columns are `integer` poisha and end in `_poisha`. Add foreign keys with sensible `ON DELETE` rules. Add check constraints in the database (`stock >= 0`, `price_poisha >= 0`, `quantity > 0`). Use enums or checked text for statuses.
 
+**Working-app implementation state, 2026-11-29:** `prisma/schema.prisma` describes only the approved batch's 31 private-schema tables, not all future commerce tables below. It validates/generates; no application migration has run. Under the approved Better Auth mapping, credential password hashes live in `auth_accounts.password_hash`, with separate encrypted factor, hashed recovery and current-session assurance records; do not create a second password system on users. Six slug-based publishable types have separate draft `slug` and unique `published_slug`; immutable publication snapshots have real source-entity FKs and each source has a live pointer. Save Draft must retain the live slug/pointer. Publication/ledger/RLS/append-only constraints and their real-database tests remain pending until reviewed migrations run. No merchant content has been entered.
+
 ## People and access
 - **users**: name, email (unique, nullable), email_verified_at, phone (unique, nullable, normalized), phone_verified_at, password_hash (nullable), role (`customer|staff|admin`) with **content-write permission only for admin** and no public admin enrollment, status (`active|blocked|deleted`), two_factor_secret (nullable, encrypted), two_factor_enabled, last_login_at.
 - **auth_accounts**: user_id, provider (`google|facebook`), provider_account_id (unique with provider).

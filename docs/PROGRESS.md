@@ -1,9 +1,9 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Working-app checkpoint 1 — development project created; private connection/key input pending
+**Active task:** Working-app checkpoint 1 — test instance/runtime adapters verified; separate local shadow-schema recreation permission pending
 **Active branch:** feat/working-app
 **Active agent:** Codex
-**Last updated:** 2026-11-28 (Asia/Dhaka)
+**Last updated:** 2026-11-29 (Asia/Dhaka)
 
 The milestone table preserves earlier M0 history and the owner's M1 acceptance on 2026-11-28. The owner explicitly approved the combined working-app plan and separately approved all four setup permissions in section 14. It has four tested checkpoints and one final batch sign-off; original milestone coverage remains partial until verified. Verify the zero-cost cloud quote, organization selection and private setup inputs before their affected operations.
 
@@ -14,7 +14,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M0 | Owner inputs and readiness | Accepted | 2026-11-23 |
 | M1 | Project scaffold and tooling | Accepted | 2026-11-28 |
 | M2 | Design tokens, fonts, responsive components | Partial in working-app batch; not accepted | |
-| M3 | Database, media storage foundation, safe fixtures | Development project created; schema/storage still pending | |
+| M3 | Database, media storage foundation, safe fixtures | Connection/private bucket verified; schema validates; migrations/test setup pending | |
 | M4 | Customer auth core | Not started | |
 | M5 | Admin identity, 2FA, permissions | Helpers only in working-app batch; no admin routes yet | |
 | M6 | Admin product/catalog/media/inventory | Not started | |
@@ -38,6 +38,31 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-11-29 — Isolated test setup and private persistence adapters verified
+
+- Executed approved Amendment 2 with installed PostgreSQL 18.0, using only `.local/test-postgres/data` on `127.0.0.1:55432`, `goody_verse_test`/`goody_verse_shadow`, task setup identity and restricted `goody_verse_runtime`. Verified marker/data-directory identity, loopback-only setting, SCRAM-only rules, runtime restriction flags and wrong-password denial. The existing Windows service was untouched. Private test credentials remain in ignored `.env.local`; initialization secret stays in its restricted ignored folder.
+- Windows sandbox `pg_ctl` failed with restricted-token error 87; a scoped outside-sandbox start succeeded after granting the verified workspace owner access alongside the sandbox setup identity. No security setting, existing service or unrelated directory was changed. No automatic cleanup/reset was run.
+- Added a restricted runtime role only to the approved Supabase project, with a task ownership comment and privately generated `DATABASE_URL`. Both privileged setup and restricted runtime connections verify CA/hostname and exact target. An explicit `APP_ENV=local` was added privately to match the existing default and setup guards. No credentials were printed.
+- Authored private-schema Prisma models (31 tables/7 enums), client generation/config and bounded server runtime/test adapters. Draft and published slugs are separate, preserving live URLs on draft edits. Migration generation is guarded against the cloud target. Schema format/validate/generate pass; migration DDL is reviewed as a draft only. **No app migration has run on local or cloud; no schema security guarantee is claimed yet.**
+- Added validated image metadata, 10,000,000-byte/40-million-pixel input enforcement, animated/active/corrupt rejection, metadata-stripped bounded WebP source/derivatives and append-only storage adapters. Supabase SDK auth declarations conflict with TypeScript 6 DOM declarations when imported; the provider uses standard fetch, retaining strict library checking and all pins. Authenticated read-only HTTP bucket metadata check passed with private status/MIME/6 MB object limits. No image object was uploaded.
+- Actual checks: **143/143 unit tests**, **35/35 contrast pairs**, lint, format, strict type-check and production build pass. Client scan: **19 files, 0 private-value matches**. Unchanged browser suites outside sandbox: **24 passed (21.5s)** and **12 passed (26.2s)**. Initial sandbox runs had Firefox `browserContext.newPage: Target crashed`; stopped those test runners, diagnosed a pre-page environment failure and reran without test/config/security changes. Do not claim the initial runs passed.
+- Prepared real-database integration config/setup and schema access/audit/ledger tests. **Not run:** migrations, integration tests, authenticated admin/browser publishing, real object upload/download workflow, PostgreSQL 17 CI or remote CI. No whole milestone accepted; checkpoint 1 remains incomplete.
+- Prepared CI schema validation/client generation before strict checks, without cloud credentials, and disabled optional Prisma update telemetry. The ignored generated client must be recreated on a clean clone. PostgreSQL service/migration/integration CI wiring remains pending the reviewed migrations; no feature push or remote execution was authorized/performed.
+- A separate owner question is pending under AGENTS §1.7 for Prisma clearing/recreating **only `goody_verse_shadow`'s disposable local app schema**. Do not perform that operation, reset `goody_verse_test`/development, or start the next checkpoint before its verification gate. First-admin private identity remains a later prerequisite, not permission to infer Git identity.
+
+### 2026-11-29 — Owner approved local test-instance Amendment 2
+
+- Owner replied `Approved`. Continue the approved batch using installed PostgreSQL tools for the isolated loopback-only test instance; preserve the existing Windows service/databases. Existing environment/secret handling permissions remain scoped. No new dependency, paid service, deployment, push or destructive cleanup is authorized.
+
+### 2026-11-29 — Development connection and private bucket verified; test-isolation amendment pending
+
+- Owner replied `Configured`. Privately validated only the approved `.env.local` fields without printing values; the database target matches `nsbxedrbzdqikjowbusp` and Storage authentication succeeds. Owner's first-admin identity and `TEST_DIRECT_URL` remain unconfigured; do not infer them or read unrelated credentials.
+- Created and verified the approved `goody-verse-media` bucket: private, JPEG/PNG/WebP, normalized object limit 6,000,000 bytes. The approved browser input limit remains 10,000,000 bytes. No image object or merchant row was created.
+- Initial strict PostgreSQL TLS rejected the certificate chain. Owner separately replied `APPROVED for the official CA download`. Verified the exact download URL in official Studio source, downloaded the public CA to ignored `.local/tls/supabase-ca.crt`, verified CA identity/validity, and connected successfully with certificate and hostname verification enabled. No TLS bypass was used; the new destination is recorded in integrations.
+- Authored the planned private-schema Prisma models/config and generated-client exclusions/scripts. Actual Prisma format, validate and generate commands pass. Generated client stays ignored. No application migration, runtime-role creation or admin bootstrap has occurred; constraints/security migrations and all database tests remain pending. Earlier foundation test counts do not validate these new changes.
+- Read-only local checks confirm PostgreSQL 18.0 tools are installed; no local setup URI or admin identity is configured. Proposed Plan Amendment 2 uses those tools for a separate loopback-only, SCRAM-protected instance under ignored `.local/test-postgres`, rather than the existing Windows service specified in the approved plan. This avoids requiring/resetting the existing service password. **Await explicit APPROVED before creating the instance or continuing implementation.** No instance/database/role was created by this proposal.
+- Current work remains uncommitted on `feat/working-app`; preserve the owner's pre-existing generated `next-env.d.ts` diff. No feature push, paid resource, deployment, real message or unrelated project change occurred.
 
 ### 2026-11-28 — Owner selected connected organization; development project created
 

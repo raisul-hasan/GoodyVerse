@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseEnvironment } from "../../src/server/config/env-schema";
+import {
+  parseDatabaseUrl,
+  parseEnvironment,
+} from "../../src/server/config/env-schema";
 
 describe("application configuration", () => {
   it("allows only fixed build-cache targets rather than arbitrary paths", () => {
@@ -84,4 +87,58 @@ describe("application configuration", () => {
       expect((error as Error).message).not.toContain(suppliedValue);
     }
   });
+});
+
+describe("restricted runtime database targets", () => {
+  const test =
+    "postgresql://goody_verse_runtime:test-only-password@127.0.0.1:55432/goody_verse_test";
+  const development =
+    "postgresql://goody_verse_runtime.nsbxedrbzdqikjowbusp:test-only-password@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres";
+  it("accepts only the dedicated runtime identity on the approved development project", () => {
+    expect(parseDatabaseUrl(development).hostname).toBe(
+      "aws-0-ap-southeast-1.pooler.supabase.com",
+    );
+    expect(parseDatabaseUrl(test, true).pathname).toBe("/goody_verse_test");
+  });
+  it.each([
+    undefined,
+    "invalid-private-connection",
+    development.replace(
+      "goody_verse_runtime.nsbxedrbzdqikjowbusp",
+      "postgres.nsbxedrbzdqikjowbusp",
+    ),
+    development.replace("nsbxedrbzdqikjowbusp", "anotherproject"),
+    development.replace(":5432/", ":6543/"),
+    development + "?sslmode=no-verify",
+    development + "#private",
+    development.replace(":test-only-password@", "@"),
+    test,
+  ])(
+    "denies unsafe development credentials without exposing the supplied connection",
+    (value) => {
+      let failure: unknown;
+      try {
+        parseDatabaseUrl(value);
+      } catch (error) {
+        failure = error;
+      }
+      expect(failure).toBeInstanceOf(Error);
+      expect((failure as Error).message).not.toContain("test-only-password");
+      expect((failure as Error).message).not.toContain(
+        "invalid-private-connection",
+      );
+    },
+  );
+  it.each([
+    test.replace("goody_verse_runtime:", "goody_verse_test_setup:"),
+    test.replace("127.0.0.1", "external.example"),
+    test.replace("/goody_verse_test", "/postgres"),
+    test + "?options=unsafe",
+    development,
+  ])(
+    "does not fall back to development/shared databases for tests",
+    (value) => {
+      expect(() => parseDatabaseUrl(value, true)).toThrow();
+    },
+  );
 });

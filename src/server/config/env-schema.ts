@@ -31,6 +31,35 @@ const environmentSchema = z
 
 export type ApplicationEnvironment = z.infer<typeof environmentSchema>;
 
+/** Application connections must never use the privileged migration identity. */
+export function parseDatabaseUrl(raw: string | undefined, test = false): URL {
+  const parsed = z.url().safeParse(raw);
+  if (!parsed.success)
+    throw new Error("Invalid database runtime configuration.");
+  const url = new URL(parsed.data);
+  const user = decodeURIComponent(url.username);
+  const project = "nsbxedrbzdqikjowbusp";
+  const local = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
+  const approved = test
+    ? local &&
+      url.pathname === "/goody_verse_test" &&
+      user === "goody_verse_runtime"
+    : url.hostname === "aws-0-ap-southeast-1.pooler.supabase.com" &&
+      url.port === "5432" &&
+      url.pathname === "/postgres" &&
+      user === `goody_verse_runtime.${project}`;
+  if (
+    !approved ||
+    !["postgres:", "postgresql:"].includes(url.protocol) ||
+    !url.password ||
+    url.hash ||
+    url.search
+  ) {
+    throw new Error("Refusing an unapproved database runtime target.");
+  }
+  return url;
+}
+
 export function parseEnvironment(
   input: Readonly<Record<string, string | undefined>>,
 ): ApplicationEnvironment {

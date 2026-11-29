@@ -10,6 +10,8 @@ prompts/
 .git/
 .next/
 node_modules/
+src/generated/prisma/
+.local/
 package-lock.json
 next-env.d.ts
 playwright-report/

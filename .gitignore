@@ -10,4 +10,6 @@ playwright-report/
 test-results/
 .vercel/
 .cursor/
+.local/
+src/generated/prisma/
 *.tsbuildinfo

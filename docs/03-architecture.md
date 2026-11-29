@@ -2,7 +2,7 @@
 
 ## Stack (approved baseline; anything else needs a plan and approval)
 
-**Working-app choice, approved 2026-11-28:** Prisma 7.10.1 CLI/client/pg adapter, Better Auth 1.7.28 for the planned credential/session layer, and OTPAuth plus a hashed-recovery/admin-assurance service for the required admin second factor. Initial security helpers are tested; database/auth routes are not yet connected. A separate free Supabase Singapore development project awaits owner organization selection. These concrete choices do not complete customer-auth, production or transaction requirements. See the [approved batch/amendment](plans/2026-11-28-working-app.md).
+**Working-app choice, approved 2026-11-28; state updated 2026-11-29:** Prisma 7.10.1 CLI/client/pg adapter, Better Auth 1.7.28 for the planned credential/session layer, and OTPAuth plus hashed-recovery/admin-assurance helpers. The separate free Singapore development project/private bucket and restricted runtime role are verified. An isolated local PostgreSQL 18 test instance runs under approved Amendment 2. Private-schema models, runtime adapters and image-processing helpers validate/type-check; application migrations, real DB constraints and auth/admin routes remain pending. Storage uses standard server-side fetch to avoid the installed SDK's auth/DOM declaration conflict without weakening strict checks. These partial results do not complete customer-auth, production or transaction requirements. See the [approved batch/amendments](plans/2026-11-28-working-app.md).
 | Layer | Choice |
 |---|---|
 | Framework | Next.js (App Router) with React and **TypeScript strict** |

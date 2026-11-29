@@ -32,7 +32,7 @@ The component test server uses port 3200; the built-app browser server uses port
 
 The approved fonts are downloaded by the development/build server and served locally to browsers. Font-fetch/build steps need the approved network destinations to be reachable. Do not substitute fallback fonts as a successful brand verification or disable TLS validation. Vitest resolves the real `react-server` conditional export for server-only modules; the application build's browser-import guard remains active.
 
-## Next required setup
+## Setup handoff recorded 2026-11-28
 
 **Project now created:** `goody-verse-dev`, ID `nsbxedrbzdqikjowbusp`, Singapore, healthy PostgreSQL 17.12. Initial public tables are empty and the security advisor is clear. The owner selected the connected Free organization and the creation quote was zero monthly. Do not create a duplicate project.
 
@@ -50,3 +50,24 @@ Save the file and tell the agent only that configuration is ready. Do not paste 
 5. Establish the first administrator privately using the non-production-only bootstrap and verified authenticator enrollment, then implement/test the guarded browser content-entry workflow. Do not reuse Git identity as an administrator or install a default password.
 
 The detailed scope, exact dependency pins, separate setup approvals and approved Effect override are in [the working-app plan](plans/2026-11-28-working-app.md). Keep the original roadmap's unfinished requirements visible. The full batch has not been reported complete or accepted.
+
+## Current setup — 2026-11-29
+
+The earlier handoff above is historical. The owner has configured `DIRECT_URL` and `SUPABASE_SECRET_KEY`. The dedicated development project now has a verified private media bucket and a separate `goody_verse_runtime` login; its generated connection is stored only in ignored `.env.local`. Database connections validate the approved public provider CA and hostname. The app never uses the migration login. No app migration or admin bootstrap has run yet.
+
+Under approved Amendment 2, installed PostgreSQL 18 tools initialize a separate test instance at `.local/test-postgres/data`, listening only on `127.0.0.1:55432`. It is not a Windows service and does not alter the existing service. Setup/runtime passwords are generated privately. SCRAM, runtime role restrictions, wrong-password rejection and the task ownership marker have passed checks. The private folder permits only the setup identity and verified workspace owner. Do not print its password file, environment values or raw provider diagnostics.
+
+From PowerShell in `G:\GoodyVerse`, start/reuse and verify only this task-owned instance:
+
+```powershell
+npm run db:setup:test
+npm run db:check:test
+```
+
+If Windows refuses a restricted token inside the agent sandbox, the agent must request a scoped tool escalation to start the same verified local instance. Normal owner PowerShell can use the setup entry point. Do not weaken authentication, change the existing service or remove/reinitialize files to work around a startup error. After reboot, rerun setup to start the helper. PostgreSQL 18 local results do not stand in for planned PostgreSQL 17 CI/development checks.
+
+`npm run db:check` verifies the cloud development identity/TLS connection; network-restricted environments require a scoped tool escalation. `npm run db:validate` and `npm run db:generate` validate/generate the client. Generated cluster/client files are ignored; authored source keeps strict checks.
+
+Migration generation remains pending separate permission for Prisma's recreation of **only the disposable local `goody_verse_shadow` application schema**. The cloud development database and `goody_verse_test` must not be reset. Database integration test files are prepared but have not run; do not treat unit/browser checks as proof of migration, RLS, audit or ledger constraints.
+
+After migrations pass, the next dependent private input is `BOOTSTRAP_ADMIN_NAME`, `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` in `.env.local`. Do not infer the administrator from Git identity or paste credentials into chat. The `/admin` and sign-in routes are still unimplemented; no account can be used yet.
