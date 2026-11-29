@@ -18,7 +18,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "bun:sqlite": ["./node_modules/bun-types/sqlite.d.ts"]
     },
     "allowJs": false
   },

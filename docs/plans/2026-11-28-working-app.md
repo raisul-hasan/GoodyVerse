@@ -4,7 +4,7 @@
 **Milestone:** Combined working-app batch: selected M2–M9 foundations and core M14 pages; remaining roadmap requirements stay open
 **Branch:** feat/working-app
 **Base:** f1e7f29 on feat/m1-local-scaffold; preserve the existing unstaged next-env.d.ts preview change
-**Status:** APPROVED 2026-11-28; all four setup permissions and Plan Amendments 1–2 approved; implementation in progress
+**Status:** APPROVED 2026-11-28; all four setup permissions and Plan Amendments 1–3 approved; implementation in progress
 
 ## 1. Goal
 
@@ -532,3 +532,38 @@ Keep Prisma CLI/client/adapter **7.10.1**, Better Auth **1.7.28**, all other app
 **Owner decision:** [x] APPROVED — [ ] APPROVED WITH CHANGES — [ ] REJECTED. Owner replied `Approved` on 2026-11-29.
 
 **Separate operational permission, 2026-11-29:** Owner subsequently replied `approved` to Prisma clearing/recreating only `goody_verse` inside the verified disposable local `goody_verse_shadow` database on `127.0.0.1:55432` for migration generation. This is the sole exception to the plan's reset/deletion exclusion. Never reset development, `goody_verse_test`, other schemas/databases, files or services. Verify task marker, local server identity and exact shadow target before the operation.
+
+### Plan Amendment 3 — Official declarations for Better Auth's optional Bun database type (2026-11-29)
+
+**Status: APPROVED 2026-11-29.** Owner replied `approved` after reviewing the amendment summary. Apply only this type-only dependency/resolution correction and verify it before continuing checkpoint 2.
+
+**Finding:** Checkpoint 1 is verified and committed as `a1247d6`: three transactional migrations applied to local test/shadow and the exact Supabase development project; 21 DB tests and 143 unit tests pass; development has 31 RLS app tables, restricted runtime/public-role denials, no merchant/admin records and no security-advisor lints. Initial checkpoint 2 source was then authored within the approved file inventory. Importing the pinned Better Auth factory now exposes an unconditional declaration import at `node_modules/@better-auth/core/dist/types/init-options.d.mts:17`: `Database` from `bun:sqlite`. Strict type-check fails with **TS2307: Cannot find module 'bun:sqlite' or its corresponding type declarations**. This is a declaration needed for the library's optional database union; our runtime remains Node/PostgreSQL. Neither `bun-types` nor `@types/bun` is installed. Lint passes; the new auth source is not yet type/build/integration verified and no auth route or owner bootstrap has been exposed/run.
+
+**Proposed exact dependency:** Add only **`bun-types@1.4.5` as an exact development dependency**. Official npm metadata: MIT; **5,829,987 unpacked bytes**, excluding dependencies. It contains declarations/documentation, not the Bun runtime. Its dependencies are `@types/node: *` and `undici-types: *`. Both are already installed as **22.20.7** and **6.21.0** respectively. Keep those versions through this narrowly scoped override in the existing overrides object:
+
+```json
+{
+  "bun-types@1.4.5": {
+    "@types/node": "$@types/node",
+    "undici-types": "6.21.0"
+  }
+}
+```
+
+Keep the existing Effect override and every other direct pin. Do not install the additional `@types/bun` wrapper, Bun runtime, SQLite runtime/adapter or a different authentication version. Do not permit wildcard type dependencies to upgrade Node's declaration family.
+
+**Compiler resolution:** Add only `"bun:sqlite": ["./node_modules/bun-types/sqlite.d.ts"]` alongside the existing `@/*` path mapping in tsconfig.json. This resolves the missing import to the full official SQLite declaration file without opting the application into all Bun globals. It is not an authored stub, empty module, `any` cast or suppression. Retain `strict`, `isolatedModules` and `skipLibCheck=false`; do not add source exclusions or change the Node runtime. Exact installed declaration compatibility must still pass the full checks; stop if it requires an unplanned workaround.
+
+**Files:** package.json, package-lock.json, tsconfig.json, this plan, docs/DEPENDENCIES.md, docs/PROGRESS.md and docs/DECISIONS.md for this correction. Existing uncommitted checkpoint 2 source remains within the original plan's inventory; continue it only after the dependency correction is approved and verified. No applied migration file may be changed.
+
+**Commands after approval:** Add the scoped override and run `npm install --save-dev --save-exact bun-types@1.4.5`; inspect the exact lockfile delta and `npm ls bun-types @types/node undici-types`; run `npm audit --audit-level=high`, lint, format, strict type-check, all 143+ units, 21+ real DB tests and production build. Verify that only the official SQLite declarations are resolved and no runtime Bun import is bundled. Then continue the already approved admin/sign-in work and its required negative-role, CSRF, rate, cookie, 2FA, bootstrap and browser tests. No audit force-fix, downgrade, new override family or weakened check is authorized if this candidate fails.
+
+**Services/cost/secrets/database:** Existing approved npm registry download only after approval. No new destination, runtime, service, paid resource, database/schema/role change, secret-file read/write, message, push or deployment is added by this amendment. Existing scoped setup permissions remain unchanged. The separate owner bootstrap name/email/password question is still pending; do not invent identity or print values.
+
+**Risks/acceptance/rollback:** Official cross-runtime declarations could expose additional TypeScript 6/Node 22 incompatibilities. Restrict resolution to SQLite and prove compatibility without suppressions; an unexpected declaration conflict, dependency resolution, license, audit or footprint problem stops for review. The added footprint remains subject to the original 1.5 GiB budget. No automatic package removal, reset, database cleanup or applied-migration rewrite. Preserve the verified checkpoint commit and current draft source if this candidate fails. Acceptance for this correction requires the exact package/type versions, strict compilation and stated checks to pass; it does not complete the batch or accept a milestone.
+
+**Evidence:** Installed pinned Better Auth declaration; official npm package metadata read without downloading packages; official [Bun SQLite declarations](https://github.com/oven-sh/bun/blob/main/packages/bun-types/sqlite.d.ts) and [type package source](https://github.com/oven-sh/bun/tree/main/packages/bun-types). No package install or local declaration stub was attempted during this diagnosis.
+
+**Owner decision:** [x] APPROVED — [ ] APPROVED WITH CHANGES — [ ] REJECTED. Owner replied `approved` on 2026-11-29.
+
+**Amendment 3 verification, 2026-11-29:** Installed exactly bun-types 1.4.5; the lockfile adds only the root development-dependency entry and that package record (12 lines). Existing Node 22.20.7 and Undici 6.21.0 declarations are retained; only the official SQLite declaration resolves. Audit reports 0 vulnerabilities and installed dependencies total 847,282,414 bytes, below the 1.5 GiB budget. Strict lint/format/type-check, production build, 148 unit tests and 34 real database tests pass with the new auth source. No runtime Bun/SQLite was introduced and no check was suppressed. Checkpoint 2 remains incomplete: its full Windows browser run is 46 passed / 2 failed at WebKit's native SameSite reporting; an independent local HTTPS control reproduces the mismatch without app code. Owner bootstrap inputs remain pending. These browser failures do not reverse the verified type correction or complete the batch.

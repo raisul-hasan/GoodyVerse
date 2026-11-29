@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Working-app checkpoint 1 verified; continuing checkpoint 2 secure admin under the approved batch
+**Active task:** Checkpoint 2 secure admin; type correction verified; Windows WebKit cookie assertion unresolved
 **Active branch:** feat/working-app
 **Active agent:** Codex
 **Last updated:** 2026-11-29 (Asia/Dhaka)
@@ -16,7 +16,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M2 | Design tokens, fonts, responsive components | Partial in working-app batch; not accepted | |
 | M3 | Database, media storage foundation, safe fixtures | Working-app foundation verified; full milestone not accepted | |
 | M4 | Customer auth core | Not started | |
-| M5 | Admin identity, 2FA, permissions | Helpers only in working-app batch; no admin routes yet | |
+| M5 | Admin identity, 2FA, permissions | Working-app routes and DB tests implemented; browser checkpoint incomplete | |
 | M6 | Admin product/catalog/media/inventory | Not started | |
 | M7 | Admin content/CMS and site settings | Not started | |
 | M8 | Catalog read/search/published cache | Not started | |
@@ -38,6 +38,29 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-11-29 — Type correction verified; secure-admin source awaiting full browser verification
+
+- Amendment 3 is installed and verified: exact bun-types 1.4.5, official SQLite-only declaration mapping, Node/Undici pins retained, lockfile +12 lines, audit 0 and installed footprint 847,282,414 bytes. No runtime Bun or weakened checks.
+- Draft checkpoint 2 now includes password sign-in, private session replies, explicit enrollment/verification/recovery/logout routes, HTTPS local wrapper/certificate helper, exact fresh server guards, shared HMAC rate limits, private nonce CSP, admin overview/activity and bootstrap script. Its authored source remains uncommitted and the checkpoint is not complete. Local TLS/test secrets stay ignored; no real owner admin or cloud merchant record was created.
+- **Actual checks:** lint, format, strict type-check and production build exit 0; **148 unit tests / 8 files** and **34 integration tests / 6 files** pass. The new DB tests cover actual credentials/sessions, session-bound encrypted enrollment, counter/recovery concurrency, all 26 exact permissions, revocation, shared limits and one-time bootstrap with a fully rolled-back fixture transaction. Retained fixture roles/records are preserved; no DELETE/reset.
+- **Actual full browser run:** **46 passed, 2 failed (1.6m)** across Chromium/Firefox/WebKit at 360px/1280px. Only WebKit desktop/mobile fail on native SameSite=Lax inspection. All Firefox flows now pass with interpreted Zod validation (`jitless`), preserving strict production CSP without unsafe-eval. Do not skip the failing cookie assertions or declare the checkpoint green.
+- Workshop regression: **12 passed (1.1m)** across the same six browser/viewport projects, including keyboard focus and reduced motion. React checklist review found event-driven form state, bounded client replies, server-side data/guards and labeled native controls; no new library/refactor was needed. Tablet and normal-motion batch coverage remain pending.
+- Independent local HTTPS control using a nonsecret cookie reproduces the mismatch: Firefox/Chromium report Lax; Windows WebKit reports None for a response with explicit SameSite=Lax. The app still emits Secure, HttpOnly, host-only, SameSite=Lax cookies; API-header checks and origin rejection pass. A narrowly scoped test adjustment needs separate owner approval under AGENTS §1.7 before changing that assertion. No package/browser upgrade or test exclusion has occurred.
+- First-owner BOOTSTRAP_ADMIN_NAME/EMAIL/PASSWORD input is still pending privately in .env.local. The script now additionally rejects fake-storage/test mode and validates the exact restricted cloud runtime target before connecting. Do not invent identity or run bootstrap until configured. CI HTTPS certificate preparation is authored locally only; no push, remote CI or deployment.
+- Preserve the owner's unstaged generated next-env.d.ts change. C1 remains a1247d6; save only the verified type correction independently, leaving C2 draft files for completion after review.
+
+### 2026-11-29 — Owner approved type-only Amendment 3
+
+- Owner replied `approved`. Install only bun-types 1.4.5, preserve existing Node/Undici type versions with the scoped override, resolve only its official SQLite declaration and retain strict library checking. Verify the correction before continuing the already approved secure-admin checkpoint. No runtime/database change or package-family upgrade is authorized.
+
+### 2026-11-29 — Checkpoint 2 declaration prerequisite found; Amendment 3 awaiting approval
+
+- Persistence checkpoint committed as **a1247d6** on `feat/working-app`. It includes reviewed/applied migrations and the 21 passing DB tests. Git's staged whitespace check reported a harmless extra blank line at EOF in the now-applied foundation SQL; preserve immutable applied files rather than rewriting its checksum for cosmetics. Lint/format/type/build/unit/DB checks passed for that checkpoint. No push.
+- Began only the approved checkpoint 2 source: private auth configuration and schemas, pinned Better Auth/Prisma factory, fresh session/action guards, allowlisted audit service, shared HMAC rate store, same-origin/bounded JSON/signed local-proxy address helpers and one-time owner bootstrap script/package command. These files are uncommitted, not exposed by routes and not fully verified. No owner admin, session, factor or bootstrap event was created. No new environment value was read/printed/changed for this draft.
+- Lint passes, but strict type-check now fails solely at Better Auth core's optional `bun:sqlite` declaration import (**TS2307**). No installed Bun declarations exist. Do not disable library checks, invent an ambient stub or replace typed imports with `any`.
+- Read-only official metadata/source review supports proposed **bun-types@1.4.5** (MIT, 5,829,987 bytes), with a tsconfig path only to its official sqlite.d.ts and scoped pins preserving @types/node 22.20.7 / undici-types 6.21.0. No Bun runtime or SQLite database is proposed. **Plan Amendment 3 is DRAFT; await APPROVED before installing/changing resolution or continuing implementation.** No dependency was installed during diagnosis.
+- The private owner-input question remains pending for BOOTSTRAP_ADMIN_NAME/EMAIL/PASSWORD in ignored `.env.local`; an `Admin configured` reply supplies inputs, not dependency-amendment approval. Existing generated `next-env.d.ts` remains the owner's unstaged diff. Auth pages, TLS helper, 2FA flows and new auth/rate tests remain unfinished; checkpoint 2 is not verified.
 
 ### 2026-11-29 — Reviewed migrations applied; persistence checkpoint verified
 
