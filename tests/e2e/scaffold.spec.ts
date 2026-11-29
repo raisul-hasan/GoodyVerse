@@ -47,14 +47,12 @@ test("unknown pages offer a working recovery link", async ({ page }) => {
 test("privileged and commerce routes are not exposed by scaffolding", async ({
   request,
 }) => {
-  for (const route of [
-    "/admin",
-    "/admin/products",
-    "/account",
-    "/shop",
-    "/checkout",
-    "/dev/components",
-  ]) {
+  for (const path of ["/admin", "/admin/products"]) {
+    const admin = await request.get(path, { maxRedirects: 0 });
+    expect([303, 307].includes(admin.status())).toBe(true);
+    expect(admin.headers().location?.endsWith("/sign-in/admin")).toBe(true);
+  }
+  for (const route of ["/account", "/shop", "/checkout", "/dev/components"]) {
     expect((await request.get(route)).status(), route).toBe(404);
   }
 });

@@ -81,4 +81,10 @@ jobs:
       - run: npm run test:integration
       - run: npm run build
       - run: npx --no-install playwright install --with-deps chromium firefox webkit
+      - name: Create a private short-lived loopback test certificate
+        shell: bash
+        run: |
+          umask 077
+          mkdir -p .local/tls
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -noenc -days 30 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:::1' -addext 'basicConstraints=critical,CA:FALSE' -addext 'extendedKeyUsage=serverAuth' -keyout .local/tls/localhost.key -out .local/tls/localhost.crt
       - run: npm run test:e2e

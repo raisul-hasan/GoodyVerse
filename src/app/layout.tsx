@@ -5,6 +5,7 @@ import { bodyFont, displayFont } from "@/config/fonts";
 import { Header } from "@/components/shop/header";
 import { Footer } from "@/components/shop/footer";
 import "@/styles/globals.css";
+import { headers } from "next/headers";
 
 export const metadata: Metadata = {
   title: "Goody Verse — Shop in preparation",
@@ -12,10 +13,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   getEnvironment();
+  await headers(); // Nonces require per-request rendering, including public pages.
   return (
     <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}>
       <body>

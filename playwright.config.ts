@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-const baseURL = "http://127.0.0.1:3100";
+const baseURL = "https://127.0.0.1:3100";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -8,7 +8,12 @@ export default defineConfig({
   workers: 2,
   forbidOnly: true,
   retries: 0,
-  use: { baseURL, reducedMotion: "reduce", trace: "retain-on-failure" },
+  use: {
+    baseURL,
+    reducedMotion: "reduce",
+    trace: "retain-on-failure",
+    ignoreHTTPSErrors: true,
+  },
   projects: ["chromium", "firefox", "webkit"].flatMap((name) => [
     {
       name: `${name}-desktop`,
@@ -26,12 +31,17 @@ export default defineConfig({
     },
   ]),
   webServer: {
-    command: "npm run start -- --hostname 127.0.0.1 --port 3100",
+    command: "npm run preview:https",
     url: baseURL,
+    ignoreHTTPSErrors: true,
     reuseExistingServer: false,
     timeout: 60_000,
     env: {
       APP_ENV: "local",
+      TEST_STORAGE_MODE: "fake",
+      APP_BUILD_TARGET: "check",
+      BETTER_AUTH_URL: baseURL,
+      NEXT_PUBLIC_BASE_URL: baseURL,
       PAYMENT_MODE: "sandbox",
       SMS_MODE: "sandbox",
       COURIER_MODE: "sandbox",

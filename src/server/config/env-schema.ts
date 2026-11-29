@@ -31,6 +31,45 @@ const environmentSchema = z
 
 export type ApplicationEnvironment = z.infer<typeof environmentSchema>;
 
+const keySchema = z.string().refine((value) => {
+  const bytes = Buffer.from(value, "base64");
+  return bytes.length === 32 && bytes.toString("base64") === value;
+});
+const authConfigurationSchema = z.object({
+  BETTER_AUTH_URL: z.url().refine((value) => {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      ["127.0.0.1", "localhost"].includes(url.hostname) &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      url.pathname === "/"
+    );
+  }),
+  BETTER_AUTH_SECRET: keySchema,
+  ADMIN_2FA_ENCRYPTION_KEY: keySchema,
+  RECOVERY_CODE_PEPPER: keySchema,
+  RATE_LIMIT_PEPPER: keySchema,
+});
+export type AuthConfiguration = z.infer<typeof authConfigurationSchema>;
+
+export function parseAuthConfiguration(
+  input: Readonly<Record<string, string | undefined>>,
+): AuthConfiguration {
+  const result = authConfigurationSchema.safeParse(input);
+  if (!result.success) {
+    const names = [
+      ...new Set(result.error.issues.map((issue) => String(issue.path[0]))),
+    ].sort();
+    throw new Error(
+      `Invalid authentication configuration: ${names.join(", ")}`,
+    );
+  }
+  return result.data;
+}
+
 /** Application connections must never use the privileged migration identity. */
 export function parseDatabaseUrl(raw: string | undefined, test = false): URL {
   const parsed = z.url().safeParse(raw);

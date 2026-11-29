@@ -19,6 +19,9 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:https": "tsx scripts/serve-preview.ts --dev",
+    "preview:https": "tsx scripts/serve-preview.ts",
+    "tls:local": "powershell -NoProfile -File scripts/create-local-tls.ps1",
     "check:contrast": "tsx scripts/check-contrast.ts",
     "build": "next build",
     "start": "next start",
@@ -29,12 +32,13 @@
     "db:check:test": "tsx scripts/check-db.ts --test",
     "db:setup:test": "powershell -NoProfile -File scripts/setup-test-db.ps1",
     "db:migrate:test": "tsx scripts/check-db.ts --migrate-test",
+    "admin:bootstrap": "node --conditions react-server --import tsx scripts/bootstrap-admin.ts",
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "npm run test:unit",
     "test:unit": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "test:e2e": "playwright test",
+    "test:e2e": "node --conditions react-server node_modules/@playwright/test/cli.js test",
     "test:components": "playwright test --config playwright.components.config.ts"
   },
   "dependencies": {

@@ -1,5 +1,9 @@
 import "server-only";
-import { parseEnvironment } from "./env-schema";
+import { parseAuthConfiguration, parseEnvironment } from "./env-schema";
+
+export function getAuthConfiguration() {
+  return parseAuthConfiguration(process.env);
+}
 
 export function getEnvironment() {
   return parseEnvironment({

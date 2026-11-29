@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   parseDatabaseUrl,
+  parseAuthConfiguration,
   parseEnvironment,
 } from "../../src/server/config/env-schema";
 
@@ -141,4 +142,42 @@ describe("restricted runtime database targets", () => {
       expect(() => parseDatabaseUrl(value, true)).toThrow();
     },
   );
+});
+
+describe("private authentication configuration", () => {
+  const key = Buffer.alloc(32, 7).toString("base64");
+  const valid = {
+    BETTER_AUTH_URL: "https://127.0.0.1:3000",
+    BETTER_AUTH_SECRET: key,
+    ADMIN_2FA_ENCRYPTION_KEY: key,
+    RECOVERY_CODE_PEPPER: key,
+    RATE_LIMIT_PEPPER: key,
+  };
+  it("requires HTTPS loopback origins and independent named key inputs", () => {
+    expect(parseAuthConfiguration(valid).BETTER_AUTH_URL).toBe(
+      valid.BETTER_AUTH_URL,
+    );
+    for (const url of [
+      "http://127.0.0.1:3000",
+      "https://external.invalid",
+      "https://user@127.0.0.1:3000",
+      "https://127.0.0.1:3000/path",
+      "https://127.0.0.1:3000/?private=value",
+    ])
+      expect(() =>
+        parseAuthConfiguration({ ...valid, BETTER_AUTH_URL: url }),
+      ).toThrow("BETTER_AUTH_URL");
+  });
+  it("reports key names without exposing supplied secret values", () => {
+    const candidate = "private-value-not-for-diagnostics";
+    let failure: unknown;
+    try {
+      parseAuthConfiguration({ ...valid, ADMIN_2FA_ENCRYPTION_KEY: candidate });
+    } catch (error) {
+      failure = error;
+    }
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).toContain("ADMIN_2FA_ENCRYPTION_KEY");
+    expect((failure as Error).message.includes(candidate)).toBe(false);
+  });
 });

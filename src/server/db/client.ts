@@ -13,8 +13,13 @@ export function createDatabaseClient(test = false): PrismaClient {
   }
   if (
     test &&
-    (process.env.NODE_ENV !== "test" ||
-      process.env.TEST_STORAGE_MODE !== "fake")
+    (process.env.TEST_STORAGE_MODE !== "fake" ||
+      !(
+        process.env.NODE_ENV === "test" ||
+        (process.env.APP_BUILD_TARGET === "check" &&
+          process.env.BETTER_AUTH_URL === "https://127.0.0.1:3100" &&
+          process.env.NEXT_PUBLIC_BASE_URL === "https://127.0.0.1:3100")
+      ))
   ) {
     throw new Error("Explicit isolated test configuration is required.");
   }
@@ -55,7 +60,9 @@ const state = globalThis as typeof globalThis & {
 };
 
 export function getDatabase(): PrismaClient {
-  state.goodyVerseDatabase ??= createDatabaseClient();
+  state.goodyVerseDatabase ??= createDatabaseClient(
+    process.env.TEST_STORAGE_MODE === "fake",
+  );
   return state.goodyVerseDatabase;
 }
 

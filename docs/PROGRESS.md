@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Checkpoint 2 secure admin; type correction verified; Windows WebKit cookie assertion unresolved
+**Active task:** Checkpoint 2 secure admin verified; save working commit then begin checkpoint 3 catalog
 **Active branch:** feat/working-app
 **Active agent:** Codex
 **Last updated:** 2026-11-29 (Asia/Dhaka)
@@ -16,7 +16,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M2 | Design tokens, fonts, responsive components | Partial in working-app batch; not accepted | |
 | M3 | Database, media storage foundation, safe fixtures | Working-app foundation verified; full milestone not accepted | |
 | M4 | Customer auth core | Not started | |
-| M5 | Admin identity, 2FA, permissions | Working-app routes and DB tests implemented; browser checkpoint incomplete | |
+| M5 | Admin identity, 2FA, permissions | Working-app checkpoint verified; owner bootstrap inputs pending; full milestone not accepted | |
 | M6 | Admin product/catalog/media/inventory | Not started | |
 | M7 | Admin content/CMS and site settings | Not started | |
 | M8 | Catalog read/search/published cache | Not started | |
@@ -38,6 +38,24 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-11-29 — Secure-admin checkpoint verified
+
+- Applied only owner-approved Amendment 4. Actual browser Set-Cookie headers require Secure/HttpOnly/SameSite=Lax/Path=/ and no Domain everywhere. Native Secure/HttpOnly/host/path inspection remains everywhere; native SameSite remains required outside Windows WebKit. Its sole exception is explicitly annotated. No whole test/project is skipped, no retries or cookie/security changes.
+- Native cross-origin browser form submissions from intercepted localhost to the real loopback logout endpoint return **403**; session expiry and assurance are unchanged, and authorized admin access remains valid. All six browser/viewport projects exercise this test.
+- **Actual output:** lint/type-check/format exit 0; **148 unit tests / 8 files**, **34 integration tests / 6 files** and **54 browser tests (40.9s)** pass. Production build passed for this source before the test-only adjustment; prior **12 component tests (1.1m)** remain valid with no subsequent UI changes. Do not claim Linux CI/Safari native SameSite enforcement from Windows.
+- Checkpoint 2 covers actual Better Auth/Prisma credentials, 12-hour fixed secure sessions, session-bound encrypted authenticator enrollment, replay/concurrency checks, one-use hashed recovery codes, exact active-admin/2FA guards, shared limits, audit, private CSP and guarded overview/activity. First-admin bootstrap is one-time/development-only and tested transactionally; no real owner admin has been created because private input is still pending.
+- Save all reviewed checkpoint 2 source/docs on feat/working-app, excluding next-env.d.ts and ignored secrets. No feature push, remote CI, merge or deployment. Then continue checkpoint 3 under the existing batch approval; no intermediate ACCEPTED is needed. Public catalog/media/CMS and owner setup remain unfinished.
+
+### 2026-11-29 — Owner approved Amendment 4
+
+- Owner replied `approved` to the exact Windows WebKit native SameSite exception. Apply only its header/native-flag/annotation and cross-origin browser tests, retain strict native SameSite elsewhere and all auth flows, then verify before saving checkpoint 2. No runtime cookie/security change, package upgrade, push or deployment is authorized.
+
+### 2026-11-29 — Saved verified type correction; prepare Windows WebKit test amendment
+
+- Committed **44bd1f8** (`fix: resolve optional auth database declarations strictly`) with only the seven Amendment 3 files. Manifest staging deliberately excludes unfinished HTTPS/bootstrap/test commands. Staged path/private-value/script checks passed. C2 source remains uncommitted; no push.
+- Restored generated next-env.d.ts to the owner's pre-existing `.next/dev/types` imports after Next changed it during checks. Do not stage this owner diff. Both browser helpers exited after their suites; isolated PostgreSQL may remain running.
+- Updated current architecture, private setup and interim report to reflect implemented-but-unverified admin routes. A narrow Amendment 4 will propose retaining actual HTTP cookie assertions everywhere, native SameSite inspection on supported platforms and explicit cross-origin browser denial, with only Windows WebKit's reproduced introspection gap documented. Await APPROVED before changing the failing assertion; no package changes or hidden test skip.
 
 ### 2026-11-29 — Type correction verified; secure-admin source awaiting full browser verification
 
