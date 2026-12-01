@@ -44,10 +44,12 @@ export function Dialog({
       data-position={position}
       aria-labelledby={titleId}
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         onOpenChange(false);
       }}
-      onClose={() => {
+      onClose={(event) => {
+        if (event.target !== event.currentTarget) return;
         previousFocus.current?.focus({ preventScroll: true });
         onOpenChange(false);
       }}

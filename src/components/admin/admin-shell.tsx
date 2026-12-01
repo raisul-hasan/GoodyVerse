@@ -19,6 +19,10 @@ export function AdminShell({
       </header>
       <nav aria-label="Administration" className="admin-nav">
         <Link href="/admin">Overview</Link>
+        <Link href="/admin/products">Products</Link>
+        <Link href="/admin/catalog">Authors & categories</Link>
+        <Link href="/admin/media">Images</Link>
+        <Link href="/admin/inventory">Inventory</Link>
         <Link href="/admin/audit">Activity</Link>
         <Link href="/">View storefront</Link>
       </nav>

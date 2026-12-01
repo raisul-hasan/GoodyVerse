@@ -6,6 +6,7 @@ import {
   uploadMedia,
   readMediaBytes,
   archiveMedia,
+  getPreviewMediaMetadata,
 } from "../../src/server/media/service";
 import { LocalTestStorage } from "../../src/server/media/providers/local-test-storage";
 import type { StorageProvider } from "../../src/server/media/providers/storage-provider";
@@ -165,6 +166,13 @@ describe("guarded normalized private-media services", () => {
       services,
     );
     expect(asset.status).toBe("ready");
+    const details = await getPreviewMediaMetadata(
+      fixture.session.id,
+      [asset.id],
+      database,
+    );
+    expect(details.length).toBe(1);
+    expect("objectKey" in details[0]).toBe(false);
     expect(
       Object.keys(asset).some((key) =>
         ["bucket", "objectKey", "renditions", "uploadedById"].includes(key),
@@ -239,6 +247,9 @@ describe("guarded normalized private-media services", () => {
       where: { id: fixture.actor.id },
       data: { role: "customer" },
     });
+    await expect(
+      getPreviewMediaMetadata(fixture.session.id, [asset.id], database),
+    ).rejects.toThrow();
     await expect(
       readMediaBytes(previewInput, fixture.session.id, services),
     ).rejects.toThrow();

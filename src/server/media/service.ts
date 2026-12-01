@@ -28,6 +28,9 @@ const mediaSelect = {
   status: true,
   createdAt: true,
 } as const;
+export type MediaItem = Prisma.MediaAssetGetPayload<{
+  select: typeof mediaSelect;
+}>;
 const mediaUpdateSchema = z.strictObject({
   id: z.uuid(),
   ...mediaMetadataSchema.shape,
@@ -162,6 +165,23 @@ export async function listMedia(
     return transaction.mediaAsset.findMany({
       orderBy: { createdAt: "desc" },
       take: 100,
+      select: mediaSelect,
+    });
+  });
+}
+
+export async function getPreviewMediaMetadata(
+  sessionId: string,
+  input: unknown,
+  database: DatabaseClient = getDatabase(),
+) {
+  const ids = [
+    ...new Set(parseCatalogInput(z.array(z.uuid()).max(130), input)),
+  ];
+  return database.$transaction(async (transaction) => {
+    await assertTransactionAdmin(transaction, sessionId, "media.read");
+    return transaction.mediaAsset.findMany({
+      where: { id: { in: ids }, status: "ready" },
       select: mediaSelect,
     });
   });

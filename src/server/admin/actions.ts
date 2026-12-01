@@ -1,0 +1,88 @@
+"use server";
+import { headers } from "next/headers";
+import { readPasswordSession } from "../auth/admin-session";
+import { getAuthConfiguration } from "../config/env";
+import { assertSameOrigin } from "../security/origin";
+import { CatalogError } from "../catalog/schemas";
+import {
+  createProductDraft,
+  getProductDraft,
+  saveProductDraft,
+} from "../catalog/admin";
+import { publishProduct, archiveProduct } from "../catalog/publication";
+import { saveTaxonomyDraft, setTaxonomyPublication } from "../catalog/taxonomy";
+import { adjustInventory } from "../inventory/service";
+import { archiveMedia, updateMedia } from "../media/service";
+import {
+  revalidateAdminCatalog,
+  revalidateCatalog,
+} from "../publishing/revalidate";
+
+async function perform<T>(
+  operation: (sessionId: string) => Promise<T>,
+  publicChange = false,
+  refresh = true,
+) {
+  try {
+    const requestHeaders = new Headers(await headers());
+    const base = getAuthConfiguration().BETTER_AUTH_URL;
+    assertSameOrigin(new Request(base, { headers: requestHeaders }), base);
+    const session = await readPasswordSession(requestHeaders);
+    if (!session) throw new CatalogError("Please sign in again before saving.");
+    // Each service independently rechecks its exact action and current 2FA inside its transaction.
+    const data = await operation(session.id);
+    let refreshPending = false;
+    try {
+      if (refresh) revalidateAdminCatalog();
+      if (refresh && publicChange) revalidateCatalog();
+    } catch {
+      refreshPending = true;
+    }
+    return { ok: true as const, data, refreshPending };
+  } catch (error) {
+    const duplicate =
+      error instanceof Error && "code" in error && error.code === "P2002";
+    return {
+      ok: false as const,
+      error:
+        error instanceof CatalogError
+          ? error.message
+          : duplicate
+            ? "That SKU or URL is already in use, or this draft changed in another window. Reload and check before saving again."
+            : "This request could not complete. Reload the page, check your sign-in and try again.",
+    };
+  }
+}
+export async function createProductAction(input: unknown) {
+  return perform((sessionId) => createProductDraft(sessionId, input));
+}
+export async function getProductAction(id: unknown) {
+  return perform((sessionId) => getProductDraft(sessionId, id), false, false);
+}
+export async function saveProductAction(input: unknown) {
+  return perform(async (sessionId) => {
+    const saved = await saveProductDraft(sessionId, input);
+    return getProductDraft(sessionId, saved.id);
+  });
+}
+export async function publishProductAction(input: unknown) {
+  return perform((sessionId) => publishProduct(sessionId, input), true);
+}
+export async function archiveProductAction(input: unknown) {
+  return perform((sessionId) => archiveProduct(sessionId, input), true);
+}
+export async function saveTaxonomyAction(input: unknown) {
+  return perform((sessionId) => saveTaxonomyDraft(sessionId, input));
+}
+export async function publishTaxonomyAction(input: unknown) {
+  return perform((sessionId) => setTaxonomyPublication(sessionId, input), true);
+}
+export async function adjustInventoryAction(input: unknown) {
+  return perform((sessionId) => adjustInventory(sessionId, input), true);
+}
+export async function updateMediaAction(input: unknown) {
+  return perform((sessionId) => updateMedia(sessionId, input), true);
+}
+export async function archiveMediaAction(input: unknown) {
+  return perform((sessionId) => archiveMedia(sessionId, input), true);
+}

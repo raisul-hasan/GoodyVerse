@@ -1,5 +1,7 @@
 # DECISIONS (a dated log; agents and the owner add to it, nothing is deleted)
 
+| 2026-12-02 | Verified product/taxonomy/media/inventory admin forms with 90 production-browser checks, strict build/types/lint and the changed dialog's 12 workshop checks | Preserve a working UI step before collections/CMS/public browsing. Media metadata changes require a new saved draft and deliberate publication; exact server permission checks and historical references remain intact | Codex verification within the approved working-app batch |
+
 | Date | Decision | Why | Decided by |
 |---|---|---|---|
 | (date) | Stack: Next.js + TypeScript + Tailwind + PostgreSQL | See docs/03-architecture.md | Owner |

@@ -1,9 +1,9 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Checkpoint 3 backend services verified; admin catalog/media forms next
+**Active task:** Checkpoint 3 product/media forms verified; collections next within the approved batch
 **Active branch:** feat/working-app
 **Active agent:** Codex
-**Last updated:** 2026-12-01 (Asia/Dhaka)
+**Last updated:** 2026-12-02 (Asia/Dhaka)
 
 The milestone table preserves earlier M0 history and the owner's M1 acceptance on 2026-11-28. The owner explicitly approved the combined working-app plan and separately approved all four setup permissions in section 14. It has four tested checkpoints and one final batch sign-off; original milestone coverage remains partial until verified. Verify the zero-cost cloud quote, organization selection and private setup inputs before their affected operations.
 
@@ -17,7 +17,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M3 | Database, media storage foundation, safe fixtures | Working-app foundation verified; full milestone not accepted | |
 | M4 | Customer auth core | Not started | |
 | M5 | Admin identity, 2FA, permissions | Working-app checkpoint verified; owner bootstrap inputs pending; full milestone not accepted | |
-| M6 | Admin product/catalog/media/inventory | Backend services/HTTP media verified; admin forms pending | |
+| M6 | Admin product/catalog/media/inventory | Product/taxonomy/media/inventory forms verified; collections pending | |
 | M7 | Admin content/CMS and site settings | Not started | |
 | M8 | Catalog read/search/published cache | Published product-by-slug service tested; listings/search pending | |
 | M9 | Pricing and promotions engine | Catalog-only pricing entry tested; commerce/promotions not started | |
@@ -38,6 +38,20 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-02 — Product/media admin forms verified
+
+- Production build, strict types and lint pass. Full browser suite: **90 passed (1.6m)** across Chromium/Firefox/WebKit at 360px and 1280px. This includes two-variant book creation, inline taxonomy publication, cover upload, opening stock, private preview, explicit publication, unsaved navigation, actual stale/role-revoked Server Action replay, focal-position keyboard controls and unused-image archive. Product workflow asserts no browser console/page errors and no horizontal overflow. The prior changed-dialog workshop regression passed **12 tests (26.6s)**; the scoped Windows WebKit cookie-inspection exception remains unchanged.
+- Image metadata uses saved-draft snapshots: the editor now explicitly says to save a new draft and republish after metadata edits. Media selection starts with the product title, retains selected images, and offers a visible clearable search. This avoids unrelated retained test-only constraint media (which deliberately have no object bytes) during the real upload workflow; no fixture deletion or suppressed console assertion.
+- Corrected the new image test's ambiguous Alt text locator by scoping it to its upload form. All browser tests remain enabled, with no retries. React review checked hooks cleanup, typed client props, safe content rendering, action guards, labels and nested-dialog focus/event handling. Owner walkthrough added to docs/13-admin-operating-guide.md.
+- Save this working UI step on feat/working-app, excluding the owner's generated next-env.d.ts diff. Continue collections, then CMS/public browsing under the existing approval. Checkpoint 3 and the full batch remain incomplete; no real owner bootstrap, cloud image smoke, push, remote CI or deployment is claimed.
+
+### 2026-12-01 — Admin forms implemented; workflow verification in progress
+
+- Backend working step committed as **b1db406**. New uncommitted source connects protected Products/new/editor/private-preview, Authors/categories/tags, Images and Inventory pages to exact-guarded Server Actions/services. Includes inline taxonomy creation/publication, structured text controls, two-way variant/Tk fields, upload/media selection and focal positioning, live stock form, draft save, unsaved navigation warning and deliberate publish/archive dialogs. Collections/CMS/public browsing remain pending.
+- Added typed Server Action entry checks for Origin and fresh password session, retaining service-side exact permission/2FA rechecks. Read actions do not invalidate caches; completed writes refresh affected admin/public paths. No new dependency, schema, resource or permission policy. Metadata DTOs omit storage credentials/paths; preview body images have a guarded bounded metadata read, tested against a changed customer role.
+- Current forms pass strict type-check, lint and production build; all **42 DB tests** pass with the preview metadata checks. The first two Chromium workflow tests exposed a nested React dialog close-event bubbling bug and an incorrect transport assumption for denied forwarded actions. Dialog now ignores nested-target close/cancel events. Installed Next action-handler source confirms a non-Flight denied worker response becomes exact empty JSON; the test now checks that exact case plus unchanged version, revision count and audit count, retaining the authorized stale replay control. No action/auth check is bypassed.
+- Rerun the two catalog workflows, all browser projects and the changed dialog's workshop regression before claiming this UI step complete. Current source/tests/docs are uncommitted; preserve next-env.d.ts and private artifacts. Real owner bootstrap input remains pending; no cloud merchant data, push or deployment.
 
 ### 2026-12-01 — Catalog/inventory/media backend step verified
 

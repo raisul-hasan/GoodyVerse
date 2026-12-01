@@ -2,6 +2,19 @@
 
 **This is the intended finished workflow, not a claim that the app is already built.** The owner should be able to run Goody Verse from the admin dashboard rather than opening the database or editing code.
 
+## Working admin forms (2026-12-02)
+
+After the private bootstrap/enrollment described in [Local setup](LOCAL_SETUP.md), run `npm run dev:https` and open **https://127.0.0.1:3000/admin/products**. The product, taxonomy, media and inventory forms below now exist. Collections, CMS and public browsing are still being built; the later storefront steps remain acceptance targets.
+
+1. Choose **Add product**, select Book or Stationery, then **Start draft**. Enter title, slug, summary and description under Details. Add or publish an author/category inline when needed.
+2. Under Variants, enter unique SKUs and Tk amounts. Books need edition and format before publication. Choose the intended availability explicitly; new variants start out of stock. Do not enter stock as a product field.
+3. Under Images, upload JPEG/PNG/WebP up to 10 MB with useful alt text, select the image, choose its primary/variant association and save the draft. The picker initially searches the product title and keeps selected images visible; clear that search to browse other library images.
+4. Save the draft before using Inventory. Post a signed quantity change with Restock, Adjustment or Write-off and an explanatory note. This changes stock immediately and retains its movement history. A fresh submission is required for a second adjustment.
+5. Under Publication, save and open the private preview. Publish through its confirmation dialog. Draft edits do not replace the published snapshot until a later deliberate publication. Leaving an unsaved product through an internal link asks whether to stay or leave.
+6. At **https://127.0.0.1:3000/admin/media**, open an image's details to change alt text, caption and focal position. Save a new content draft and republish it to refresh frozen image details. The crop preview retains the full stored image. Only an unused image can be archived; files and historical references are retained.
+
+**https://127.0.0.1:3000/admin/catalog** manages authors, categories and tags. **https://127.0.0.1:3000/admin/inventory** shows recent variants and movement history. These screens are admin-only with completed two-factor verification. Automated browser records are isolated test data, never the development shop catalog.
+
 ## First-time setup
 
 1. Finish secure admin bootstrap and configure 2FA; no public 'make yourself admin' registration.
