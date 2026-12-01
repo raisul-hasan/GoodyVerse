@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Checkpoint 3 verified; checkpoint 4 CMS and remaining public browsing next
+**Active task:** Checkpoint 4 CMS services verified; CMS forms and remaining public browsing in progress
 **Active branch:** feat/working-app
 **Active agent:** Codex
 **Last updated:** 2026-12-02 (Asia/Dhaka)
@@ -18,7 +18,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M4 | Customer auth core | Not started | |
 | M5 | Admin identity, 2FA, permissions | Working-app checkpoint verified; owner bootstrap inputs pending; full milestone not accepted | |
 | M6 | Admin product/catalog/media/inventory | Working-app core checkpoint verified, including collections; full milestone not accepted | |
-| M7 | Admin content/CMS and site settings | Not started | |
+| M7 | Admin content/CMS and site settings | Working-app services verified; forms/public integration pending | |
 | M8 | Catalog read/search/published cache | Published product/collection detail services tested; listings/search pending | |
 | M9 | Pricing and promotions engine | Catalog-only pricing entry tested; commerce/promotions not started | |
 | M10 | Cart and favorites | Not started | |
@@ -38,6 +38,14 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-02 — CMS backend working step
+
+- Catalog/media checkpoint was saved as **b61da7b** (31 files); earlier product forms are **0820647**. Continuing the approved fourth checkpoint on the same branch. New source is confined to src/server/cms/{schemas,admin,publication,public}.ts and the planned integration test.
+- Added structured homepage/hero/editorial/product/category/collection sections, editorial pages with reserved-route protection/SEO, safe ordered nested menus, announcements/banners and public business/contact/social settings. Services use existing tables, immutable revisions, frozen media metadata, exact cms/settings guards, optimistic versions, reference validation, audit and explicit publish/archive. Content keys are stable identities. Public reads use current published pointers and saved values, including menu ancestor visibility and section sort order.
+- **Actual tests:** 156 units / 9 files; **53 DB tests / 7 files** pass. Strict types, lint, format and production build all pass (exit 0). Existing 96 browser / 12 workshop results remain the latest UI checks; these new services are not yet exposed through forms/actions. No schema, dependency or auth-policy change. Whole checkpoint 4/batch remains incomplete.
+- Initial CMS test errors passed a write-result version into strict read identities; fixed the test inputs, retaining strict schemas. Rollback-only singleton tests use real ORM delegates and constant SQL savepoints, so rejected writes roll back normally and existing test-only menu/settings records can be retained. A nullable fixture-email guard was corrected under strict types. No test weakened, data deleted or committed singleton overwritten.
+- Next: connect safe admin CMS actions/forms/private previews; then Home/Shop/Search/Category/Collection reads and navigation/footer. Do not invent shipping/tax/policy/contact values. Real owner bootstrap inputs remain blank; no cloud CMS/merchant/admin data, push or deployment.
 
 ### 2026-12-02 — Catalog/media checkpoint verified; CMS and browsing next
 

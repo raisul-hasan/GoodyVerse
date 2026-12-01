@@ -1,5 +1,7 @@
 # 07. Integrations
 
+**CMS link validation (working-app batch, 2026-12-02):** Editorial, hero/button, banner and menu links are internal shop paths/anchors. Optional public social settings accept only explicitly entered HTTPS links on facebook.com/www.facebook.com and instagram.com/www.instagram.com, with the shared safe-link validator. These are plain visitor-activated links, with no embeds, tracking scripts, server fetch, social login or messages. No merchant account/handle is prefilled. Other external destinations require a reviewed allowlist change; this does not authorize new provider/API network calls.
+
 General rules for every integration:
 - Wrap each provider behind an **adapter interface** in `src/server/<area>/providers/` (`PaymentProvider`, `SmsProvider`, `CourierProvider`, `EmailProvider`, `StorageProvider`). Business code never calls a provider directly.
 - Every adapter has a **sandbox/fake** implementation used in tests and local development.
