@@ -1,20 +1,39 @@
 "use client";
-import { useId } from "react";
+import { useId, useRef, useState } from "react";
 import type { ContentBlock } from "@/lib/content-blocks";
 import { Button } from "../ui/button";
 import { Input, Select, Textarea, Checkbox } from "../ui/form-controls";
 import { FormField } from "../ui/form-field";
+import { Dialog } from "../ui/dialog";
+import { MediaPicker } from "./media-picker";
+import type { MediaItem } from "@/server/media/service";
 
 export function ContentEditor({
   value,
   onChange,
   label = "Description",
+  media,
+  onMediaUploaded,
+  onBusyChange,
+  initialImageSearch = "",
 }: {
   value: readonly ContentBlock[];
   onChange: (blocks: ContentBlock[]) => void;
   label?: string;
+  media?: readonly MediaItem[];
+  onMediaUploaded?: (item: MediaItem) => void;
+  onBusyChange?: (busy: boolean) => void;
+  initialImageSearch?: string;
 }) {
   const prefix = useId();
+  const [picking, setPicking] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploaded, setUploaded] = useState<MediaItem[]>([]);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const available = [
+    ...(media ?? []),
+    ...uploaded.filter((item) => !media?.some((old) => old.id === item.id)),
+  ];
   function replace(index: number, block: ContentBlock) {
     onChange(value.map((old, position) => (position === index ? block : old)));
   }
@@ -122,9 +141,25 @@ export function ContentEditor({
               </FormField>
             </>
           ) : (
-            <p className="form-hint">
-              Image block retained. You can move or remove this block.
-            </p>
+            <div className="form-stack">
+              <p>
+                {available.find((image) => image.id === block.mediaAssetId)
+                  ?.alt ?? "Saved content image"}
+              </p>
+              <FormField
+                id={prefix + index + "-caption"}
+                label="Image block caption"
+              >
+                <Input
+                  id={prefix + index + "-caption"}
+                  maxLength={500}
+                  value={block.caption ?? ""}
+                  onChange={(event) =>
+                    replace(index, { ...block, caption: event.target.value })
+                  }
+                />
+              </FormField>
+            </div>
           )}
           <div className="button-row">
             <Button
@@ -156,6 +191,16 @@ export function ContentEditor({
         </fieldset>
       ))}
       <div className="button-row">
+        {media && (
+          <Button
+            ref={trigger}
+            variant="outline"
+            disabled={value.length >= 100}
+            onClick={() => setPicking(true)}
+          >
+            Add image
+          </Button>
+        )}
         <Button
           variant="outline"
           disabled={value.length >= 100}
@@ -191,6 +236,42 @@ export function ContentEditor({
           Add link
         </Button>
       </div>
+      {media && (
+        <Dialog
+          open={picking}
+          title="Choose a content image"
+          returnFocusRef={trigger}
+          onOpenChange={(open) => {
+            if (!uploading) setPicking(open);
+          }}
+        >
+          {picking && (
+            <MediaPicker
+              initialSearch={initialImageSearch}
+              media={available}
+              single
+              selected={[]}
+              onBusyChange={(busy) => {
+                setUploading(busy);
+                onBusyChange?.(busy);
+              }}
+              onUploaded={(item) => {
+                setUploaded((current) => [item, ...current]);
+                onMediaUploaded?.(item);
+              }}
+              onChange={(ids) => {
+                if (ids[0]) {
+                  onChange([
+                    ...value,
+                    { type: "image", mediaAssetId: ids[0], caption: "" },
+                  ]);
+                  setPicking(false);
+                }
+              }}
+            />
+          )}
+        </Dialog>
+      )}
     </fieldset>
   );
 }

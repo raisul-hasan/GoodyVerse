@@ -11,10 +11,20 @@ import {
   publishProduct,
   archiveProduct,
 } from "../../src/server/catalog/publication";
-import { getPublishedProductBySlug } from "../../src/server/catalog/public";
+import {
+  getPublishedProductBySlug,
+  getPublishedCollectionBySlug,
+} from "../../src/server/catalog/public";
+import {
+  saveCollectionDraft,
+  getCollectionDraft,
+  listCollectionDrafts,
+  setCollectionPublication,
+} from "../../src/server/catalog/collections";
 import {
   saveTaxonomyDraft,
   setTaxonomyPublication,
+  getTaxonomyDraft,
 } from "../../src/server/catalog/taxonomy";
 
 describe("publication database integrity", () => {
@@ -223,8 +233,9 @@ describe("guarded draft and publication services", () => {
       database,
     );
     const initial = await getProductDraft(sessionId, created.id, database);
-    const { schema: _schema, ...fields } = initial.draft;
+    const { schema: _schema, media: _media, ...fields } = initial.draft;
     void _schema;
+    void _media;
     const input = {
       ...fields,
       version: initial.version,
@@ -233,6 +244,11 @@ describe("guarded draft and publication services", () => {
       summary: "Service fixture summary",
       description: [
         { type: "paragraph" as const, text: "Service fixture description" },
+        {
+          type: "image" as const,
+          mediaAssetId: mediaId,
+          caption: "Body image fixture",
+        },
       ],
       authorId,
       categoryIds: [categoryId],
@@ -266,6 +282,14 @@ describe("guarded draft and publication services", () => {
     const live = await getPublishedProductBySlug(input.slug, database);
     expect(live?.title).toBe(input.title);
     expect(live?.variants[0].effectivePricePoisha).toBe(23999);
+    expect(live?.media[0].alt).toBe("Service fixture cover");
+    await database.mediaAsset.update({
+      where: { id: fixture.mediaId },
+      data: { alt: "Changed private product image" },
+    });
+    expect(
+      (await getPublishedProductBySlug(input.slug, database))?.media[0].alt,
+    ).toBe("Service fixture cover");
     const newSlug = "edited-" + randomUUID();
     const changedInput = {
       ...input,
@@ -306,6 +330,9 @@ describe("guarded draft and publication services", () => {
       database,
     );
     const republished = await publishProduct(sessionId, restored, database);
+    expect(
+      (await getPublishedProductBySlug(newSlug, database))?.media[0].alt,
+    ).toBe("Changed private product image");
     expect(await getPublishedProductBySlug(input.slug, database)).toBeNull();
     expect(
       (await getPublishedProductBySlug(newSlug, database))?.variants[0]
@@ -359,6 +386,311 @@ describe("guarded draft and publication services", () => {
         .version,
     ).toBe(fixture.saved.version);
   });
+  it("keeps ordered collection selections, story, URL and image metadata isolated until republication", async () => {
+    const a = await completeDraft();
+    const b = await completeDraft();
+    await publishProduct(a.sessionId, a.saved, database);
+    const publishedB = await publishProduct(b.sessionId, b.saved, database);
+    const slug = "collection-" + randomUUID();
+    const input = {
+      version: 0,
+      name: "Collection service fixture",
+      slug,
+      description: [{ type: "paragraph" as const, text: "Published story" }],
+      imageMediaId: a.mediaId,
+      productIds: [b.saved.id, a.saved.id],
+      isFeatured: true,
+      sortOrder: 2,
+    };
+    const saved = await saveCollectionDraft(a.sessionId, input, database);
+    expect(await getPublishedCollectionBySlug(slug, database)).toBeNull();
+    const published = await setCollectionPublication(
+      a.sessionId,
+      { ...saved, operation: "publish" },
+      database,
+    );
+    expect(
+      (await getPublishedCollectionBySlug(slug, database))?.products.map(
+        (product) => product.id,
+      ),
+    ).toEqual(input.productIds);
+    await database.mediaAsset.update({
+      where: { id: a.mediaId },
+      data: { alt: "Edited private metadata", focalX: 0 },
+    });
+    const changedInput = {
+      ...input,
+      ...published,
+      slug: "changed-" + randomUUID(),
+      name: "Changed private collection",
+      productIds: [a.saved.id],
+    };
+    const changed = await saveCollectionDraft(
+      a.sessionId,
+      changedInput,
+      database,
+    );
+    const live = await getPublishedCollectionBySlug(slug, database);
+    expect(live?.name).toBe(input.name);
+    expect(live?.media[0].alt).toBe("Service fixture cover");
+    expect(live?.media[0].focalX).toBe(50);
+    expect(live?.productIds).toEqual(input.productIds);
+    expect(
+      await getPublishedCollectionBySlug(changedInput.slug, database),
+    ).toBeNull();
+    expect(
+      (await getCollectionDraft(a.sessionId, saved.id, database)).draft
+        .productIds,
+    ).toEqual([a.saved.id]);
+    expect(
+      await database.collectionProduct.count({
+        where: { collectionId: saved.id },
+      }),
+    ).toBe(2);
+    const republished = await setCollectionPublication(
+      a.sessionId,
+      { ...changed, operation: "publish" },
+      database,
+    );
+    expect(await getPublishedCollectionBySlug(slug, database)).toBeNull();
+    const newer = await getPublishedCollectionBySlug(
+      changedInput.slug,
+      database,
+    );
+    expect(newer?.productIds).toEqual([a.saved.id]);
+    expect(newer?.media[0].alt).toBe("Edited private metadata");
+    expect(newer?.media[0].focalX).toBe(0);
+    await archiveProduct(
+      a.sessionId,
+      {
+        id: a.saved.id,
+        version: (await getProductDraft(a.sessionId, a.saved.id, database))
+          .version,
+      },
+      database,
+    );
+    expect(
+      (await getPublishedCollectionBySlug(changedInput.slug, database))
+        ?.products,
+    ).toEqual([]);
+    await setCollectionPublication(
+      a.sessionId,
+      { ...republished, operation: "archive" },
+      database,
+    );
+    expect(
+      await getPublishedCollectionBySlug(changedInput.slug, database),
+    ).toBeNull();
+    expect(
+      (await getProductDraft(b.sessionId, publishedB.id, database)).status,
+    ).toBe("published");
+    expect(
+      await database.collectionProduct.count({
+        where: { collectionId: saved.id },
+      }),
+    ).toBe(2);
+    expect(
+      await database.auditLog.count({ where: { entityId: saved.id } }),
+    ).toBe(5);
+  });
+  it("rejects incomplete collection publication and forged memberships without partial writes", async () => {
+    const fixture = await completeDraft();
+    const input = {
+      version: 0,
+      name: "Incomplete fixture",
+      slug: null,
+      description: [],
+      imageMediaId: null,
+      productIds: [fixture.saved.id],
+      isFeatured: false,
+      sortOrder: 0,
+    };
+    const saved = await saveCollectionDraft(fixture.sessionId, input, database);
+    await expect(
+      setCollectionPublication(
+        fixture.sessionId,
+        { ...saved, operation: "publish" },
+        database,
+      ),
+    ).rejects.toThrow("URL slug");
+    const withSlug = await saveCollectionDraft(
+      fixture.sessionId,
+      { ...input, ...saved, slug: "incomplete-" + randomUUID() },
+      database,
+    );
+    await expect(
+      setCollectionPublication(
+        fixture.sessionId,
+        { ...withSlug, operation: "publish" },
+        database,
+      ),
+    ).rejects.toThrow("Publish the selected products");
+    await expect(
+      saveCollectionDraft(
+        fixture.sessionId,
+        { ...input, ...withSlug, productIds: [randomUUID()] },
+        database,
+      ),
+    ).rejects.toThrow("current products");
+    await expect(
+      saveCollectionDraft(
+        fixture.sessionId,
+        {
+          ...input,
+          ...withSlug,
+          productIds: [fixture.saved.id, fixture.saved.id],
+        },
+        database,
+      ),
+    ).rejects.toThrow("only once");
+    await expect(
+      saveCollectionDraft(
+        fixture.sessionId,
+        { ...input, ...withSlug, imageMediaId: randomUUID() },
+        database,
+      ),
+    ).rejects.toThrow("ready images");
+    await expect(
+      saveCollectionDraft(
+        fixture.sessionId,
+        { ...input, ...withSlug, actorId: fixture.actor.id },
+        database,
+      ),
+    ).rejects.toThrow();
+    expect(
+      (await getCollectionDraft(fixture.sessionId, saved.id, database)).version,
+    ).toBe(withSlug.version);
+    expect(
+      await database.publicationSnapshot.count({
+        where: { collectionId: saved.id },
+      }),
+    ).toBe(2);
+    expect(
+      await database.auditLog.count({ where: { entityId: saved.id } }),
+    ).toBe(2);
+    const empty = await saveCollectionDraft(
+      fixture.sessionId,
+      { ...input, ...withSlug, slug: "empty-" + randomUUID(), productIds: [] },
+      database,
+    );
+    await setCollectionPublication(
+      fixture.sessionId,
+      { ...empty, operation: "publish" },
+      database,
+    );
+  });
+  it("allows exactly one concurrent collection save and retains the losing editor's history", async () => {
+    const fixture = await createAssuredFixture();
+    const input = {
+      version: 0,
+      name: "Concurrent fixture",
+      slug: null,
+      description: [],
+      imageMediaId: null,
+      productIds: [],
+      isFeatured: false,
+      sortOrder: 0,
+    };
+    const saved = await saveCollectionDraft(
+      fixture.session.id,
+      input,
+      database,
+    );
+    const results = await Promise.allSettled([
+      saveCollectionDraft(
+        fixture.session.id,
+        { ...input, ...saved, name: "Winner A" },
+        database,
+      ),
+      saveCollectionDraft(
+        fixture.session.id,
+        { ...input, ...saved, name: "Winner B" },
+        database,
+      ),
+    ]);
+    expect(
+      results.filter((result) => result.status === "fulfilled"),
+    ).toHaveLength(1);
+    const rejected = results.find((result) => result.status === "rejected");
+    expect(
+      rejected?.status === "rejected" &&
+        rejected.reason instanceof Error &&
+        rejected.reason.message.includes("another window"),
+    ).toBe(true);
+    expect(
+      await database.publicationSnapshot.count({
+        where: { collectionId: saved.id },
+      }),
+    ).toBe(2);
+    expect(
+      await database.auditLog.count({ where: { entityId: saved.id } }),
+    ).toBe(2);
+  });
+  it("denies collection reads, writes and publication to changed roles, missing factors and expired sessions", async () => {
+    const fixture = await createAssuredFixture();
+    const input = {
+      version: 0,
+      name: "Guarded fixture",
+      slug: null,
+      description: [],
+      imageMediaId: null,
+      productIds: [],
+      isFeatured: false,
+      sortOrder: 0,
+    };
+    const saved = await saveCollectionDraft(
+      fixture.session.id,
+      input,
+      database,
+    );
+    for (const role of ["staff", "customer"] as const) {
+      await database.user.update({
+        where: { id: fixture.actor.id },
+        data: { role },
+      });
+      await expect(
+        listCollectionDrafts(fixture.session.id, "", database),
+      ).rejects.toThrow();
+      await expect(
+        getCollectionDraft(fixture.session.id, saved.id, database),
+      ).rejects.toThrow();
+      await expect(
+        saveCollectionDraft(
+          fixture.session.id,
+          { ...input, ...saved },
+          database,
+        ),
+      ).rejects.toThrow();
+      await expect(
+        setCollectionPublication(
+          fixture.session.id,
+          { ...saved, operation: "archive" },
+          database,
+        ),
+      ).rejects.toThrow();
+    }
+    await database.user.update({
+      where: { id: fixture.actor.id },
+      data: { role: "admin", twoFactorEnabled: false },
+    });
+    await expect(
+      getCollectionDraft(fixture.session.id, saved.id, database),
+    ).rejects.toThrow();
+    await database.user.update({
+      where: { id: fixture.actor.id },
+      data: { twoFactorEnabled: true },
+    });
+    await database.session.update({
+      where: { id: fixture.session.id },
+      data: { expiresAt: new Date(0) },
+    });
+    await expect(
+      saveCollectionDraft(fixture.session.id, { ...input, ...saved }, database),
+    ).rejects.toThrow();
+    expect(
+      await database.auditLog.count({ where: { entityId: saved.id } }),
+    ).toBe(1);
+  });
   it("denies merchant services when a session user becomes staff or blocked", async () => {
     const fixture = await completeDraft();
     await database.user.update({
@@ -377,6 +709,13 @@ describe("guarded draft and publication services", () => {
     ).rejects.toThrow();
     await expect(
       getProductPreview(fixture.sessionId, fixture.saved, database),
+    ).rejects.toThrow();
+    await expect(
+      getTaxonomyDraft(
+        fixture.sessionId,
+        { kind: "category", id: fixture.categoryId },
+        database,
+      ),
     ).rejects.toThrow();
     await expect(
       publishProduct(fixture.sessionId, fixture.saved, database),

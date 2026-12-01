@@ -37,8 +37,9 @@ type TaxonomyOptions = {
   tags: readonly TaxonomyChoice[];
 };
 function inputFromState(state: ProductState): EditorInput {
-  const { schema, variants, images, ...fields } = state.draft;
+  const { schema, media, variants, images, ...fields } = state.draft;
   void schema;
+  void media;
   const amount = (value: number) =>
     formatMoney(value).slice(3).replaceAll(",", "");
   return {
@@ -351,6 +352,10 @@ export function ProductEditor({
       <ContentEditor
         value={draft.description}
         onChange={(description) => update({ description })}
+        media={media}
+        initialImageSearch={draft.title}
+        onMediaUploaded={(item) => setMedia((current) => [item, ...current])}
+        onBusyChange={setPending}
       />
       <fieldset className="editor-card form-stack">
         <legend>Categories</legend>

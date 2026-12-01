@@ -4,7 +4,7 @@
 
 ## Working admin forms (2026-12-02)
 
-After the private bootstrap/enrollment described in [Local setup](LOCAL_SETUP.md), run `npm run dev:https` and open **https://127.0.0.1:3000/admin/products**. The product, taxonomy, media and inventory forms below now exist. Collections, CMS and public browsing are still being built; the later storefront steps remain acceptance targets.
+After the private bootstrap/enrollment described in [Local setup](LOCAL_SETUP.md), run `npm run dev:https` and open **https://127.0.0.1:3000/admin/products**. Product, taxonomy, media, inventory and collection forms now exist, with published product detail at `/product/<your-published-slug>`. Homepage, Shop/Search/Category/Collection public pages and CMS are still being built; those later steps remain acceptance targets.
 
 1. Choose **Add product**, select Book or Stationery, then **Start draft**. Enter title, slug, summary and description under Details. Add or publish an author/category inline when needed.
 2. Under Variants, enter unique SKUs and Tk amounts. Books need edition and format before publication. Choose the intended availability explicitly; new variants start out of stock. Do not enter stock as a product field.
@@ -13,7 +13,15 @@ After the private bootstrap/enrollment described in [Local setup](LOCAL_SETUP.md
 5. Under Publication, save and open the private preview. Publish through its confirmation dialog. Draft edits do not replace the published snapshot until a later deliberate publication. Leaving an unsaved product through an internal link asks whether to stay or leave.
 6. At **https://127.0.0.1:3000/admin/media**, open an image's details to change alt text, caption and focal position. Save a new content draft and republish it to refresh frozen image details. The crop preview retains the full stored image. Only an unused image can be archived; files and historical references are retained.
 
+In a description/story/biography, **Add image** opens a private media picker; choose/upload an image, enter an optional block caption, and move/remove its block like text. Taxonomy has **Preview saved author/category/tag** in a new private tab. Product preview and public detail have cover thumbnails and an edition/option selector; changing an option displays the server-supplied price and its own availability. Public ordering remains unavailable.
+
 **https://127.0.0.1:3000/admin/catalog** manages authors, categories and tags. **https://127.0.0.1:3000/admin/inventory** shows recent variants and movement history. These screens are admin-only with completed two-factor verification. Automated browser records are isolated test data, never the development shop catalog.
+
+## Collection forms
+
+Open **https://127.0.0.1:3000/admin/collections**, enter a name and choose **Start collection draft**. Set a unique URL slug, write its story, optionally select/upload a cover and search for products by title or SKU. Select products and use their Move up/Move down/Remove buttons to control membership and order. Save, then open **Preview saved collection**. Publish through its confirmation dialog; all selected products must already be published. Empty collections are allowed.
+
+Saving later changes leaves the current published collection unchanged. Publish again to replace it. **Archive collection** hides that collection and retains history; it does not archive its products. Archived products stop appearing in public collections. Referenced image details are frozen when saving a draft.
 
 ## First-time setup
 

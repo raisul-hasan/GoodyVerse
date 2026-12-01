@@ -101,6 +101,10 @@ export const savedImageSchema = imageSelectionSchema.extend({
   focalX: z.number().int().min(0).max(100),
   focalY: z.number().int().min(0).max(100),
 });
+export const contentMediaSchema = savedImageSchema.omit({
+  variantId: true,
+  isPrimary: true,
+});
 const productFields = {
   type: productTypeSchema,
   title: z.string().trim().max(250),
@@ -174,6 +178,7 @@ export const productSnapshotSchema = z.strictObject({
   ...productFields,
   variants: z.array(savedVariantSchema).max(100),
   images: z.array(savedImageSchema).max(30),
+  media: z.array(contentMediaSchema).max(130).default([]),
 });
 export type ProductSnapshot = z.infer<typeof productSnapshotSchema>;
 export type ProductSaveInput = z.input<typeof productSaveSchema>;
@@ -215,10 +220,43 @@ export const taxonomySnapshotSchema = z.strictObject({
   schema: z.literal(1),
   id: entityIdSchema,
   ...taxonomyFields,
+  media: z.array(contentMediaSchema).max(101).default([]),
 });
 export type TaxonomySnapshot = z.infer<typeof taxonomySnapshotSchema>;
 export const taxonomyPublicationSchema = publicationInputSchema.extend({
   kind: taxonomyFields.kind,
+  operation: z.enum(["publish", "archive"]),
+});
+
+const collectionFields = {
+  name: z.string().trim().min(1).max(250),
+  slug: nullableSlug,
+  description: contentBlocksSchema,
+  imageMediaId: entityIdSchema.nullable(),
+  productIds: z
+    .array(entityIdSchema)
+    .max(200)
+    .refine(
+      (ids) => new Set(ids).size === ids.length,
+      "Choose each product only once.",
+    ),
+  isFeatured: z.boolean(),
+  sortOrder: z.number().int().min(0).max(MAX_POISHA),
+};
+export const collectionSaveSchema = z.strictObject({
+  id: entityIdSchema.optional(),
+  version: versionSchema,
+  ...collectionFields,
+});
+export const collectionSnapshotSchema = z.strictObject({
+  schema: z.literal(1),
+  id: entityIdSchema,
+  ...collectionFields,
+  media: z.array(contentMediaSchema).max(101),
+});
+export type CollectionSnapshot = z.infer<typeof collectionSnapshotSchema>;
+export type CollectionSaveInput = z.input<typeof collectionSaveSchema>;
+export const collectionPublicationSchema = publicationInputSchema.extend({
   operation: z.enum(["publish", "archive"]),
 });
 

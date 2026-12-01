@@ -9,8 +9,32 @@ import {
   taxonomySaveSchema,
   taxonomySnapshotSchema,
   taxonomyPublicationSchema,
+  entityIdSchema,
   type TaxonomySnapshot,
 } from "./schemas";
+import { z } from "zod";
+
+export async function getTaxonomyDraft(
+  sessionId: string,
+  input: unknown,
+  database: DatabaseClient = getDatabase(),
+) {
+  const parsed = parseCatalogInput(
+    z.strictObject({
+      kind: z.enum(["author", "category", "tag"]),
+      id: entityIdSchema,
+    }),
+    input,
+  );
+  return database.$transaction(async (transaction) => {
+    await assertTransactionAdmin(transaction, sessionId, "taxonomy.read");
+    const row = await currentTaxonomy(transaction, parsed.kind, parsed.id);
+    return {
+      version: row.version,
+      draft: parseCatalogInput(taxonomySnapshotSchema, row.snapshots[0]?.data),
+    };
+  });
+}
 
 async function currentTaxonomy(
   transaction: Prisma.TransactionClient,
@@ -199,6 +223,23 @@ export async function saveTaxonomyDraft(
     const draft = taxonomySnapshotSchema
       .strip()
       .parse({ ...parsed, id, schema: 1 });
+    const mediaIds = await checkTaxonomyMedia(transaction, draft);
+    const savedMedia = await transaction.mediaAsset.findMany({
+      where: { id: { in: mediaIds }, status: "ready" },
+      select: {
+        id: true,
+        alt: true,
+        caption: true,
+        width: true,
+        height: true,
+        focalX: true,
+        focalY: true,
+      },
+    });
+    draft.media = savedMedia.map(({ id: mediaAssetId, ...details }) => ({
+      mediaAssetId,
+      ...details,
+    }));
     await checkCategoryParent(transaction, draft, false);
     await recordTaxonomyRevision(
       transaction,

@@ -1,9 +1,10 @@
 # DECISIONS (a dated log; agents and the owner add to it, nothing is deleted)
 
-| 2026-12-02 | Verified product/taxonomy/media/inventory admin forms with 90 production-browser checks, strict build/types/lint and the changed dialog's 12 workshop checks | Preserve a working UI step before collections/CMS/public browsing. Media metadata changes require a new saved draft and deliberate publication; exact server permission checks and historical references remain intact | Codex verification within the approved working-app batch |
-
 | Date | Decision | Why | Decided by |
 |---|---|---|---|
+| 2026-12-02 | Verified the working-app catalog/media checkpoint with ordered collections, saved taxonomy/product previews, frozen content images and first public product detail | All 156 units, 46 DB tests and 96 browser tests pass, including 360/768/1280px and normal/reduced motion. The public detail resolves an actual prefetch 404 from the existing admin link; all source is within the approved batch inventory | Codex verification under the approved working-app plan |
+| 2026-12-02 | Retain one 70-byte private technical Storage smoke object and ignored evidence after successful adapter upload/download and anonymous/overwrite denials | Verify actual development Storage without creating merchant/admin records or using unauthorized cleanup; project/bucket scope and security advisor are clear | Execution under existing separate development setup/storage approval |
+| 2026-12-02 | Verified product/taxonomy/media/inventory admin forms with 90 production-browser checks, strict build/types/lint and the changed dialog's 12 workshop checks | Preserve a working UI step before collections/CMS/public browsing. Media metadata changes require a new saved draft and deliberate publication; exact server permission checks and historical references remain intact | Codex verification within the approved working-app batch |
 | (date) | Stack: Next.js + TypeScript + Tailwind + PostgreSQL | See docs/03-architecture.md | Owner |
 
 | 2026-11-23 | **Starter visual theme: Paper & Pine** (warm paper/forest-green/charcoal), **Fraunces** headings and **DM Sans** UI, centralized for future client changes; single light theme by default | Owner requested an appropriate minimal bookshop aesthetic, not a final client brand lock | Owner request / assistant starter selection |

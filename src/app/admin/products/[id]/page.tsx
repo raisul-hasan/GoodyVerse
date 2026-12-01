@@ -17,7 +17,7 @@ export default async function EditProductPage({
   ]);
   const selected = await getPreviewMediaMetadata(
     actor.session.id,
-    product.draft.images.map((image) => image.mediaAssetId),
+    product.draft.media.map((image) => image.mediaAssetId),
   );
   const available = [
     ...media,

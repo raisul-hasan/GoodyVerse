@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Checkpoint 3 product/media forms verified; collections next within the approved batch
+**Active task:** Checkpoint 3 verified; checkpoint 4 CMS and remaining public browsing next
 **Active branch:** feat/working-app
 **Active agent:** Codex
 **Last updated:** 2026-12-02 (Asia/Dhaka)
@@ -17,15 +17,15 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M3 | Database, media storage foundation, safe fixtures | Working-app foundation verified; full milestone not accepted | |
 | M4 | Customer auth core | Not started | |
 | M5 | Admin identity, 2FA, permissions | Working-app checkpoint verified; owner bootstrap inputs pending; full milestone not accepted | |
-| M6 | Admin product/catalog/media/inventory | Product/taxonomy/media/inventory forms verified; collections pending | |
+| M6 | Admin product/catalog/media/inventory | Working-app core checkpoint verified, including collections; full milestone not accepted | |
 | M7 | Admin content/CMS and site settings | Not started | |
-| M8 | Catalog read/search/published cache | Published product-by-slug service tested; listings/search pending | |
+| M8 | Catalog read/search/published cache | Published product/collection detail services tested; listings/search pending | |
 | M9 | Pricing and promotions engine | Catalog-only pricing entry tested; commerce/promotions not started | |
 | M10 | Cart and favorites | Not started | |
 | M11 | Checkout, orders and stock | Not started | |
 | M12 | COD and sandbox payments | Not started | |
 | M13 | Email, SMS and social verification | Not started | |
-| M14 | Database-driven storefront pages | Not started | |
+| M14 | Database-driven storefront pages | Published product detail verified; remaining pages pending | |
 | M15 | Customer account area | Not started | |
 | M16 | Admin orders and returns | Not started | |
 | M17 | Admin marketing, moderation, reports, optional import | Not started | |
@@ -38,6 +38,22 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-02 — Catalog/media checkpoint verified; CMS and browsing next
+
+- **Actual current checks:** production build/type compilation, lint and format exit 0; **156 unit tests / 9 files**, **46 DB tests / 6 files**, **96 browser tests (3.5m)** all pass. Existing workshop result remains **12 passed (26.6s)** with no later dialog/control change. No whole test/project skip or retries; the approved Windows WebKit native SameSite-only exception is unchanged.
+- Full browser workflows author a book with two editions, two gallery covers and a structured body image; privately preview taxonomy/product/collection; post opening stock; publish; inspect the exact public book/prices/body caption; save and republish collection membership/story; archive the collection. A separate stationery flow creates color/size variants and a matching category, publishes without a book author, switches public options/prices and archives while retaining variant history. Public detail is checked at 360/1280 and stationery at 768px with normal motion. Browser errors and overflow checks remain required.
+- Saved-draft image metadata and collection membership isolation, rejected incomplete/forged collection saves, one winning concurrent save, changed-role/factor/expiry denials and retained link/audit history pass DB tests. Real private Storage smoke and security advisor are verified in the preceding entry. No new schema/dependency, destructive cleanup or auth policy change.
+- Save this verified checkpoint working step on feat/working-app, excluding generated next-env.d.ts and ignored evidence/secrets. Continue checkpoint 4: homepage/editorial/navigation/store-settings CMS, published listing/search/category/collection routes and storefront shell. The original roadmap milestones and whole batch are not Accepted. Owner bootstrap details remain blank; no push, deployment or production content has been created.
+
+### 2026-12-02 — Collections/product galleries and real private Storage check
+
+- Product/media forms were saved as **0820647** on feat/working-app. Current uncommitted work adds versioned ordered collections, frozen cover/story media, private collection/taxonomy previews, reusable gallery/variant controls, structured image-block selection and the first published `/product/[slug]` page. This page replaces an observed 404 from the existing admin live-product link's prefetch. Public Shop/Search/Category/Home/CMS remain unfinished.
+- Collections use exact collection.read/write/publish guards, audited version checks and retained membership history. Publication requires published selected products; an empty collection is valid. Current-public product reads remove later archived members. Product/taxonomy content-image metadata is now frozen into snapshots; older snapshot JSON defaults to an empty metadata list, and publication includes only currently published image references. No migration, dependency or permission-policy change.
+- Latest DB suite: **46 passed / 6 files**. Strict build and lint/format pass; **156 unit tests** remain green. Four focused Chromium workflows pass (21.2s before the added taxonomy-preview checks); the full **96-case** rerun is in progress, including native taxonomy popup previews, book/collection, stationery and 768px normal-motion public detail. Do not claim the newest source cross-browser verified until it finishes.
+- The prior full collection run was **88 passed / 2 failed**, both console assertions from prefetching the not-yet-built product page. Implemented that planned page rather than suppressing console checks. The image-block test's check() waited on a control removed when selection closes its dialog; click() plus dialog-closed/caption/saved/public-content assertions verifies the actual immediate-selection behavior. Checks remain enabled.
+- **Actual cloud Storage smoke passed:** reconfirmed the exact healthy Singapore development project/private bucket and limits; the reviewed adapter uploaded/downloaded one normalized 70-byte WebP with matching SHA-256. Duplicate overwrite was denied; unauthenticated public/private reads and upload were denied. Retained the tiny private technical object and ignored `.local/storage-smoke/` evidence, with no merchant/admin record or cleanup. Security advisor reports `lints: []`. Provider changelog/private-bucket docs reviewed; no relevant adapter change was required.
+- Bootstrap name/email/password are still unconfigured (booleans only checked). Do not invent them. Owner setup remains pending while CMS/public browsing proceeds independently. No push, merge, deployment, real message, paid resource or unrelated project change.
 
 ### 2026-12-02 — Product/media admin forms verified
 

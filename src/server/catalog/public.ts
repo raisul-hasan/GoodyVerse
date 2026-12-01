@@ -1,6 +1,10 @@
 import "server-only";
 import { getDatabase, type DatabaseClient } from "../db/client";
-import { productSnapshotSchema, slugSchema } from "./schemas";
+import {
+  productSnapshotSchema,
+  collectionSnapshotSchema,
+  slugSchema,
+} from "./schemas";
 import { priceCatalogVariant } from "../pricing";
 
 /** Never read mutable draft titles/prices/links when serving the public product. */
@@ -46,5 +50,54 @@ export async function getPublishedProductBySlug(
         }),
         stock: stocks.get(variant.id)!,
       })),
+  };
+}
+
+export async function getPublishedCollectionBySlug(
+  slug: string,
+  database: DatabaseClient = getDatabase(),
+) {
+  if (!slugSchema.safeParse(slug).success) return null;
+  const collection = await database.collection.findFirst({
+    where: {
+      publishedSlug: slug,
+      status: "published",
+      publishedAt: { lte: new Date() },
+    },
+    select: { id: true, publishedSnapshot: { select: { data: true } } },
+  });
+  const parsed = collectionSnapshotSchema.safeParse(
+    collection?.publishedSnapshot?.data,
+  );
+  if (
+    !collection ||
+    !parsed.success ||
+    parsed.data.id !== collection.id ||
+    parsed.data.slug !== slug
+  )
+    return null;
+  const rows = await database.product.findMany({
+    where: {
+      id: { in: parsed.data.productIds },
+      status: "published",
+      publishedAt: { lte: new Date() },
+    },
+    select: { id: true, publishedSlug: true },
+  });
+  const slugs = new Map(rows.map((row) => [row.id, row.publishedSlug]));
+  const products = (
+    await Promise.all(
+      parsed.data.productIds.map((id) => {
+        const productSlug = slugs.get(id);
+        return productSlug
+          ? getPublishedProductBySlug(productSlug, database)
+          : null;
+      }),
+    )
+  ).filter((product) => product !== null);
+  return {
+    ...parsed.data,
+    productIds: products.map((product) => product.id),
+    products,
   };
 }

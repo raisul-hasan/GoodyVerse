@@ -16,10 +16,12 @@ export function revalidateAdminCatalog(id?: string) {
     "/admin",
     "/admin/products",
     "/admin/catalog",
+    "/admin/collections",
     "/admin/media",
     "/admin/inventory",
     "/admin/audit",
   ])
     revalidatePath(path);
   if (id) revalidatePath("/admin/products/" + id);
+  revalidatePath("/admin/collections/[id]", "page");
 }

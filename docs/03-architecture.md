@@ -1,5 +1,7 @@
 # 03. Architecture and conventions
 
+**Working-app checkpoint 3 verified, 2026-12-02:** Admin product/taxonomy/collection/media/inventory forms, private saved previews, structured images, gallery/variant controls and published product detail are connected to guarded services. Versioned collection membership and frozen image details preserve draft/live separation. Actual checks: 156 units, 46 DB tests and 96 browser tests pass with strict production build/types/lint/format; mobile/desktop, tablet and normal/reduced motion are covered. Real development Storage upload/download/hash and anonymous/overwrite denials pass, with a 70-byte private technical object retained and no merchant data. CMS and remaining public listing/search/category/collection pages are still pending. Owner bootstrap inputs are blank; no deployment or full milestone acceptance is implied. Older status notes below are historical.
+
 ## Stack (approved baseline; anything else needs a plan and approval)
 
 **Checkpoint 3 backend update, 2026-12-01:** Catalog/taxonomy drafts and deliberate publication, stock movements, sole catalog pricing and guarded private media services/HTTP pass 156 units, 42 DB tests, 72 browser tests and strict checks/build. Saved-draft revisions and published pointers select their own membership; historical links never define public selection. Local test media is append-only and isolated. Admin forms, collections/CMS/public browsing, real owner bootstrap and cloud object smoke remain unfinished. The previous dated paragraph below describes checkpoint 2.

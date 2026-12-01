@@ -165,6 +165,7 @@ export async function publishProduct(
       ...draft,
       variants: active,
       images,
+      media: draft.media.filter((item) => mediaIds.includes(item.mediaAssetId)),
     });
     const snapshot = await transaction.publicationSnapshot.create({
       data: {

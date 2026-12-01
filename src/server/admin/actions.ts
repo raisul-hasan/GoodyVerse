@@ -8,9 +8,15 @@ import {
   createProductDraft,
   getProductDraft,
   saveProductDraft,
+  listProductDrafts,
 } from "../catalog/admin";
 import { publishProduct, archiveProduct } from "../catalog/publication";
 import { saveTaxonomyDraft, setTaxonomyPublication } from "../catalog/taxonomy";
+import {
+  saveCollectionDraft,
+  getCollectionDraft,
+  setCollectionPublication,
+} from "../catalog/collections";
 import { adjustInventory } from "../inventory/service";
 import { archiveMedia, updateMedia } from "../media/service";
 import {
@@ -85,4 +91,30 @@ export async function updateMediaAction(input: unknown) {
 }
 export async function archiveMediaAction(input: unknown) {
   return perform((sessionId) => archiveMedia(sessionId, input), true);
+}
+export async function saveCollectionAction(input: unknown) {
+  return perform(async (sessionId) => {
+    const saved = await saveCollectionDraft(sessionId, input);
+    return getCollectionDraft(sessionId, saved.id);
+  });
+}
+export async function publishCollectionAction(input: unknown) {
+  return perform(async (sessionId) => {
+    const saved = await setCollectionPublication(sessionId, input);
+    return getCollectionDraft(sessionId, saved.id);
+  }, true);
+}
+export async function searchCollectionProductsAction(search: unknown) {
+  return perform(
+    async (sessionId) => {
+      if (typeof search !== "string")
+        throw new CatalogError("Enter a title or SKU.");
+      const products = await listProductDrafts(sessionId, search);
+      return products
+        .filter((product) => product.status !== "archived")
+        .map(({ id, title, status }) => ({ id, title, status }));
+    },
+    false,
+    false,
+  );
 }

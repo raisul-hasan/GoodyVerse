@@ -317,6 +317,10 @@ export async function saveProductDraft(
       schema: 1,
       variants: savedVariants,
       images: savedImages,
+      media: media.map(({ id: mediaAssetId, ...details }) => ({
+        mediaAssetId,
+        ...details,
+      })),
     });
     const revision = await transaction.publicationSnapshot.create({
       data: {

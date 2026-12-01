@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -14,7 +15,7 @@ import { Dialog } from "../ui/dialog";
 import { ContentEditor } from "./content-editor";
 import { MediaPicker } from "./media-picker";
 
-type TaxonomyDraft = Omit<TaxonomySnapshot, "schema" | "id"> & {
+type TaxonomyDraft = Omit<TaxonomySnapshot, "schema" | "id" | "media"> & {
   id?: string;
   version: number;
 };
@@ -246,6 +247,12 @@ export function TaxonomyEditor({
               value={draft.description}
               onChange={(description) => update({ description })}
               label={kind === "author" ? "Biography" : "Description"}
+              media={images}
+              initialImageSearch={draft.name}
+              onMediaUploaded={(item) =>
+                setImages((current) => [item, ...current])
+              }
+              onBusyChange={setPending}
             />
             <p className="form-hint">
               {draft.imageMediaId
@@ -286,6 +293,16 @@ export function TaxonomyEditor({
         <Button loading={pending} onClick={save}>
           Save {kind} draft
         </Button>
+        {draft.id && !dirty && (
+          <Link
+            className="button"
+            href={"/admin/content/preview/" + kind + "/" + draft.id}
+            target="_blank"
+            rel="noopener"
+          >
+            Preview saved {kind}
+          </Link>
+        )}
         <Button
           disabled={pending || dirty || !draft.id}
           variant="outline"
@@ -316,21 +333,26 @@ export function TaxonomyEditor({
       </p>
       <Dialog
         open={picking}
-        onOpenChange={setPicking}
+        onOpenChange={(open) => {
+          if (!pending) setPicking(open);
+        }}
         title="Choose a catalog image"
         returnFocusRef={imageTrigger}
       >
-        <MediaPicker
-          media={images}
-          selected={draft.imageMediaId ? [draft.imageMediaId] : []}
-          single
-          onUploaded={(item) => setImages((current) => [item, ...current])}
-          onBusyChange={setPending}
-          onChange={(ids) => {
-            update({ imageMediaId: ids[0] ?? null });
-            setPicking(false);
-          }}
-        />
+        {picking && (
+          <MediaPicker
+            initialSearch={draft.name}
+            media={images}
+            selected={draft.imageMediaId ? [draft.imageMediaId] : []}
+            single
+            onUploaded={(item) => setImages((current) => [item, ...current])}
+            onBusyChange={setPending}
+            onChange={(ids) => {
+              update({ imageMediaId: ids[0] ?? null });
+              setPicking(false);
+            }}
+          />
+        )}
       </Dialog>
       <Dialog
         open={confirming !== null}
