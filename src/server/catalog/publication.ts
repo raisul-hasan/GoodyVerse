@@ -163,10 +163,40 @@ export async function publishProduct(
       );
     const data = productSnapshotSchema.parse({
       ...draft,
-      variants: active,
+      // Retain inactive options for later admin reactivation. Public DTOs and
+      // query projections expose only options explicitly active in this revision.
+      variants: draft.variants,
       images,
       media: draft.media.filter((item) => mediaIds.includes(item.mediaAssetId)),
     });
+    // Claim the product row before touching variants, matching Save Draft's
+    // product-then-variant lock order. The pointer and projection commit together.
+    const claimed = await transaction.product.updateMany({
+      where: { id: product.id, version: parsed.version },
+      data: { version: { increment: 1 }, updatedById: actor.user.id },
+    });
+    if (claimed.count !== 1) throw new EditConflictError();
+    await transaction.variant.updateMany({
+      where: { productId: product.id },
+      data: { isActive: false },
+    });
+    for (const variant of active) {
+      const projected = await transaction.variant.updateMany({
+        where: { id: variant.id, productId: product.id },
+        data: {
+          pricePoisha: variant.pricePoisha,
+          compareAtPricePoisha: variant.compareAtPricePoisha,
+          availability: variant.availability,
+          edition: variant.edition,
+          format: variant.format,
+          color: variant.color,
+          size: variant.size,
+          isActive: true,
+        },
+      });
+      if (projected.count !== 1)
+        throw new CatalogError("The draft contains an unavailable variant.");
+    }
     const snapshot = await transaction.publicationSnapshot.create({
       data: {
         productId: product.id,
@@ -187,13 +217,13 @@ export async function publishProduct(
         data: { mediaAssetId, snapshotId: snapshot.id, usageRole: "published" },
       });
     const changed = await transaction.product.updateMany({
-      where: { id: product.id, version: parsed.version },
+      where: { id: product.id, version: parsed.version + 1 },
       data: {
         status: "published",
         publishedAt: new Date(),
         publishedSlug: draft.slug,
         publishedSnapshotId: snapshot.id,
-        version: { increment: 1 },
+        authorId: draft.authorId,
         updatedById: actor.user.id,
       },
     });

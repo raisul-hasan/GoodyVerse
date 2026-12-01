@@ -260,6 +260,48 @@ export const collectionPublicationSchema = publicationInputSchema.extend({
   operation: z.enum(["publish", "archive"]),
 });
 
+export const publicCatalogSchema = z
+  .strictObject({
+    q: z.string().trim().max(200).default(""),
+    type: productTypeSchema.optional(),
+    categoryId: entityIdSchema.optional(),
+    authorId: entityIdSchema.optional(),
+    tagId: entityIdSchema.optional(),
+    ids: z.array(entityIdSchema).max(200).optional(),
+    format: z.string().trim().max(100).optional(),
+    color: z.string().trim().max(100).optional(),
+    size: z.string().trim().max(100).optional(),
+    minPrice: amountSchema.optional(),
+    maxPrice: amountSchema.optional(),
+    inStock: z.boolean().default(false),
+    featured: z.boolean().default(false),
+    sort: z
+      .enum(["newest", "price-asc", "price-desc", "curated"])
+      .default("newest"),
+    page: z.coerce.number().int().min(1).max(100000).default(1),
+    pageSize: z
+      .union([z.literal(12), z.literal(24), z.literal(48)])
+      .default(24),
+  })
+  .superRefine((value, context) => {
+    if (value.sort === "curated" && !value.ids)
+      context.addIssue({
+        code: "custom",
+        path: ["sort"],
+        message: "Collection order requires a selected collection.",
+      });
+    if (
+      value.minPrice !== undefined &&
+      value.maxPrice !== undefined &&
+      value.minPrice > value.maxPrice
+    )
+      context.addIssue({
+        code: "custom",
+        path: ["minPrice"],
+        message: "The minimum price must not exceed the maximum price.",
+      });
+  });
+
 export class CatalogError extends Error {}
 export class EditConflictError extends CatalogError {
   constructor() {

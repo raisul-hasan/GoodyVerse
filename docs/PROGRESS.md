@@ -19,7 +19,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M5 | Admin identity, 2FA, permissions | Working-app checkpoint verified; owner bootstrap inputs pending; full milestone not accepted | |
 | M6 | Admin product/catalog/media/inventory | Working-app core checkpoint verified, including collections; full milestone not accepted | |
 | M7 | Admin content/CMS and site settings | Working-app services verified; forms/public integration pending | |
-| M8 | Catalog read/search/published cache | Published product/collection detail services tested; listings/search pending | |
+| M8 | Catalog read/search/published cache | Published listing/search/filter/pagination services verified; public page integration pending | |
 | M9 | Pricing and promotions engine | Catalog-only pricing entry tested; commerce/promotions not started | |
 | M10 | Cart and favorites | Not started | |
 | M11 | Checkout, orders and stock | Not started | |
@@ -38,6 +38,19 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-02 — Catalog queries verified; public components next
+
+- Current catalog services pass **56 DB tests / 7 files**, strict production build/types/lint/format, **156 units / 9 files** and **102 browser tests (2.2m)** after the final author-relation correction. Read-only smoke on the exact cloud PostgreSQL 17 development project also passes with its restricted runtime and verified TLS: 0 products/search matches/categories/collections and 0 mutations. No merchant data or schema was created.
+- A repeated search under build load exposed the earlier author-ID expansion exceeding Prisma's unchanged five-second transaction limit. Replaced it with the native published Author relation. Product.authorId is now also a live query projection: a saved private reassignment stays in the revision until publication. Tests prove author-name edits and author reassignment remain private, source FK values/published price/options switch together, and one concurrent save/publication wins without leaking draft prices. The timeout and checks remain intact.
+- Save only this verified backend working step and its docs/tests. Four new uncommitted public component prototypes (ProductCard/CatalogResults, CatalogFilters, Pagination, SearchInput) are being checked separately and must not be included in that backend commit. Core Shop/Search/Category/Collection routes, public homepage/header/footer and complete remaining CMS workflows are not finished. Owner bootstrap remains pending; no push/deployment or batch acceptance.
+
+### 2026-12-02 — Published catalog query services in verification
+
+- Editorial CMS working step saved as **8a5b702**. New uncommitted work implements published listing/search/filter/pagination and taxonomy/collection/facet reads within the existing catalog service/schema files. Prisma JSON filters read selected published revisions; only the requested product page's snapshots are fetched. Counts and page selection use Repeatable Read. Newest, price ascending/descending and bounded curated collection ordering are supported. Price range applies to the lowest published active option.
+- Existing Variant price/compare-at/active/availability/edition/format/color/size fields now form a query projection of the live revision while a product is published. Save Draft retains those live fields and keeps edited values in its immutable revision; a newly added private variant is source-inactive. Publish claims the product version before variant updates, copies active values and pointer in one transaction, and retains inactive options in the protected snapshot for later admin reactivation. Public DTOs and queries filter inactive options. Stock is still a separate live ledger operation. No schema, dependency, monetary policy or permissions change.
+- **56 DB tests / 7 files** passed, covering published price/metadata/author isolation, stock filtering, invalid ranges, 13-record stable pagination/ties, collection ordering and concurrent save/publication with one version/audit/revision winner. Fixed fixture-only SKU normalization and an extra slug passed to a strict publish input; production validation was retained. Current strict type-check passes. The shared public mapper now supplies a server-selected from-price; final build/DB/browser checks are running before this working step can be committed.
+- Remaining work: connect Shop/Search/Category/Collection pages and public shell; wire published homepage/navigation/contact settings and test their complete admin/public workflows. Keep the old scaffold's 404/noindex/auth assertions until each deliberately implemented route replaces only its matching expectation. When creating actual shop/search/category/collections index routes, exempt those names from the proxy's editorial single-segment lookup. Owner bootstrap remains pending; no cloud catalog, push or deployment.
 
 ### 2026-12-02 — Editorial CMS working step verified
 

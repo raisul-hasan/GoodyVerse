@@ -190,21 +190,25 @@ export async function saveProductDraft(
       throw new CatalogError("Choose a current author.");
     const { id, version, variants, images, categoryIds, tagIds, ...fields } =
       parsed;
+    const preservePublished = existing.status === "published";
     const changed = await transaction.product.updateMany({
       where: { id, version },
       data: {
         ...fields,
+        ...(preservePublished ? { authorId: existing.authorId } : {}),
         version: { increment: 1 },
         updatedById: actor.user.id,
         ...(existing.status === "archived" ? { status: "draft" } : {}),
       },
     });
     if (changed.count !== 1) throw new EditConflictError();
-    // Retire omitted variants; never delete their inventory/history.
-    await transaction.variant.updateMany({
-      where: { productId: id },
-      data: { isActive: false },
-    });
+    // On a live product, queryable price/availability fields represent its
+    // published revision. Private edits are held only in the saved snapshot.
+    if (!preservePublished)
+      await transaction.variant.updateMany({
+        where: { productId: id },
+        data: { isActive: false },
+      });
     const savedVariants: ProductSnapshot["variants"] = [];
     for (const [sortOrder, variant] of variants.entries()) {
       const {
@@ -221,8 +225,20 @@ export async function saveProductDraft(
       };
       const saved = await transaction.variant.upsert({
         where: { id: variantId },
-        create: { ...data, id: variantId, productId: id },
-        update: data,
+        create: {
+          ...data,
+          id: variantId,
+          productId: id,
+          ...(preservePublished ? { isActive: false } : {}),
+        },
+        update: preservePublished
+          ? {
+              sku: data.sku,
+              weightGrams: data.weightGrams,
+              lowStockThreshold: data.lowStockThreshold,
+              sortOrder,
+            }
+          : data,
       });
       savedVariants.push({
         id: saved.id,

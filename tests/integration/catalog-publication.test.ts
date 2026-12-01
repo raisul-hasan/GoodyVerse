@@ -14,6 +14,10 @@ import {
 import {
   getPublishedProductBySlug,
   getPublishedCollectionBySlug,
+  getPublishedProducts,
+  getPublishedVariantOptions,
+  getPublishedCollectionSnapshot,
+  getPublishedCollections,
 } from "../../src/server/catalog/public";
 import {
   saveCollectionDraft,
@@ -26,6 +30,7 @@ import {
   setTaxonomyPublication,
   getTaxonomyDraft,
 } from "../../src/server/catalog/taxonomy";
+import { adjustInventory } from "../../src/server/inventory/service";
 
 describe("publication database integrity", () => {
   async function publishFixture() {
@@ -414,6 +419,14 @@ describe("guarded draft and publication services", () => {
         (product) => product.id,
       ),
     ).toEqual(input.productIds);
+    expect(
+      (await getPublishedCollectionSnapshot(slug, database))?.productIds,
+    ).toEqual(input.productIds);
+    expect(
+      (await getPublishedCollections(database)).some(
+        (item) => item.id === saved.id,
+      ),
+    ).toBe(true);
     await database.mediaAsset.update({
       where: { id: a.mediaId },
       data: { alt: "Edited private metadata", focalX: 0 },
@@ -690,6 +703,429 @@ describe("guarded draft and publication services", () => {
     expect(
       await database.auditLog.count({ where: { entityId: saved.id } }),
     ).toBe(1);
+  });
+  it("sorts and filters only published prices, metadata and options while stock stays live", async () => {
+    const a = await completeDraft();
+    const b = await completeDraft();
+    const replacementAuthor = await getTaxonomyDraft(
+      b.sessionId,
+      { kind: "author", id: b.input.authorId },
+      database,
+    );
+    const {
+      schema: authorSchema,
+      media: authorMedia,
+      ...authorFields
+    } = replacementAuthor.draft;
+    void authorSchema;
+    void authorMedia;
+    const replacementName = "replacement-author-" + randomUUID();
+    const replacementSaved = await saveTaxonomyDraft(
+      b.sessionId,
+      {
+        ...authorFields,
+        version: replacementAuthor.version,
+        name: replacementName,
+      },
+      database,
+    );
+    await setTaxonomyPublication(
+      b.sessionId,
+      { ...replacementSaved, kind: "author", operation: "publish" },
+      database,
+    );
+    const second = await getProductDraft(b.sessionId, b.saved.id, database);
+    const bSaved = await saveProductDraft(
+      b.sessionId,
+      {
+        ...b.input,
+        version: b.saved.version,
+        title: "Catalog public fixture B",
+        variants: [
+          {
+            ...b.input.variants[0],
+            id: second.draft.variants[0].id,
+            price: "499.50",
+            compareAtPrice: "600",
+            format: "Hardcover",
+          },
+        ],
+      },
+      database,
+    );
+    const aPublished = await publishProduct(a.sessionId, a.saved, database);
+    await publishProduct(b.sessionId, bSaved, database);
+    const ids = [a.saved.id, b.saved.id];
+    const initial = await getProductDraft(a.sessionId, a.saved.id, database);
+    const variantId = initial.draft.variants[0].id;
+    await adjustInventory(
+      a.sessionId,
+      {
+        variantId,
+        delta: 2,
+        reason: "restock",
+        note: "Public catalog integration fixture receipt",
+        submissionKey: randomUUID(),
+      },
+      database,
+    );
+    expect(
+      (
+        await getPublishedProducts({ ids, sort: "price-asc" }, database)
+      ).products.map((item) => item.id),
+    ).toEqual(ids);
+    expect(
+      (
+        await getPublishedProducts({ ids, sort: "price-desc" }, database)
+      ).products.map((item) => item.id),
+    ).toEqual([...ids].reverse());
+    expect(
+      (
+        await getPublishedProducts(
+          { ids, minPrice: "300", maxPrice: "500" },
+          database,
+        )
+      ).products.map((item) => item.id),
+    ).toEqual([b.saved.id]);
+    expect(
+      (
+        await getPublishedProducts({ ids, q: replacementName }, database)
+      ).products.map((item) => item.id),
+    ).toEqual([b.saved.id]);
+    expect(
+      (
+        await getPublishedProducts({ ids, format: "Hardcover" }, database)
+      ).products.map((item) => item.id),
+    ).toEqual([b.saved.id]);
+    expect(
+      (await getPublishedProducts({ ids, categoryId: a.categoryId }, database))
+        .total,
+    ).toBe(1);
+    expect(
+      (
+        await getPublishedProducts({ ids, inStock: true }, database)
+      ).products.map((item) => item.id),
+    ).toEqual([a.saved.id]);
+    const privateTitle = "private-catalog-" + randomUUID();
+    const privateFormat = "private-format-" + randomUUID();
+    const privateSku = ("PRIVATE-" + randomUUID()).toUpperCase();
+    const changed = await saveProductDraft(
+      a.sessionId,
+      {
+        ...a.input,
+        version: aPublished.version,
+        title: privateTitle,
+        authorId: b.input.authorId,
+        categoryIds: [],
+        variants: [
+          {
+            ...a.input.variants[0],
+            id: variantId,
+            price: "999",
+            compareAtPrice: "1200",
+            availability: "out_of_stock",
+            isActive: false,
+            format: privateFormat,
+          },
+          {
+            ...a.input.variants[0],
+            sku: privateSku,
+            price: "19.99",
+            compareAtPrice: null,
+            format: "Private fixture format",
+          },
+        ],
+      },
+      database,
+    );
+    const projected = await database.variant.findUniqueOrThrow({
+      where: { id: variantId },
+    });
+    expect(projected.pricePoisha).toBe(23999);
+    expect(projected.isActive).toBe(true);
+    expect(projected.availability).toBe("in_stock");
+    expect(projected.format).toBe("Paperback");
+    expect(
+      (await database.product.findUniqueOrThrow({ where: { id: a.saved.id } }))
+        .authorId,
+    ).toBe(a.input.authorId);
+    expect(
+      (
+        await getPublishedProducts({ ids, q: replacementName }, database)
+      ).products.map((item) => item.id),
+    ).toEqual([b.saved.id]);
+    expect(
+      (await getPublishedVariantOptions(database)).formats.includes(
+        privateFormat,
+      ),
+    ).toBe(false);
+    const draft = await getProductDraft(a.sessionId, a.saved.id, database);
+    const newVariant = draft.draft.variants.find(
+      (item) => item.sku === privateSku,
+    )!;
+    expect(
+      (
+        await database.variant.findUniqueOrThrow({
+          where: { id: newVariant.id },
+        })
+      ).isActive,
+    ).toBe(false);
+    expect(
+      (await getPublishedProducts({ ids, q: privateTitle }, database)).total,
+    ).toBe(0);
+    expect(
+      (
+        await getPublishedProducts(
+          { ids, format: "Private fixture format" },
+          database,
+        )
+      ).total,
+    ).toBe(0);
+    expect(
+      (await getPublishedProducts({ ids, categoryId: a.categoryId }, database))
+        .total,
+    ).toBe(1);
+    expect(
+      (
+        await getPublishedProducts(
+          { ids, sort: "price-asc", inStock: true },
+          database,
+        )
+      ).products.map((item) => item.id),
+    ).toEqual([a.saved.id]);
+    expect(
+      JSON.stringify(
+        (await getPublishedProducts({ ids }, database)).products,
+      ).includes(privateSku),
+    ).toBe(false);
+    const restored = await saveProductDraft(
+      a.sessionId,
+      {
+        ...a.input,
+        version: changed.version,
+        title: privateTitle,
+        authorId: draft.draft.authorId,
+        variants: draft.draft.variants.map((item) => ({
+          ...a.input.variants[0],
+          id: item.id,
+          sku: item.sku,
+          price: item.id === variantId ? "999" : "19.99",
+          compareAtPrice: null,
+          format: item.format,
+          availability: item.availability,
+          isActive: item.isActive,
+        })),
+      },
+      database,
+    );
+    const republished = await publishProduct(a.sessionId, restored, database);
+    const live = await getPublishedProductBySlug(a.input.slug, database);
+    expect(live?.variants).toHaveLength(1);
+    expect(live?.authorId).toBe(b.input.authorId);
+    expect(
+      (await getPublishedProducts({ ids, q: replacementName }, database)).total,
+    ).toBe(2);
+    expect(live?.variants[0].id).toBe(newVariant.id);
+    expect(JSON.stringify(live).includes(initial.draft.variants[0].sku)).toBe(
+      false,
+    );
+    expect(
+      (await getProductDraft(a.sessionId, a.saved.id, database)).draft.variants,
+    ).toHaveLength(2);
+    expect(
+      (await getPublishedProducts({ ids, q: privateTitle }, database)).total,
+    ).toBe(1);
+    expect(
+      (
+        await getPublishedProducts({ ids, maxPrice: "20" }, database)
+      ).products.map((item) => item.id),
+    ).toEqual([a.saved.id]);
+    expect(
+      (await getPublishedProducts({ ids, inStock: true }, database)).total,
+    ).toBe(0);
+    expect(
+      (await database.variant.findUniqueOrThrow({ where: { id: variantId } }))
+        .stock,
+    ).toBe(2);
+    await archiveProduct(
+      a.sessionId,
+      { id: a.saved.id, version: republished.version },
+      database,
+    );
+    expect(
+      (await getPublishedProducts({ ids }, database)).products.map(
+        (item) => item.id,
+      ),
+    ).toEqual([b.saved.id]);
+    await expect(
+      getPublishedProducts({ ids, minPrice: "30", maxPrice: "20" }, database),
+    ).rejects.toThrow("minimum price");
+    await expect(
+      getPublishedProducts({ ids, page: -1 }, database),
+    ).rejects.toThrow();
+  });
+  it("paginates tied published prices consistently and searches the published author name", async () => {
+    const fixture = await completeDraft();
+    const ids = [fixture.saved.id];
+    await publishProduct(fixture.sessionId, fixture.saved, database);
+    for (let index = 0; index < 12; index++) {
+      const created = await createProductDraft(
+        fixture.sessionId,
+        { type: "book" },
+        database,
+      );
+      const saved = await saveProductDraft(
+        fixture.sessionId,
+        {
+          ...fixture.input,
+          id: created.id,
+          version: 0,
+          slug: "page-fixture-" + randomUUID(),
+          variants: [
+            { ...fixture.input.variants[0], sku: "PAGE-" + randomUUID() },
+          ],
+        },
+        database,
+      );
+      await publishProduct(fixture.sessionId, saved, database);
+      ids.push(created.id);
+    }
+    const expected = [...ids].sort();
+    const first = await getPublishedProducts(
+      { ids, sort: "price-asc", pageSize: 12, page: 1 },
+      database,
+    );
+    const second = await getPublishedProducts(
+      { ids, sort: "price-asc", pageSize: 12, page: 2 },
+      database,
+    );
+    expect(first.total).toBe(13);
+    expect(first.pages).toBe(2);
+    expect(first.products.map((item) => item.id)).toEqual(
+      expected.slice(0, 12),
+    );
+    expect(second.products.map((item) => item.id)).toEqual(expected.slice(12));
+    expect(
+      (
+        await getPublishedProducts(
+          { ids: [...ids].reverse(), sort: "curated", pageSize: 12 },
+          database,
+        )
+      ).products.map((item) => item.id),
+    ).toEqual([...ids].reverse().slice(0, 12));
+    expect(
+      (await getPublishedProducts({ ids, pageSize: 12, page: 10000 }, database))
+        .page,
+    ).toBe(2);
+    expect((await getPublishedProducts({ ids: [] }, database)).total).toBe(0);
+    expect(
+      (
+        await getPublishedProducts(
+          { ids, q: "Service fixture author" },
+          database,
+        )
+      ).total,
+    ).toBe(13);
+    const author = await getTaxonomyDraft(
+      fixture.sessionId,
+      { kind: "author", id: fixture.input.authorId },
+      database,
+    );
+    const { schema, media, ...fields } = author.draft;
+    void schema;
+    void media;
+    const name = "private-author-" + randomUUID();
+    const savedAuthor = await saveTaxonomyDraft(
+      fixture.sessionId,
+      { ...fields, version: author.version, name },
+      database,
+    );
+    expect((await getPublishedProducts({ ids, q: name }, database)).total).toBe(
+      0,
+    );
+    expect(
+      (
+        await getPublishedProducts(
+          { ids, q: "Service fixture author" },
+          database,
+        )
+      ).total,
+    ).toBe(13);
+    await setTaxonomyPublication(
+      fixture.sessionId,
+      { ...savedAuthor, kind: "author", operation: "publish" },
+      database,
+    );
+    expect((await getPublishedProducts({ ids, q: name }, database)).total).toBe(
+      13,
+    );
+  });
+  it("serializes concurrent save/publication with one version claim and no draft price leak", async () => {
+    const fixture = await completeDraft();
+    const published = await publishProduct(
+      fixture.sessionId,
+      fixture.saved,
+      database,
+    );
+    const preview = await getProductDraft(
+      fixture.sessionId,
+      fixture.saved.id,
+      database,
+    );
+    const beforeAudit = await database.auditLog.count({
+      where: { entityId: fixture.saved.id },
+    });
+    const beforeRevisions = await database.publicationSnapshot.count({
+      where: { productId: fixture.saved.id },
+    });
+    const outcomes = await Promise.allSettled([
+      saveProductDraft(
+        fixture.sessionId,
+        {
+          ...fixture.input,
+          version: published.version,
+          variants: [
+            {
+              ...fixture.input.variants[0],
+              id: preview.draft.variants[0].id,
+              price: "888",
+              compareAtPrice: null,
+            },
+          ],
+        },
+        database,
+      ),
+      publishProduct(
+        fixture.sessionId,
+        { id: published.id, version: published.version },
+        database,
+      ),
+    ]);
+    expect(
+      outcomes.filter((result) => result.status === "fulfilled"),
+    ).toHaveLength(1);
+    const failure = outcomes.find((result) => result.status === "rejected");
+    expect(
+      failure?.status === "rejected" &&
+        failure.reason instanceof Error &&
+        failure.reason.message.includes("another window"),
+    ).toBe(true);
+    expect(
+      (await getProductDraft(fixture.sessionId, fixture.saved.id, database))
+        .version,
+    ).toBe(published.version + 1);
+    expect(
+      (await getPublishedProductBySlug(fixture.input.slug, database))
+        ?.variants[0].effectivePricePoisha,
+    ).toBe(23999);
+    expect(
+      await database.auditLog.count({ where: { entityId: fixture.saved.id } }),
+    ).toBe(beforeAudit + 1);
+    expect(
+      await database.publicationSnapshot.count({
+        where: { productId: fixture.saved.id },
+      }),
+    ).toBe(beforeRevisions + 1);
   });
   it("denies merchant services when a session user becomes staff or blocked", async () => {
     const fixture = await completeDraft();
