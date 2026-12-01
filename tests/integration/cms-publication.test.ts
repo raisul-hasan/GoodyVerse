@@ -6,6 +6,8 @@ import {
   getCmsDraft,
   getCmsPreview,
   listCmsDrafts,
+  getCmsEditorData,
+  getCmsReferenceChoices,
 } from "../../src/server/cms/admin";
 import { setCmsPublication } from "../../src/server/cms/publication";
 import {
@@ -173,6 +175,26 @@ describe("guarded CMS publication", () => {
     const fixture = await createAssuredFixture();
     const input = pageInput();
     const saved = await saveCmsDraft(fixture.session.id, input, database);
+    const editor = await getCmsEditorData(
+      fixture.session.id,
+      { kind: "page", id: saved.id },
+      database,
+    );
+    expect(editor.initial?.id).toBe(saved.id);
+    expect(
+      editor.media.every(
+        (item) => !("objectKey" in item) && !("bucket" in item),
+      ),
+    ).toBe(true);
+    expect(
+      (
+        await getCmsReferenceChoices(
+          fixture.session.id,
+          { resource: "product", ids: [fixture.product.id] },
+          database,
+        )
+      )[0]?.id,
+    ).toBe(fixture.product.id);
     expect(input.kind).toBe("page");
     if (input.kind !== "page") throw new Error("Fixture kind");
     expect(await getPublishedPage(input.slug!, database)).toBeNull();
@@ -583,6 +605,9 @@ describe("guarded CMS publication", () => {
           listCmsDrafts(fixture.session.id, { kind }, database),
         ).rejects.toThrow(denial);
         await expect(
+          getCmsEditorData(fixture.session.id, { kind }, database),
+        ).rejects.toThrow(denial);
+        await expect(
           getCmsDraft(fixture.session.id, { kind, id: saved.id }, database),
         ).rejects.toThrow(denial);
         await expect(
@@ -605,6 +630,10 @@ describe("guarded CMS publication", () => {
       ])
         await expect(
           saveCmsDraft(fixture.session.id, value, database),
+        ).rejects.toThrow(denial);
+      for (const resource of ["product", "category", "collection"] as const)
+        await expect(
+          getCmsReferenceChoices(fixture.session.id, { resource }, database),
         ).rejects.toThrow(denial);
     }
     await database.user.update({

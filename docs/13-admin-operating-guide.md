@@ -23,6 +23,14 @@ Open **https://127.0.0.1:3000/admin/collections**, enter a name and choose **Sta
 
 Saving later changes leaves the current published collection unchanged. Publish again to replace it. **Archive collection** hides that collection and retains history; it does not archive its products. Archived products stop appearing in public collections. Referenced image details are frozen when saving a draft.
 
+## Working editorial-page forms
+
+Open **https://127.0.0.1:3000/admin/content/pages**, choose **Add page**, and enter its title, unique URL slug, structured text/images and optional SEO. Application slugs such as shop, admin and checkout are reserved. Save the draft, then choose **Preview saved content** to open its private preview in a new tab. **Publish content → Confirm publish** makes it available at **https://127.0.0.1:3000/your-page-slug**. A visitor cannot open the private preview or see an unpublished draft.
+
+After publication, save an edit and check the visitor page: its old title, copy, image details and SEO remain until you deliberately publish again. **Archive content → Confirm archive** hides the page and retains its revisions. Unsaved internal navigation asks whether to stay or leave. The automated workflow checks real image bytes, exact copy/SEO, republication, archive and small-screen layout.
+
+Homepage/announcement, menu and public store-setting forms now have protected routes in this development build. Their public homepage/header/footer integration and full form workflows are still being completed; do not treat them as finished owner acceptance steps yet. Shipping fees, VAT, payment accounts, security roles and theme tokens are not CMS fields.
+
 ## First-time setup
 
 1. Finish secure admin bootstrap and configure 2FA; no public 'make yourself admin' registration.

@@ -20,14 +20,22 @@ import {
 import { adjustInventory } from "../inventory/service";
 import { archiveMedia, updateMedia } from "../media/service";
 import {
+  saveCmsDraft,
+  getCmsDraft,
+  getCmsReferenceChoices,
+} from "../cms/admin";
+import { setCmsPublication } from "../cms/publication";
+import {
   revalidateAdminCatalog,
   revalidateCatalog,
+  revalidateContent,
 } from "../publishing/revalidate";
 
 async function perform<T>(
   operation: (sessionId: string) => Promise<T>,
   publicChange = false,
   refresh = true,
+  contentChange = false,
 ) {
   try {
     const requestHeaders = new Headers(await headers());
@@ -41,6 +49,7 @@ async function perform<T>(
     try {
       if (refresh) revalidateAdminCatalog();
       if (refresh && publicChange) revalidateCatalog();
+      if (refresh && contentChange) revalidateContent();
     } catch {
       refreshPending = true;
     }
@@ -54,7 +63,7 @@ async function perform<T>(
         error instanceof CatalogError
           ? error.message
           : duplicate
-            ? "That SKU or URL is already in use, or this draft changed in another window. Reload and check before saving again."
+            ? "That SKU, URL or content key is already in use, or this draft changed in another window. Reload and check before saving again."
             : "This request could not complete. Reload the page, check your sign-in and try again.",
     };
   }
@@ -114,6 +123,30 @@ export async function searchCollectionProductsAction(search: unknown) {
         .filter((product) => product.status !== "archived")
         .map(({ id, title, status }) => ({ id, title, status }));
     },
+    false,
+    false,
+  );
+}
+export async function saveCmsAction(input: unknown) {
+  return perform(async (sessionId) => {
+    const saved = await saveCmsDraft(sessionId, input);
+    return getCmsDraft(sessionId, { id: saved.id, kind: saved.kind });
+  });
+}
+export async function publishCmsAction(input: unknown) {
+  return perform(
+    async (sessionId) => {
+      const saved = await setCmsPublication(sessionId, input);
+      return getCmsDraft(sessionId, { id: saved.id, kind: saved.kind });
+    },
+    true,
+    true,
+    true,
+  );
+}
+export async function searchCmsReferencesAction(input: unknown) {
+  return perform(
+    (sessionId) => getCmsReferenceChoices(sessionId, input),
     false,
     false,
   );

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getDatabase, type DatabaseClient, type Prisma } from "../db/client";
 import { assertTransactionAdmin } from "../auth/admin-session";
 import { appendAudit } from "../audit/service";
+import { listMedia, getPreviewMediaMetadata } from "../media/service";
 import {
   CatalogError,
   EditConflictError,
@@ -485,4 +486,128 @@ export async function listCmsDrafts(
       return { id: row.id, version: row.version, status: row.status, draft };
     });
   });
+}
+
+export async function getCmsReferenceChoices(
+  sessionId: string,
+  input: unknown,
+  database: DatabaseClient = getDatabase(),
+) {
+  const parsed = parseCatalogInput(
+    z.strictObject({
+      resource: z.enum(["product", "category", "collection"]),
+      search: z.string().trim().max(200).default(""),
+      ids: z.array(z.uuid()).max(50).default([]),
+    }),
+    input,
+  );
+  return database.$transaction(async (transaction) => {
+    await assertTransactionAdmin(transaction, sessionId, "cms.read");
+    await assertTransactionAdmin(
+      transaction,
+      sessionId,
+      parsed.resource === "product"
+        ? "catalog.read"
+        : parsed.resource === "category"
+          ? "taxonomy.read"
+          : "collection.read",
+    );
+    const matches = { contains: parsed.search, mode: "insensitive" as const };
+    const base = parsed.ids.length ? { id: { in: parsed.ids } } : {};
+    const state = { status: { not: "archived" as const } };
+    if (parsed.resource === "product") {
+      const rows = await transaction.product.findMany({
+        where: {
+          ...base,
+          ...state,
+          ...(parsed.ids.length ? {} : { title: matches }),
+        },
+        select: { id: true, title: true, status: true },
+        orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
+        take: 100,
+      });
+      return rows.map(({ title: label, ...row }) => ({ ...row, label }));
+    }
+    const query = {
+      where: {
+        ...base,
+        ...state,
+        ...(parsed.ids.length ? {} : { name: matches }),
+      },
+      select: { id: true, name: true, status: true },
+      orderBy: [{ updatedAt: "desc" as const }, { id: "asc" as const }],
+      take: 100,
+    };
+    const rows =
+      parsed.resource === "category"
+        ? await transaction.category.findMany(query)
+        : await transaction.collection.findMany(query);
+    return rows.map(({ name: label, ...row }) => ({ ...row, label }));
+  });
+}
+
+export async function getCmsEditorData(
+  sessionId: string,
+  input: unknown,
+  database: DatabaseClient = getDatabase(),
+) {
+  const parsed = parseCatalogInput(
+    z.strictObject({ kind: cmsKindSchema, id: z.uuid().optional() }),
+    input,
+  );
+  await database.$transaction((transaction) =>
+    assertTransactionAdmin(
+      transaction,
+      sessionId,
+      parsed.kind === "settings" ? "settings.read" : "cms.read",
+    ),
+  );
+  const needsMedia = parsed.kind !== "navigation" && parsed.kind !== "settings";
+  const [initial, recent] = await Promise.all([
+    parsed.id ? getCmsDraft(sessionId, parsed, database) : null,
+    needsMedia ? listMedia(sessionId, database) : [],
+  ]);
+  const selected = initial
+    ? await getPreviewMediaMetadata(
+        sessionId,
+        initial.draft.media.map((item) => item.mediaAssetId),
+        database,
+      )
+    : [];
+  const homepage = initial?.draft.kind === "homepage" ? initial.draft : null;
+  const [product, category, collection] = homepage
+    ? await Promise.all([
+        homepage.productIds.length
+          ? getCmsReferenceChoices(
+              sessionId,
+              { resource: "product", ids: homepage.productIds },
+              database,
+            )
+          : [],
+        homepage.categoryIds.length
+          ? getCmsReferenceChoices(
+              sessionId,
+              { resource: "category", ids: homepage.categoryIds },
+              database,
+            )
+          : [],
+        homepage.collectionIds.length
+          ? getCmsReferenceChoices(
+              sessionId,
+              { resource: "collection", ids: homepage.collectionIds },
+              database,
+            )
+          : [],
+      ])
+    : [[], [], []];
+  return {
+    initial,
+    media: [
+      ...recent,
+      ...selected.filter(
+        (item) => !recent.some((current) => current.id === item.id),
+      ),
+    ],
+    references: { product, category, collection },
+  };
 }

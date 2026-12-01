@@ -20,8 +20,17 @@ export function revalidateAdminCatalog(id?: string) {
     "/admin/media",
     "/admin/inventory",
     "/admin/audit",
+    "/admin/content/homepage",
+    "/admin/content/pages",
+    "/admin/content/navigation",
+    "/admin/settings",
   ])
     revalidatePath(path);
   if (id) revalidatePath("/admin/products/" + id);
   revalidatePath("/admin/collections/[id]", "page");
+  revalidatePath("/admin/content/pages/[id]", "page");
+}
+export function revalidateContent() {
+  revalidatePath("/", "layout");
+  revalidatePath("/[pageSlug]", "page");
 }

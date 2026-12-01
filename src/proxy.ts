@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { parseEnvironment } from "./server/config/env-schema";
 import { readPasswordSession } from "./server/auth/admin-session";
 import { canPerformAdminAction } from "./server/auth/permissions";
+import { getPublishedPage } from "./server/cms/public";
 
 /** Reject before streaming starts: a rendered notFound() can otherwise send HTTP 200. */
 export async function proxy(request: NextRequest) {
@@ -42,6 +43,42 @@ export async function proxy(request: NextRequest) {
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", policy);
   let response = NextResponse.next({ request: { headers } });
+  const singleSegment = /^\/([^/]+)\/?$/.exec(request.nextUrl.pathname)?.[1];
+  const applicationEntrypoints = new Set([
+    "admin",
+    "robots.txt",
+    "favicon.ico",
+    "_not-found",
+  ]);
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    singleSegment &&
+    !applicationEntrypoints.has(singleSegment)
+  ) {
+    try {
+      if (!(await getPublishedPage(singleSegment))) {
+        const destination = new URL("/_not-found", request.url);
+        if (
+          !["localhost", "127.0.0.1"].includes(destination.hostname) ||
+          !["3001", "3101"].includes(destination.port)
+        )
+          throw new Error("Unexpected local app origin.");
+        // TLS terminates at the approved loopback wrapper; Next's own backend is HTTP.
+        // Keep this an internal rewrite rather than proxying HTTPS to its HTTP port.
+        destination.protocol = "http:";
+        response = NextResponse.rewrite(destination, {
+          status: 404,
+          request: { headers },
+        });
+        response.headers.set("Cache-Control", "no-store");
+      }
+    } catch {
+      response = new NextResponse(
+        "The shop is temporarily unavailable. Please try again.",
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+  }
   if (
     request.nextUrl.pathname === "/admin" ||
     request.nextUrl.pathname.startsWith("/admin/")

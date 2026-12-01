@@ -24,6 +24,10 @@ export function AdminShell({
         <Link href="/admin/collections">Collections</Link>
         <Link href="/admin/media">Images</Link>
         <Link href="/admin/inventory">Inventory</Link>
+        <Link href="/admin/content/homepage">Homepage</Link>
+        <Link href="/admin/content/pages">Pages</Link>
+        <Link href="/admin/content/navigation">Menus</Link>
+        <Link href="/admin/settings">Store settings</Link>
         <Link href="/admin/audit">Activity</Link>
         <Link href="/">View storefront</Link>
       </nav>
