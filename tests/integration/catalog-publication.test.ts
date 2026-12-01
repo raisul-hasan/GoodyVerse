@@ -1,6 +1,21 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { createFixture, database } from "./setup";
+import { createAssuredFixture, createFixture, database } from "./setup";
+import {
+  createProductDraft,
+  getProductDraft,
+  saveProductDraft,
+} from "../../src/server/catalog/admin";
+import {
+  getProductPreview,
+  publishProduct,
+  archiveProduct,
+} from "../../src/server/catalog/publication";
+import { getPublishedProductBySlug } from "../../src/server/catalog/public";
+import {
+  saveTaxonomyDraft,
+  setTaxonomyPublication,
+} from "../../src/server/catalog/taxonomy";
 
 describe("publication database integrity", () => {
   async function publishFixture() {
@@ -154,6 +169,224 @@ describe("publication database integrity", () => {
           publishedSlug: `missing-${randomUUID()}`,
         },
       }),
+    ).rejects.toThrow();
+  });
+});
+
+describe("guarded draft and publication services", () => {
+  async function completeDraft() {
+    const fixture = await createAssuredFixture();
+    const sessionId = fixture.session.id;
+    const createTaxonomy = async (kind: "author" | "category") => {
+      const row = await saveTaxonomyDraft(
+        sessionId,
+        {
+          kind,
+          version: 0,
+          name: "Service fixture " + kind,
+          slug: kind + "-" + randomUUID(),
+          description: [],
+          type: kind === "category" ? "book" : null,
+          parentId: null,
+          imageMediaId: null,
+          sortOrder: 0,
+        },
+        database,
+      );
+      await setTaxonomyPublication(
+        sessionId,
+        { kind, ...row, operation: "publish" },
+        database,
+      );
+      return row.id;
+    };
+    const authorId = await createTaxonomy("author");
+    const categoryId = await createTaxonomy("category");
+    const mediaId = randomUUID();
+    await database.mediaAsset.create({
+      data: {
+        id: mediaId,
+        bucket: "goody-verse-media",
+        objectKey: "assets/" + mediaId + "/source.webp",
+        contentType: "image/webp",
+        bytes: 123,
+        width: 600,
+        height: 900,
+        alt: "Service fixture cover",
+        status: "ready",
+        uploadedById: fixture.actor.id,
+      },
+    });
+    const created = await createProductDraft(
+      sessionId,
+      { type: "book" },
+      database,
+    );
+    const initial = await getProductDraft(sessionId, created.id, database);
+    const { schema: _schema, ...fields } = initial.draft;
+    void _schema;
+    const input = {
+      ...fields,
+      version: initial.version,
+      title: "Service fixture book",
+      slug: "service-" + randomUUID(),
+      summary: "Service fixture summary",
+      description: [
+        { type: "paragraph" as const, text: "Service fixture description" },
+      ],
+      authorId,
+      categoryIds: [categoryId],
+      variants: [
+        {
+          sku: "SERVICE-" + randomUUID(),
+          edition: "Fixture edition",
+          format: "Paperback",
+          color: null,
+          size: null,
+          availability: "in_stock",
+          weightGrams: null,
+          lowStockThreshold: null,
+          isActive: true,
+          price: "239.99",
+          compareAtPrice: "300",
+        },
+      ],
+      images: [{ mediaAssetId: mediaId, variantId: null, isPrimary: true }],
+    };
+    const saved = await saveProductDraft(sessionId, input, database);
+    return { ...fixture, sessionId, input, saved, categoryId, mediaId };
+  }
+  it("keeps saved draft price/title/URL/selection private until deliberate republication, then archives", async () => {
+    const fixture = await completeDraft();
+    const { sessionId, saved, input } = fixture;
+    expect(await getPublishedProductBySlug(input.slug, database)).toBeNull();
+    const preview = await getProductPreview(sessionId, saved, database);
+    expect(preview.draft.variants[0].pricePoisha).toBe(23999);
+    const published = await publishProduct(sessionId, saved, database);
+    const live = await getPublishedProductBySlug(input.slug, database);
+    expect(live?.title).toBe(input.title);
+    expect(live?.variants[0].effectivePricePoisha).toBe(23999);
+    const newSlug = "edited-" + randomUUID();
+    const changedInput = {
+      ...input,
+      version: published.version,
+      title: "Changed service draft",
+      slug: newSlug,
+      variants: [
+        {
+          ...input.variants[0],
+          id: preview.draft.variants[0].id,
+          price: "400",
+          compareAtPrice: "500",
+        },
+      ],
+      images: [],
+    };
+    const changed = await saveProductDraft(sessionId, changedInput, database);
+    expect(
+      (await getPublishedProductBySlug(input.slug, database))?.variants[0]
+        .effectivePricePoisha,
+    ).toBe(23999);
+    expect(
+      (await getPublishedProductBySlug(input.slug, database))?.images.length,
+    ).toBe(1);
+    expect(await getPublishedProductBySlug(newSlug, database)).toBeNull();
+    expect(
+      (await getProductDraft(sessionId, saved.id, database)).draft.images,
+    ).toEqual([]);
+    expect(
+      await database.productImage.count({ where: { productId: saved.id } }),
+    ).toBe(1);
+    await expect(publishProduct(sessionId, changed, database)).rejects.toThrow(
+      "primary product image",
+    );
+    const restored = await saveProductDraft(
+      sessionId,
+      { ...changedInput, version: changed.version, images: input.images },
+      database,
+    );
+    const republished = await publishProduct(sessionId, restored, database);
+    expect(await getPublishedProductBySlug(input.slug, database)).toBeNull();
+    expect(
+      (await getPublishedProductBySlug(newSlug, database))?.variants[0]
+        .effectivePricePoisha,
+    ).toBe(40000);
+    await archiveProduct(
+      sessionId,
+      { id: republished.id, version: republished.version },
+      database,
+    );
+    expect(await getPublishedProductBySlug(newSlug, database)).toBeNull();
+    expect(
+      await database.publicationSnapshot.count({
+        where: { productId: saved.id },
+      }),
+    ).toBe(5);
+  });
+  it("rejects stale/forged saves and preserves every row when validation fails", async () => {
+    const fixture = await completeDraft();
+    const before = await database.publicationSnapshot.count({
+      where: { productId: fixture.saved.id },
+    });
+    await expect(
+      saveProductDraft(fixture.sessionId, fixture.input, database),
+    ).rejects.toThrow("another window");
+    await expect(
+      saveProductDraft(
+        fixture.sessionId,
+        { ...fixture.input, version: fixture.saved.version, stock: 999 },
+        database,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      saveProductDraft(
+        fixture.sessionId,
+        {
+          ...fixture.input,
+          version: fixture.saved.version,
+          variants: [{ ...fixture.input.variants[0], id: fixture.variant.id }],
+        },
+        database,
+      ),
+    ).rejects.toThrow("does not belong");
+    expect(
+      await database.publicationSnapshot.count({
+        where: { productId: fixture.saved.id },
+      }),
+    ).toBe(before);
+    expect(
+      (await getProductDraft(fixture.sessionId, fixture.saved.id, database))
+        .version,
+    ).toBe(fixture.saved.version);
+  });
+  it("denies merchant services when a session user becomes staff or blocked", async () => {
+    const fixture = await completeDraft();
+    await database.user.update({
+      where: { id: fixture.actor.id },
+      data: { role: "staff" },
+    });
+    await expect(
+      createProductDraft(fixture.sessionId, { type: "book" }, database),
+    ).rejects.toThrow();
+    await expect(
+      saveProductDraft(
+        fixture.sessionId,
+        { ...fixture.input, version: fixture.saved.version },
+        database,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      getProductPreview(fixture.sessionId, fixture.saved, database),
+    ).rejects.toThrow();
+    await expect(
+      publishProduct(fixture.sessionId, fixture.saved, database),
+    ).rejects.toThrow();
+    await database.user.update({
+      where: { id: fixture.actor.id },
+      data: { role: "admin", status: "blocked" },
+    });
+    await expect(
+      archiveProduct(fixture.sessionId, fixture.saved, database),
     ).rejects.toThrow();
   });
 });

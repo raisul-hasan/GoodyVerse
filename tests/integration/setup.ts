@@ -1,7 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { loadEnvFile } from "node:process";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
+import { Secret } from "otpauth";
+import { encryptSecret } from "../../src/server/security/crypto";
 import pg from "pg";
 import { afterAll } from "vitest";
 import { getTestDatabase } from "../../src/server/db/test-client";
@@ -65,4 +67,43 @@ export async function createFixture() {
     data: { productId: product.id, sku: `TEST-${run}`, pricePoisha: 12345 },
   });
   return { actor, product, variant, run };
+}
+
+/** Domain fixtures only; real password/factor HTTP enrollment is covered by auth tests. */
+export async function createAssuredFixture() {
+  const fixture = await createFixture();
+  const expiresAt = new Date(Date.now() + 3_600_000);
+  await database.user.update({
+    where: { id: fixture.actor.id },
+    data: { twoFactorEnabled: true },
+  });
+  await database.adminTwoFactor.create({
+    data: {
+      userId: fixture.actor.id,
+      verifiedAt: new Date(),
+      enrollmentExpiresAt: expiresAt,
+      encryptedSecret: encryptSecret(
+        new Secret({ size: 20 }).base32,
+        randomBytes(32),
+        "admin-totp:" + fixture.actor.id,
+      ),
+    },
+  });
+  const session = await database.session.create({
+    data: {
+      userId: fixture.actor.id,
+      token: randomBytes(32).toString("base64url"),
+      expiresAt,
+    },
+  });
+  await database.adminSessionAssurance.create({
+    data: {
+      userId: fixture.actor.id,
+      sessionId: session.id,
+      securityVersion: 0,
+      verifiedAt: new Date(),
+      expiresAt,
+    },
+  });
+  return { ...fixture, session };
 }

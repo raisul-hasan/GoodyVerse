@@ -1,6 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { createFixture, database } from "./setup";
+import sharp from "sharp";
+import { createAssuredFixture, createFixture, database } from "./setup";
+import {
+  uploadMedia,
+  readMediaBytes,
+  archiveMedia,
+} from "../../src/server/media/service";
+import { LocalTestStorage } from "../../src/server/media/providers/local-test-storage";
+import type { StorageProvider } from "../../src/server/media/providers/storage-provider";
 
 describe("private media reference database integrity", () => {
   async function asset(status: "pending" | "ready" = "ready") {
@@ -125,5 +133,215 @@ describe("private media reference database integrity", () => {
         data: { status: "archived" },
       }),
     ).rejects.toThrow();
+  });
+});
+
+describe("guarded normalized private-media services", () => {
+  const metadata = {
+    alt: "Service fixture cover",
+    caption: "",
+    focalX: 50,
+    focalY: 50,
+  };
+  async function image() {
+    return sharp({
+      create: {
+        width: 60,
+        height: 90,
+        channels: 3,
+        background: { r: 80, g: 100, b: 90 },
+      },
+    })
+      .png()
+      .toBuffer();
+  }
+  it("keeps uploads private, grants preview only to assured admins and serves only the current published reference", async () => {
+    const fixture = await createAssuredFixture();
+    const storage = new LocalTestStorage();
+    const services = { database, storage };
+    const asset = await uploadMedia(
+      fixture.session.id,
+      { metadata, bytes: await image(), declaredType: "image/png" },
+      services,
+    );
+    expect(asset.status).toBe("ready");
+    expect(
+      Object.keys(asset).some((key) =>
+        ["bucket", "objectKey", "renditions", "uploadedById"].includes(key),
+      ),
+    ).toBe(false);
+    const previewInput = { id: asset.id, rendition: "720", preview: true };
+    const preview = await readMediaBytes(
+      previewInput,
+      fixture.session.id,
+      services,
+    );
+    expect((await sharp(preview).metadata()).format).toBe("webp");
+    await expect(
+      readMediaBytes(previewInput, null, services),
+    ).rejects.toThrow();
+    await expect(
+      readMediaBytes({ ...previewInput, preview: false }, null, services),
+    ).rejects.toThrow();
+    const slug = "media-" + fixture.run;
+    const snapshot = await database.publicationSnapshot.create({
+      data: {
+        productId: fixture.product.id,
+        createdById: fixture.actor.id,
+        revision: 1,
+        data: { slug },
+      },
+    });
+    await database.mediaUsage.create({
+      data: {
+        mediaAssetId: asset.id,
+        snapshotId: snapshot.id,
+        usageRole: "published",
+      },
+    });
+    await database.product.update({
+      where: { id: fixture.product.id },
+      data: {
+        status: "published",
+        publishedSnapshotId: snapshot.id,
+        publishedSlug: slug,
+        publishedAt: new Date(),
+      },
+    });
+    expect(
+      (
+        await readMediaBytes(
+          { ...previewInput, preview: false },
+          null,
+          services,
+        )
+      ).byteLength,
+    ).toBe(preview.byteLength);
+    const replacement = await database.publicationSnapshot.create({
+      data: {
+        productId: fixture.product.id,
+        createdById: fixture.actor.id,
+        revision: 2,
+        data: { slug },
+      },
+    });
+    await database.product.update({
+      where: { id: fixture.product.id },
+      data: { publishedSnapshotId: replacement.id },
+    });
+    await expect(
+      readMediaBytes({ ...previewInput, preview: false }, null, services),
+    ).rejects.toThrow();
+    await expect(
+      archiveMedia(fixture.session.id, asset.id, database),
+    ).rejects.toThrow("history");
+    await database.user.update({
+      where: { id: fixture.actor.id },
+      data: { role: "customer" },
+    });
+    await expect(
+      readMediaBytes(previewInput, fixture.session.id, services),
+    ).rejects.toThrow();
+  });
+  it("rejects corrupt/disallowed/unauthorized input before creating a media record", async () => {
+    const fixture = await createAssuredFixture();
+    const services = { database, storage: new LocalTestStorage() };
+    const before = await database.mediaAsset.count({
+      where: { uploadedById: fixture.actor.id },
+    });
+    await expect(
+      uploadMedia(
+        fixture.session.id,
+        {
+          metadata,
+          bytes: new Uint8Array([1, 2, 3]),
+          declaredType: "image/png",
+        },
+        services,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      uploadMedia(
+        fixture.session.id,
+        {
+          metadata,
+          bytes: new Uint8Array([1, 2, 3]),
+          declaredType: "image/svg+xml",
+        },
+        services,
+      ),
+    ).rejects.toThrow();
+    await database.user.update({
+      where: { id: fixture.actor.id },
+      data: { role: "staff" },
+    });
+    await expect(
+      uploadMedia(
+        fixture.session.id,
+        { metadata, bytes: await image(), declaredType: "image/png" },
+        services,
+      ),
+    ).rejects.toThrow();
+    expect(
+      await database.mediaAsset.count({
+        where: { uploadedById: fixture.actor.id },
+      }),
+    ).toBe(before);
+  });
+  it("retains a failed private record on provider failure and never finalizes after assurance revocation", async () => {
+    const failed = await createAssuredFixture();
+    const unavailable: StorageProvider = {
+      async upload() {
+        throw new Error("Fixture provider unavailable");
+      },
+      async download() {
+        throw new Error("Fixture provider unavailable");
+      },
+    };
+    await expect(
+      uploadMedia(
+        failed.session.id,
+        { metadata, bytes: await image(), declaredType: "image/png" },
+        { database, storage: unavailable },
+      ),
+    ).rejects.toThrow("could not be stored");
+    expect(
+      await database.mediaAsset.count({
+        where: { uploadedById: failed.actor.id, status: "failed" },
+      }),
+    ).toBe(1);
+    const revoked = await createAssuredFixture();
+    const privateStorage = new LocalTestStorage();
+    let first = true;
+    const revoking: StorageProvider = {
+      async upload(key, bytes, contentType) {
+        await privateStorage.upload(key, bytes, contentType);
+        if (first) {
+          first = false;
+          await database.user.update({
+            where: { id: revoked.actor.id },
+            data: { securityVersion: { increment: 1 } },
+          });
+        }
+      },
+      download: (key) => privateStorage.download(key),
+    };
+    await expect(
+      uploadMedia(
+        revoked.session.id,
+        { metadata, bytes: await image(), declaredType: "image/png" },
+        { database, storage: revoking },
+      ),
+    ).rejects.toThrow();
+    expect(
+      await database.mediaAsset.count({
+        where: { uploadedById: revoked.actor.id, status: "ready" },
+      }),
+    ).toBe(0);
+    expect(
+      await database.mediaAsset.count({
+        where: { uploadedById: revoked.actor.id, status: "pending" },
+      }),
+    ).toBe(1);
   });
 });

@@ -1,9 +1,9 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Checkpoint 2 secure admin verified; save working commit then begin checkpoint 3 catalog
+**Active task:** Checkpoint 3 backend services verified; admin catalog/media forms next
 **Active branch:** feat/working-app
 **Active agent:** Codex
-**Last updated:** 2026-11-29 (Asia/Dhaka)
+**Last updated:** 2026-12-01 (Asia/Dhaka)
 
 The milestone table preserves earlier M0 history and the owner's M1 acceptance on 2026-11-28. The owner explicitly approved the combined working-app plan and separately approved all four setup permissions in section 14. It has four tested checkpoints and one final batch sign-off; original milestone coverage remains partial until verified. Verify the zero-cost cloud quote, organization selection and private setup inputs before their affected operations.
 
@@ -17,10 +17,10 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M3 | Database, media storage foundation, safe fixtures | Working-app foundation verified; full milestone not accepted | |
 | M4 | Customer auth core | Not started | |
 | M5 | Admin identity, 2FA, permissions | Working-app checkpoint verified; owner bootstrap inputs pending; full milestone not accepted | |
-| M6 | Admin product/catalog/media/inventory | Not started | |
+| M6 | Admin product/catalog/media/inventory | Backend services/HTTP media verified; admin forms pending | |
 | M7 | Admin content/CMS and site settings | Not started | |
-| M8 | Catalog read/search/published cache | Not started | |
-| M9 | Pricing and promotions engine | Not started | |
+| M8 | Catalog read/search/published cache | Published product-by-slug service tested; listings/search pending | |
+| M9 | Pricing and promotions engine | Catalog-only pricing entry tested; commerce/promotions not started | |
 | M10 | Cart and favorites | Not started | |
 | M11 | Checkout, orders and stock | Not started | |
 | M12 | COD and sandbox payments | Not started | |
@@ -38,6 +38,21 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-01 — Catalog/inventory/media backend step verified
+
+- Implemented product draft/create/read/save/preview/publish/archive, taxonomy draft/publish, sole catalog price/badge, idempotent live stock movements and guarded private media services/HTTP within the original inventory. Zod validates inputs, exact permissions and version checks guard writes, and every write is audited. No schema/dependency change or deletion.
+- Tests confirm draft title/price/URL/gallery isolation, deliberately republished changes, retained association history, rejected forged stock/foreign variants, one winning last-copy subtraction and one movement/audit for concurrent duplicate submissions. Image tests cover normalized private uploads, role/2FA/origin denials, SVG/spoof/10 MB limits, preview authorization, provider failure, revoked finalization and current-published-pointer access.
+- **Actual checks:** lint/format/type-check/build exit 0; **156 units / 9 files**, **42 DB tests / 6 files**, **72 browser tests (49.1s)** pass. The approved Windows WebKit SameSite exception is unchanged. No UI changed since the prior 12 passing workshop tests. Collections, admin forms, CMS and public browsing remain unfinished; this is a backend working step, not completion of checkpoint 3.
+- Corrected two fixture mistakes (required enrollment expiry and an extra publish-only slug passed to strict archive validation). Checks remained enabled. An interrupted turn then stopped PostgreSQL; its unavailable-database browser run had 42 failures / 30 passes. Restored the verified instance and reran all 72 successfully. A sandbox font-network failure was rerun with existing approved host access; no TLS/font change.
+- Corrected the planned setup lifecycle: pg_ctl status replaces PID-file-existence liveness; pg_ctl uses NUL handles on Windows so setup exits 0 while PostgreSQL persists. Normal start validates stale PID state; no manual PID/data deletion, reset or unrelated service change. Separate ownership/loopback/SCRAM/runtime checks passed with existing records preserved.
+- Browser-test media uses append-only ignored .local/test-media files; domain tests use isolated memory storage. No real owner admin or cloud image was created. The private bootstrap-input question remains pending. Save this verified backend step, then connect forms under the existing approval. No push, remote CI or deployment.
+
+### 2026-11-29 — Secure admin committed; checkpoint 3 begins
+
+- Verified checkpoint 2 committed as **a1e7968** on feat/working-app. Only the owner's generated next-env.d.ts diff remains from before checkpoint 3; no push. Continuing the original approved batch, not a new milestone sign-off.
+- Implement draft validation/services, sole catalog pricing entry and transaction/idempotency-based stock adjustment inside the existing file inventory. This checkpoint is work in progress and not yet verified.
+- Use immutable revisions for both saved drafts and published content. The latest revision selects current draft category/tag/gallery membership; the separate published snapshot pointer selects public membership. Association rows retain link history, and omitted variants are deactivated rather than deleted. This implements removals/reordering without deleting data or changing the schema. Public reads/counts must use the selected published snapshot, never historical join rows. Test draft/live separation, unselection and old media access explicitly.
 
 ### 2026-11-29 — Secure-admin checkpoint verified
 

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { createFixture, database } from "./setup";
+import { createAssuredFixture, createFixture, database } from "./setup";
+import { adjustInventory } from "../../src/server/inventory/service";
 
 describe("database stock ledger constraints", () => {
   async function stocked(quantity: number) {
@@ -166,5 +167,86 @@ describe("database stock ledger constraints", () => {
       (await database.variant.findUniqueOrThrow({ where: { id: variant.id } }))
         .pricePoisha,
     ).toBe(12345);
+  });
+});
+
+describe("guarded idempotent inventory service", () => {
+  it("posts a duplicated concurrent submission only once with one matching audit", async () => {
+    const fixture = await createAssuredFixture();
+    const input = {
+      variantId: fixture.variant.id,
+      submissionKey: randomUUID(),
+      delta: 3,
+      reason: "restock",
+      note: "Service fixture opening stock",
+    };
+    const results = await Promise.all([
+      adjustInventory(fixture.session.id, input, database),
+      adjustInventory(fixture.session.id, input, database),
+    ]);
+    expect(results[0].id === results[1].id).toBe(true);
+    expect(
+      (
+        await database.variant.findUniqueOrThrow({
+          where: { id: fixture.variant.id },
+        })
+      ).stock,
+    ).toBe(3);
+    expect(
+      await database.inventoryMovement.count({
+        where: { variantId: fixture.variant.id },
+      }),
+    ).toBe(1);
+    expect(
+      await database.auditLog.count({
+        where: { entityId: fixture.variant.id, action: "inventory.adjust" },
+      }),
+    ).toBe(1);
+    await expect(
+      adjustInventory(fixture.session.id, { ...input, delta: 4 }, database),
+    ).rejects.toThrow("different stock change");
+  });
+  it("allows exactly one independent subtraction of the last copy and denies staff", async () => {
+    const fixture = await createAssuredFixture();
+    await adjustInventory(
+      fixture.session.id,
+      {
+        variantId: fixture.variant.id,
+        submissionKey: randomUUID(),
+        delta: 1,
+        reason: "restock",
+        note: "Service fixture receipt",
+      },
+      database,
+    );
+    const take = () =>
+      adjustInventory(
+        fixture.session.id,
+        {
+          variantId: fixture.variant.id,
+          submissionKey: randomUUID(),
+          delta: -1,
+          reason: "write_off",
+          note: "Service fixture write-off",
+        },
+        database,
+      );
+    const results = await Promise.allSettled([take(), take()]);
+    expect(
+      results.filter((result) => result.status === "fulfilled").length,
+    ).toBe(1);
+    expect(
+      (
+        await database.inventoryMovement.aggregate({
+          where: { variantId: fixture.variant.id },
+          _sum: { delta: true },
+        })
+      )._sum.delta,
+    ).toBe(0);
+    await database.user.update({
+      where: { id: fixture.actor.id },
+      data: { role: "staff" },
+    });
+    await expect(take()).rejects.toThrow();
   });
 });

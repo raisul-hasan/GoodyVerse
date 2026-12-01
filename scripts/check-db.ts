@@ -85,14 +85,16 @@ async function native(
     const child = spawn(executable, args, {
       env,
       windowsHide: true,
-      stdio: ["pipe", "pipe", "pipe"],
+      // PostgreSQL inherits pg_ctl handles on Windows. NUL handles let the setup
+      // command exit normally while the task-owned server continues in the background.
+      stdio: name === "pg_ctl" ? "ignore" : ["pipe", "pipe", "pipe"],
     });
     // Native tools can include credentials in errors: never forward their raw output.
     let diagnostic = "";
-    child.stdout.on("data", (chunk: Buffer) => {
+    child.stdout?.on("data", (chunk: Buffer) => {
       diagnostic = (diagnostic + chunk.toString()).slice(-6000);
     });
-    child.stderr.on("data", (chunk: Buffer) => {
+    child.stderr?.on("data", (chunk: Buffer) => {
       diagnostic = (diagnostic + chunk.toString()).slice(-6000);
     });
     child.on("error", () => reject(new Error(`Unable to start ${name}.`)));
@@ -129,8 +131,8 @@ async function native(
         ),
       );
     });
-    child.stdin.on("error", () => {});
-    child.stdin.end(input);
+    child.stdin?.on("error", () => {});
+    child.stdin?.end(input);
   });
 }
 
@@ -145,6 +147,34 @@ async function portAvailable() {
       ),
     );
     server.listen(port, "127.0.0.1", () => server.close(() => accept()));
+  });
+}
+
+async function localServerRunning(): Promise<boolean> {
+  return new Promise((accept, reject) => {
+    const child = spawn(
+      resolve(binaries, "pg_ctl.exe"),
+      ["-D", data, "status"],
+      {
+        windowsHide: true,
+        stdio: "ignore",
+      },
+    );
+    child.on("error", () =>
+      reject(
+        new Error("Unable to inspect the task-owned PostgreSQL instance."),
+      ),
+    );
+    child.on("exit", (code) => {
+      if (code === 0) accept(true);
+      else if (code === 3) accept(false);
+      else
+        reject(
+          new Error(
+            "PostgreSQL instance status could not be verified; artifacts preserved.",
+          ),
+        );
+    });
   });
 }
 
@@ -283,7 +313,9 @@ async function setupLocal() {
       passwordPath,
     ]);
   }
-  if (!existsSync(resolve(data, "postmaster.pid"))) {
+  // A crash/reboot can leave postmaster.pid behind. Let PostgreSQL validate its own
+  // stale PID during normal start; never delete PID/data files or infer liveness from existence.
+  if (!(await localServerRunning())) {
     writeFileSync(
       resolve(data, "postgresql.auto.conf"),
       [
