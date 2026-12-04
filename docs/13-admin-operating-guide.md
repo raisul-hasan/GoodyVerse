@@ -1,5 +1,24 @@
 # 13. Admin operating guide (owner-facing acceptance walkthrough)
 
+## Working local app ? 2026-12-04
+
+This section describes the implemented working-app batch and supersedes older readiness notes below. This is a development catalog, and online ordering is unavailable.
+
+1. Open https://127.0.0.1:3000/sign-in/admin. Use the credentials you privately configured in `.env.local`; do not send them in chat. The development administrator has already been created. Do not run bootstrap again.
+2. On first sign-in, scan the displayed QR code in your own authenticator, enter its six-digit code and save the recovery codes privately. Password sign-in alone never opens admin. This device uses the generated local HTTPS certificate; no operating-system trust setting has been changed.
+3. Open `/admin/products` ? **Add product** ? choose **Book** or **Stationery** ? **Start draft**. Enter the title/slug/summary/description. Create and publish an author/category inline; select them for the book (stationery has no required author).
+4. In **Variants**, enter unique SKU, edition/format or color/size and price in taka. Set the appropriate availability; low-stock warnings stay off unless you choose a threshold. **Save draft**.
+5. In **Images**, upload your own JPEG/PNG/WebP (up to 10 MB), add alt text and choose a primary image. Add description images if needed, then **Save draft**. In **Inventory**, post opening stock with an explanation; repeat submissions use the same movement identifier.
+6. **Preview saved draft**, return to the editor and open **Publication** ? **Publish product** ? confirm. In a private browser, check `/shop`, `/search`, its `/category/<slug>` and `/product/<slug>`. Prices come from the server; there is no cart/checkout in this batch.
+7. Open `/admin/collections`, create a draft, choose products and optional image/story, save/preview/publish. Check `/collections` and `/collections/<slug>`. Collection order is preserved, with filters and pagination available.
+8. Open `/admin/content/homepage`. Create a stable section key, choose hero/announcement/selected products/categories/collections/editorial, enter text/image/button and sort order, select any referenced records, then save/preview/publish. Public `/` updates without deployment. Higher order numbers appear later. Create banners using **New announcement or banner**; placement selects header announcement or homepage.
+9. Open `/admin/content/navigation` for separate header/mobile/footer menus. Add internal links; save new links before assigning parents. Inactive ancestors hide descendants. Save/preview/publish. At 360px, **Menu** opens the keyboard-accessible mobile drawer.
+10. Open `/admin/settings` for confirmed public shop name, tagline, address, phone, email, hours and approved plain social links. Leave unknown values empty. Save/preview/publish; check the footer. These fields do not configure tax, shipping, payments, roles or theme tokens.
+11. Open `/admin/content/pages` for About/FAQ/policies using structured paragraphs/headings/lists/links/images. Choose an unreserved slug, save/preview/publish. Public `/<slug>` uses the published SEO/copy.
+12. Save a private edit to a published record and refresh the public page: the live copy stays unchanged until **Publish**. **Archive** hides it and retains history. `/admin/audit` shows structural write events. Media metadata edits require a new saved draft and deliberate publication to change frozen public details.
+
+To restart the compiled preview later, run `npm run preview:https -- --port 3000` from `G:\GoodyVerse`. For source editing use the approved HTTPS development wrapper, `npm run dev:https`. Never publish fixture data as merchant content. Scheduling, fuzzy search, customer accounts, commerce, messages and deployment remain outside this batch. After successful private enrollment, the owner may clear the three initial bootstrap fields in their own editor; the database prevents another first-admin bootstrap.
+
 **This is the intended finished workflow, not a claim that the app is already built.** The owner should be able to run Goody Verse from the admin dashboard rather than opening the database or editing code.
 
 ## Working admin forms (2026-12-02)

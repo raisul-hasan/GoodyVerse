@@ -43,7 +43,9 @@ export function ContentBlocks({
         if (block.type === "link")
           return isSafeLink(block.href) ? (
             <p key={index}>
-              <Link href={block.href}>{block.label}</Link>
+              <Link prefetch={false} href={block.href}>
+                {block.label}
+              </Link>
             </p>
           ) : null;
         const image = byId.get(block.mediaAssetId);

@@ -1,6 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useRouter } from "next/navigation";
 import {
   saveCollectionAction,
@@ -29,7 +35,15 @@ function inputFromState(state: CollectionState): CollectionInput {
   void media;
   return { ...fields, version: state.version };
 }
+const subscribeHydration = () => () => {};
+const clientHydrated = () => true;
+const serverHydrated = () => false;
 export function NewCollectionForm() {
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    clientHydrated,
+    serverHydrated,
+  );
   const [name, setName] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -66,7 +80,7 @@ export function NewCollectionForm() {
           id="new-collection-name"
           value={name}
           maxLength={250}
-          disabled={pending}
+          disabled={pending || !hydrated}
           onChange={(event) => setName(event.target.value)}
         />
       </FormField>
@@ -75,7 +89,11 @@ export function NewCollectionForm() {
           {error}
         </p>
       )}
-      <Button loading={pending} disabled={!name.trim()} onClick={create}>
+      <Button
+        loading={pending}
+        disabled={!hydrated || !name.trim()}
+        onClick={create}
+      >
         Start collection draft
       </Button>
     </div>
@@ -89,6 +107,11 @@ export function CollectionEditor({
   media: readonly MediaItem[];
 }) {
   const prefix = useId();
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    clientHydrated,
+    serverHydrated,
+  );
   const router = useRouter();
   const [draft, setDraft] = useState(() => inputFromState(initial));
   const [status, setStatus] = useState<string>(initial.status);
@@ -98,6 +121,7 @@ export function CollectionEditor({
   const [media, setMedia] = useState([...initialMedia]);
   const [dirty, setDirty] = useState(false);
   const [pending, setPending] = useState(false);
+  const busy = pending || !hydrated;
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [operation, setOperation] = useState<"publish" | "archive" | null>(
@@ -159,7 +183,6 @@ export function CollectionEditor({
     setStatus(state.status);
     setProducts(state.products);
     setDirty(false);
-    router.refresh();
   }
   async function save() {
     setPending(true);
@@ -250,7 +273,7 @@ export function CollectionEditor({
         </p>
       )}
       {message && <p role="status">{message}</p>}
-      <fieldset className="form-stack" disabled={pending}>
+      <fieldset className="form-stack" disabled={busy}>
         <legend className="sr-only">Collection details</legend>
         <FormField id={prefix + "-name"} label="Collection name">
           <Input
@@ -400,7 +423,7 @@ export function CollectionEditor({
         </ul>
       </fieldset>
       <div className="button-row">
-        <Button loading={pending} disabled={!dirty} onClick={save}>
+        <Button loading={busy} disabled={!dirty} onClick={save}>
           Save collection draft
         </Button>
         {!dirty && (
@@ -412,7 +435,7 @@ export function CollectionEditor({
           </Link>
         )}
         <Button
-          disabled={pending || dirty}
+          disabled={busy || dirty}
           onClick={(event) => {
             trigger.current = event.currentTarget;
             setError("");
@@ -423,7 +446,7 @@ export function CollectionEditor({
         </Button>
         <Button
           variant="outline"
-          disabled={pending || dirty || status === "archived"}
+          disabled={busy || dirty || status === "archived"}
           onClick={(event) => {
             trigger.current = event.currentTarget;
             setError("");
@@ -441,7 +464,7 @@ export function CollectionEditor({
       <Dialog
         open={operation !== null}
         onOpenChange={(open) => {
-          if (!open && !pending) setOperation(null);
+          if (!open && !busy) setOperation(null);
         }}
         title={
           operation === "archive"
@@ -461,7 +484,7 @@ export function CollectionEditor({
               {error}
             </p>
           )}
-          <Button loading={pending} onClick={publish}>
+          <Button loading={busy} onClick={publish}>
             {operation === "archive" ? "Confirm archive" : "Confirm publish"}
           </Button>
         </div>

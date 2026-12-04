@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("preparation screen works with keyboard, mobile and reduced motion", async ({
+test("storefront works with keyboard, mobile and reduced motion", async ({
   page,
 }) => {
   const failures: string[] = [];
@@ -10,11 +10,13 @@ test("preparation screen works with keyboard, mobile and reduced motion", async 
   });
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle("Goody Verse — Shop in preparation");
+  await expect(page).toHaveTitle("Goody Verse — Books & stationery");
   await expect(
-    page.getByRole("heading", { name: "Goody Verse", exact: true }),
+    page.getByRole("main").getByRole("heading", { level: 1 }),
   ).toBeVisible();
-  await expect(page.getByText("The shop is being prepared.")).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toContainText(
+    "Catalog preview. Ordering will open later.",
+  );
   await page.keyboard.press("Tab");
   await expect(
     page.getByRole("link", { name: "Skip to main content" }),
@@ -41,7 +43,9 @@ test("unknown pages offer a working recovery link", async ({ page }) => {
     page.getByRole("heading", { name: "Page not found" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Return to Goody Verse" }).click();
-  await expect(page.getByText("The shop is being prepared.")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByRole("heading", { level: 1 }),
+  ).toBeVisible();
 });
 
 test("privileged and commerce routes are not exposed by scaffolding", async ({
@@ -52,7 +56,7 @@ test("privileged and commerce routes are not exposed by scaffolding", async ({
     expect([303, 307].includes(admin.status())).toBe(true);
     expect(admin.headers().location?.endsWith("/sign-in/admin")).toBe(true);
   }
-  for (const route of ["/account", "/shop", "/checkout", "/dev/components"]) {
+  for (const route of ["/account", "/checkout", "/dev/components"]) {
     expect((await request.get(route)).status(), route).toBe(404);
   }
 });

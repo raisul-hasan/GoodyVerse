@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   createHmac,
   randomUUID,
@@ -90,6 +90,24 @@ if (process.env.TEST_STORAGE_MODE === "fake") {
     "RATE_LIMIT_PEPPER",
   ])
     process.env[name] = artifact.keys[name];
+  const prepared = spawnSync(
+    process.execPath,
+    [
+      "--conditions=react-server",
+      "--import",
+      "tsx",
+      "tests/helpers/media.ts",
+      "--prepare-retained-fixtures",
+    ],
+    {
+      env: { ...process.env, NODE_ENV: "test" },
+      stdio: "inherit",
+      windowsHide: true,
+      timeout: 30_000,
+    },
+  );
+  if (prepared.status !== 0)
+    throw new Error("Retained local test media could not be verified.");
 }
 const certificate = readFileSync(".local/tls/localhost.crt");
 const privateKey = readFileSync(".local/tls/localhost.key");

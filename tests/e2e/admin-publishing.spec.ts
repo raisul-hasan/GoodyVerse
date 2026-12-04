@@ -7,6 +7,7 @@ import {
   browserTestDatabase,
 } from "../helpers/accounts";
 import { fixtureImage } from "../helpers/media";
+import { checkPublishedBrowsing } from "../helpers/accounts";
 import {
   productSnapshotSchema,
   collectionSnapshotSchema,
@@ -81,9 +82,23 @@ test("administrator creates a two-variant book and publishes its collection enti
   page.on("pageerror", (error) =>
     errors.push(error.message.replace(/[A-Za-z0-9+/_=-]{32,}/g, "[opaque]")),
   );
-  page.on("console", (message) => {
+  page.on("console", async (message) => {
     if (message.type() === "error")
       errors.push(message.text().replace(/[A-Za-z0-9+/_=-]{32,}/g, "[opaque]"));
+    if (message.type() === "error" && message.text() === "JSHandle@object") {
+      for (const argument of message.args()) {
+        const value: unknown = await argument.jsonValue().catch(() => null);
+        if (
+          value &&
+          typeof value === "object" &&
+          "message" in value &&
+          typeof value.message === "string"
+        )
+          errors.push(
+            value.message.replace(/[A-Za-z0-9+/_=-]{32,}/g, "[opaque]"),
+          );
+      }
+    }
   });
   await page.goto("/admin/products/new");
   await page.getByRole("button", { name: "Start draft", exact: true }).click();
@@ -331,7 +346,10 @@ test("administrator creates a two-variant book and publishes its collection enti
     } finally {
       await visitor.close();
     }
-    await page.getByRole("link", { name: "Collections", exact: true }).click();
+    await page
+      .getByRole("navigation", { name: "Administration", exact: true })
+      .getByRole("link", { name: "Collections", exact: true })
+      .click();
     const collectionName = "Browser fixture collection " + run;
     const collectionSlug = "browser-collection-" + run;
     await page
@@ -431,6 +449,101 @@ test("administrator creates a two-variant book and publishes its collection enti
     expect((await liveCollection()).imageMediaId).toBe(
       published.images[0].mediaAssetId,
     );
+    const browsing = await browser.newContext({
+      baseURL: "https://127.0.0.1:3100",
+      ignoreHTTPSErrors: true,
+      viewport: page.viewportSize() ?? undefined,
+      reducedMotion: "reduce",
+    });
+    try {
+      await checkPublishedBrowsing(await browsing.newPage(), {
+        title,
+        author,
+        category,
+        categorySlug: "browser-category-" + run,
+        collectionName,
+        collectionSlug,
+        alt,
+      });
+    } finally {
+      await browsing.close();
+    }
+    const collectionEditorUrl = page.url();
+    for (const [kind, option, label] of [
+      ["product", "products", title],
+      ["category", "categories", category],
+      ["collection", "collections", collectionName],
+    ] as const) {
+      await page.goto("/admin/content/homepage");
+      await page
+        .getByLabel("Section key", { exact: true })
+        .fill("featured-" + kind + "-" + run);
+      await page
+        .getByLabel("Section type", { exact: true })
+        .selectOption(option);
+      const heading = "Browser selected " + kind + " " + run;
+      await page.getByLabel("Content title", { exact: true }).fill(heading);
+      await page.getByLabel("Find a " + kind, { exact: true }).fill(label);
+      await page
+        .getByRole("button", { name: "Search " + kind + "s", exact: true })
+        .click();
+      await page
+        .getByRole("checkbox", { name: label + " (published)", exact: true })
+        .check();
+      await page
+        .getByRole("button", { name: "Save content draft", exact: true })
+        .click();
+      await expect(
+        page.getByText(
+          "Content draft saved. The public version is unchanged.",
+          { exact: true },
+        ),
+      ).toBeVisible();
+      await expect(page).toHaveURL(/kind=homepage&edit=[0-9a-f-]{36}$/);
+      await page
+        .getByRole("button", { name: "Publish content", exact: true })
+        .click();
+      await page
+        .getByRole("dialog", {
+          name: "Publish this saved content?",
+          exact: true,
+        })
+        .getByRole("button", { name: "Confirm publish", exact: true })
+        .click();
+      await expect(
+        page.getByText("Content published.", { exact: true }),
+      ).toBeVisible();
+      const publicHome = await browser.newPage({
+        baseURL: "https://127.0.0.1:3100",
+        ignoreHTTPSErrors: true,
+        viewport: page.viewportSize() ?? undefined,
+      });
+      try {
+        await publicHome.goto("/");
+        const section = publicHome.getByRole("region", {
+          name: heading,
+          exact: true,
+        });
+        await expect(
+          section.getByRole("link", { name: label, exact: true }),
+        ).toBeVisible();
+        if (kind === "product")
+          await expect(section).toContainText("Tk 239.99 BDT");
+      } finally {
+        await publicHome.close();
+      }
+      await page
+        .getByRole("button", { name: "Archive content", exact: true })
+        .click();
+      await page
+        .getByRole("dialog", { name: "Archive this content?", exact: true })
+        .getByRole("button", { name: "Confirm archive", exact: true })
+        .click();
+      await expect(
+        page.getByText("Content archived.", { exact: true }),
+      ).toBeVisible();
+    }
+    await page.goto(collectionEditorUrl);
     await page
       .getByLabel("Collection name", { exact: true })
       .fill(collectionName + " edited");

@@ -17,9 +17,11 @@ export type GalleryImage = {
 export function ProductGallery({
   images,
   preview = false,
+  stationery = false,
 }: {
   images: readonly GalleryImage[];
   preview?: boolean;
+  stationery?: boolean;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected =
@@ -50,6 +52,7 @@ export function ProductGallery({
           focalX={selected.focalX}
           focalY={selected.focalY}
           cover
+          stationery={stationery}
         />
         {selected.caption && <figcaption>{selected.caption}</figcaption>}
       </figure>
@@ -62,6 +65,11 @@ export function ProductGallery({
           {images.map((image, index) => (
             <button
               className="gallery-thumbnail"
+              style={{
+                aspectRatio: stationery
+                  ? "var(--stationery-ratio)"
+                  : "var(--cover-ratio)",
+              }}
               key={image.mediaAssetId}
               type="button"
               aria-label={"View image " + (index + 1)}

@@ -69,11 +69,11 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 - Who confirms COD orders by phone:
 - Who packs orders:
 - Courier pickup arrangement:
-- Who will hold the first **admin-only content publishing** account (do not enter credentials here):
+- Who will hold the first **admin-only content publishing** account (do not enter credentials here): owner-selected credentials configured privately; one development administrator created on 2026-12-04. First-login authenticator enrollment remains private.
 - Optional fulfillment staff (name, delegated order permissions only; never content publishing):
 
 ## 7. Admin and publishing preferences (technical defaults already selected)
-- Preferred initial media provider: Supabase Storage, approved for the working-app development setup on 2026-11-28; private bucket setup pending credentials.
+- Preferred initial media provider: Supabase Storage, approved for the working-app development setup on 2026-11-28; the private development bucket was initialized and its real upload/download/privacy smoke verified on 2026-12-02.
 - Image size policy: owner approved 10 MB (10,000,000 bytes) per input image on 2026-11-28; decode/re-encode/pixel/metadata safeguards follow the approved working-app plan.
 - Homepage imagery/brand photography ready to upload from admin: yes / no
 - Do you want client theme settings editable **in admin** later? Optional phase-2 feature, NOT necessary for initial development: yes / no / decide later

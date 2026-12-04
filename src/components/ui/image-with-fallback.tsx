@@ -9,6 +9,7 @@ export function ImageWithFallback({
   focalX = 50,
   focalY = 50,
   cover = false,
+  stationery = false,
 }: {
   src: string;
   alt: string;
@@ -17,13 +18,18 @@ export function ImageWithFallback({
   focalX?: number;
   focalY?: number;
   cover?: boolean;
+  stationery?: boolean;
 }) {
   const [failedSource, setFailedSource] = useState<string | null>(null);
   return (
     <div
       className="image-frame"
       style={{
-        aspectRatio: cover ? "var(--cover-ratio)" : width + "/" + height,
+        aspectRatio: cover
+          ? stationery
+            ? "var(--stationery-ratio)"
+            : "var(--cover-ratio)"
+          : width + "/" + height,
       }}
     >
       {failedSource === src ? (

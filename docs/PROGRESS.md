@@ -1,9 +1,9 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Checkpoint 4 CMS services verified; CMS forms and remaining public browsing in progress
+**Active task:** Working-app batch verified; awaiting owner manual review and ACCEPTED
 **Active branch:** feat/working-app
 **Active agent:** Codex
-**Last updated:** 2026-12-02 (Asia/Dhaka)
+**Last updated:** 2026-12-04 (Asia/Dhaka)
 
 The milestone table preserves earlier M0 history and the owner's M1 acceptance on 2026-11-28. The owner explicitly approved the combined working-app plan and separately approved all four setup permissions in section 14. It has four tested checkpoints and one final batch sign-off; original milestone coverage remains partial until verified. Verify the zero-cost cloud quote, organization selection and private setup inputs before their affected operations.
 
@@ -16,16 +16,16 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M2 | Design tokens, fonts, responsive components | Partial in working-app batch; not accepted | |
 | M3 | Database, media storage foundation, safe fixtures | Working-app foundation verified; full milestone not accepted | |
 | M4 | Customer auth core | Not started | |
-| M5 | Admin identity, 2FA, permissions | Working-app checkpoint verified; owner bootstrap inputs pending; full milestone not accepted | |
+| M5 | Admin identity, 2FA, permissions | Working-app checkpoint verified; development owner bootstrapped; private authenticator enrollment pending; full milestone not accepted | |
 | M6 | Admin product/catalog/media/inventory | Working-app core checkpoint verified, including collections; full milestone not accepted | |
-| M7 | Admin content/CMS and site settings | Working-app services verified; forms/public integration pending | |
-| M8 | Catalog read/search/published cache | Published listing/search/filter/pagination services verified; public page integration pending | |
+| M7 | Admin content/CMS and site settings | Scoped CMS forms/public integration verified; full milestone not accepted | |
+| M8 | Catalog read/search/published cache | Scoped published listing/search/filter/pagination and public pages verified; full milestone not accepted | |
 | M9 | Pricing and promotions engine | Catalog-only pricing entry tested; commerce/promotions not started | |
 | M10 | Cart and favorites | Not started | |
 | M11 | Checkout, orders and stock | Not started | |
 | M12 | COD and sandbox payments | Not started | |
 | M13 | Email, SMS and social verification | Not started | |
-| M14 | Database-driven storefront pages | Published product detail verified; remaining pages pending | |
+| M14 | Database-driven storefront pages | Core storefront pages implemented in working-app batch; full milestone not accepted | |
 | M15 | Customer account area | Not started | |
 | M16 | Admin orders and returns | Not started | |
 | M17 | Admin marketing, moderation, reports, optional import | Not started | |
@@ -38,6 +38,20 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-04 ? Working-app batch verified; awaiting owner acceptance
+
+- Final current-source checks pass: strict production build/type-check, lint/format, contrast, **156 units / 9 files**, **56 integration tests / 7 files**, **120 production browser tests (4.6m)** and **12 component workshop tests (33.3s)**. All six Chromium/Firefox/WebKit desktop/mobile projects pass, including the complete form-authored catalog/CMS/publication paths and unchanged security assertions. No retries, whole-test skip, new permission exception or security relaxation.
+- Verified Firefox's exact overflowing grid geometry and corrected it; CMS and collection hydration gates prevent lost first edits, and canonical action state avoids cancelled duplicate refresh streams. The final public links load on demand. Optional Chromium screenshots are technical artifacts; all browser assertions remain enabled.
+- Report and owner guide are current. All 38 reviewed task paths belong to the approved plan and 32 compiled public JS/CSS assets contain no matched private values. Source stays on feat/working-app; generated next-env.d.ts/ignored private setup artifacts are excluded. No push, merge, deployment or real commerce integration.
+- The approved development administrator exists with one bootstrap/audit event; the owner must complete private authenticator enrollment and manual review at https://127.0.0.1:3000/sign-in/admin. The refreshed compiled preview is running on port 3000 against the verified development project. Real merchant data is entered through admin. Original milestone coverage remains partial/unaccepted, and no next milestone may start until ACCEPTED plus a confirmed next task/plan.
+
+### 2026-12-04 ? Public storefront and CMS integration; final regression running
+
+- Shop/Search/Category/Collection index/detail pages now consume published snapshots with server filters, counts, pagination, from-prices, actual stock and safe metadata. Header/mobile/footer and homepage hero/announcement/curated product/category/collection/editorial sections read published CMS/contact settings. No merchant copy, contact details, reviews or sales figures are invented. New public route families preserve real HTTP 404 before streaming; application entrypoints remain exempt from editorial lookup.
+- Focused desktop/mobile checks: **16 passed (56.4s)**, covering admin-created books appearing in Shop, author search, category, collection and selected homepage areas, plus hero images, announcements, menus/contact edits, draft isolation and archive. Fixed real first-edit hydration and first-save navigation races: CMS/collection fields wait for hydration, CMS actions stay busy during navigation, and canonical service results avoid redundant refresh streams. Reproduced Firefox grid overflow is corrected with a zero-minimum single column and wrapping breadcrumbs. Public links load on demand. Optional Chromium screenshots are separate diagnostic artifacts; all engines retain every console/assertion check. Strict build/types/lint/format pass; **156 units / 9 files**, **56 DB tests / 7 files**, **12 workshop checks (35.2s)** and contrast pass. The complete 120-case cross-browser regression is still running; do not claim its result yet.
+- The owner privately configured the bootstrap fields and the authorized one-time development bootstrap succeeded. Verified exactly one active administrator, Argon2id credential, bootstrap event and audit entry; completed owner authenticator enrollment remains a manual first-login step. Exact cloud project/runtime/verified TLS and security advisor (no lints) rechecked. Merchant product/homepage counts remain zero. Preview is running at https://127.0.0.1:3000; sign in at /sign-in/admin. No secrets were printed, no live integrations/deployment/push performed.
+- Earlier DB-only fixtures had ready image metadata without bytes. A byte backfill was rejected by the immutable-ready-image trigger; no guard was disabled. The final test-only preflight uses the real guarded/audited archive services for unusable **published @test.invalid fixtures** in the verified isolated database, retaining records/revisions/media/audit history. Valid browser uploads remain untouched. No delete/reset/schema/dependency change occurred. Technical bytes appended before that rejected update remain ignored locally; no cleanup was attempted.
 
 ### 2026-12-02 — Catalog queries verified; public components next
 

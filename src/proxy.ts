@@ -4,6 +4,11 @@ import { parseEnvironment } from "./server/config/env-schema";
 import { readPasswordSession } from "./server/auth/admin-session";
 import { canPerformAdminAction } from "./server/auth/permissions";
 import { getPublishedPage } from "./server/cms/public";
+import {
+  getPublishedProductBySlug,
+  getPublishedCategoryBySlug,
+  getPublishedCollectionSnapshot,
+} from "./server/catalog/public";
 
 /** Reject before streaming starts: a rendered notFound() can otherwise send HTTP 200. */
 export async function proxy(request: NextRequest) {
@@ -44,19 +49,33 @@ export async function proxy(request: NextRequest) {
   headers.set("Content-Security-Policy", policy);
   let response = NextResponse.next({ request: { headers } });
   const singleSegment = /^\/([^/]+)\/?$/.exec(request.nextUrl.pathname)?.[1];
+  const catalogPath = /^\/(product|category|collections)\/([^/]+)\/?$/.exec(
+    request.nextUrl.pathname,
+  );
   const applicationEntrypoints = new Set([
     "admin",
+    "shop",
+    "search",
+    "category",
+    "collections",
     "robots.txt",
     "favicon.ico",
     "_not-found",
   ]);
   if (
     (request.method === "GET" || request.method === "HEAD") &&
-    singleSegment &&
-    !applicationEntrypoints.has(singleSegment)
+    ((singleSegment && !applicationEntrypoints.has(singleSegment)) ||
+      catalogPath)
   ) {
     try {
-      if (!(await getPublishedPage(singleSegment))) {
+      const exists = catalogPath
+        ? await (catalogPath[1] === "product"
+            ? getPublishedProductBySlug(catalogPath[2])
+            : catalogPath[1] === "category"
+              ? getPublishedCategoryBySlug(catalogPath[2])
+              : getPublishedCollectionSnapshot(catalogPath[2]))
+        : await getPublishedPage(singleSegment!);
+      if (!exists) {
         const destination = new URL("/_not-found", request.url);
         if (
           !["localhost", "127.0.0.1"].includes(destination.hostname) ||

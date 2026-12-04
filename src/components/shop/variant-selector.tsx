@@ -31,10 +31,12 @@ export function VariantSelector({
   variants,
   images,
   preview = false,
+  stationery = false,
 }: {
   variants: readonly DisplayVariant[];
   images: readonly GalleryImage[];
   preview?: boolean;
+  stationery?: boolean;
 }) {
   const prefix = useId();
   const [selectedId, setSelectedId] = useState(variants[0]?.id ?? "");
@@ -59,6 +61,7 @@ export function VariantSelector({
         key={selected?.id ?? "empty"}
         images={gallery}
         preview={preview}
+        stationery={stationery}
       />
       {selected ? (
         <div className="form-stack">

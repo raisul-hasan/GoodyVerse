@@ -1,5 +1,12 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+  useSyncExternalStore,
+} from "react";
 import type { ContentBlock } from "@/lib/content-blocks";
 import { Button } from "../ui/button";
 import { Input, Select, Textarea, Checkbox } from "../ui/form-controls";
@@ -493,6 +500,9 @@ function cmsInputFromState(state: CmsState): CmsSaveInput {
   void media;
   return { ...fields, version: state.version };
 }
+const subscribeHydration = () => () => {};
+const clientHydrated = () => true;
+const serverHydrated = () => false;
 export function CmsEditor({
   kind,
   initial,
@@ -513,6 +523,13 @@ export function CmsEditor({
   const [media, setMedia] = useState([...initialMedia]);
   const [dirty, setDirty] = useState(false);
   const [pending, setPending] = useState(false);
+  const [navigating, startNavigation] = useTransition();
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    clientHydrated,
+    serverHydrated,
+  );
+  const busy = pending || navigating || !hydrated;
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [operation, setOperation] = useState<"publish" | "archive" | null>(
@@ -581,7 +598,6 @@ export function CmsEditor({
     setDraft(cmsInputFromState(state));
     setStatus(state.status);
     setDirty(false);
-    router.refresh();
   }
   async function save() {
     setPending(true);
@@ -594,14 +610,16 @@ export function CmsEditor({
       setMessage("Content draft saved. The public version is unchanged.");
       if (!draft.id) {
         const id = result.data.id;
-        router.push(
-          kind === "page"
-            ? "/admin/content/pages/" + id
-            : kind === "navigation"
-              ? "/admin/content/navigation?edit=" + id
-              : kind === "settings"
-                ? "/admin/settings"
-                : "/admin/content/homepage?kind=" + kind + "&edit=" + id,
+        startNavigation(() =>
+          router.push(
+            kind === "page"
+              ? "/admin/content/pages/" + id
+              : kind === "navigation"
+                ? "/admin/content/navigation?edit=" + id
+                : kind === "settings"
+                  ? "/admin/settings"
+                  : "/admin/content/homepage?kind=" + kind + "&edit=" + id,
+          ),
         );
       }
     } catch (failure) {
@@ -658,7 +676,7 @@ export function CmsEditor({
         </p>
       )}
       {message && <p role="status">{message}</p>}
-      <fieldset disabled={pending} className="form-stack">
+      <fieldset disabled={busy} className="form-stack">
         <legend className="sr-only">Content draft fields</legend>
         {draft.kind === "navigation" ? (
           <NavigationEditor value={draft} onChange={update} />
@@ -915,7 +933,7 @@ export function CmsEditor({
         )}
       </fieldset>
       <div className="button-row">
-        <Button loading={pending} disabled={!dirty} onClick={save}>
+        <Button loading={busy} disabled={!dirty} onClick={save}>
           Save content draft
         </Button>
         {draft.id && !dirty && (
@@ -929,7 +947,7 @@ export function CmsEditor({
           </Link>
         )}
         <Button
-          disabled={pending || dirty || !draft.id}
+          disabled={busy || dirty || !draft.id}
           onClick={(event) => {
             trigger.current = event.currentTarget;
             setError("");
@@ -940,7 +958,7 @@ export function CmsEditor({
         </Button>
         <Button
           variant="outline"
-          disabled={pending || dirty || !draft.id || status === "archived"}
+          disabled={busy || dirty || !draft.id || status === "archived"}
           onClick={(event) => {
             trigger.current = event.currentTarget;
             setError("");
@@ -960,7 +978,7 @@ export function CmsEditor({
         title="Choose a section image"
         returnFocusRef={imageTrigger}
         onOpenChange={(open) => {
-          if (!pending) setPicking(open);
+          if (!busy) setPicking(open);
         }}
       >
         {picking && "imageMediaId" in draft && (
@@ -987,7 +1005,7 @@ export function CmsEditor({
         }
         returnFocusRef={trigger}
         onOpenChange={(open) => {
-          if (!open && !pending) setOperation(null);
+          if (!open && !busy) setOperation(null);
         }}
       >
         <div className="form-stack">
@@ -1001,7 +1019,7 @@ export function CmsEditor({
               {error}
             </p>
           )}
-          <Button loading={pending} onClick={publish}>
+          <Button loading={busy} onClick={publish}>
             {operation === "archive" ? "Confirm archive" : "Confirm publish"}
           </Button>
         </div>
