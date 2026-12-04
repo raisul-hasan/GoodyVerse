@@ -18,7 +18,7 @@
 
 - Central theme config and two new preset files; shared tokens/styles; root shell and existing public pages/components; new Sale route.
 - Existing catalog schemas/read service and CMS schema/publication/editor/private preview; no database migration or security-policy changes.
-- Contrast script, unit/integration/browser tests and isolated form-authored layout fixtures. The first functional step is saved as `2346aae`.
+- Contrast script, unit/integration/browser tests and isolated form-authored layout fixtures. The functional step is saved as `2346aae`; the verified theme/layout correction is saved as `6285a01`.
 - Active design/architecture/roadmap/admin guide/instruction documents, feature map, approved plan, PROGRESS and DECISIONS. Historical delivery records remain historical.
 
 ## 3. Deviations from the plan
