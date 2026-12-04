@@ -1,5 +1,8 @@
 # 11. ADMIN-FIRST CONTENT, CATALOG, IMAGES AND PUBLISHING (critical architecture)
 
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+
+
 **Owner decision, 2026-11-23:** the live website must be manageable from the **protected admin panel**. The database is created and connected once; after that the owner enters and manages all actual product and site information through forms in `/admin`. An administrator should never need to manually write SQL, edit seed fixtures, deploy code or fill a CSV to add a book, image, category, price, collection, banner or page. CSV is an **optional** admin-only bulk convenience, never the required content pipeline. Every page queries persisted records instead of hard-coded objects.
 
 ## 1. Core principle

@@ -30,7 +30,7 @@ export default async function CategoryPage({
     (item) => item.mediaAssetId === category.imageMediaId,
   );
   return (
-    <div className="container-shell content-section form-stack">
+    <div className="container-shell storefront-shell content-section form-stack">
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -38,33 +38,35 @@ export default async function CategoryPage({
           { label: category.name },
         ]}
       />
-      <header>
-        <p className="eyebrow">
-          {category.type === "book" ? "Books" : "Stationery"}
-        </p>
-        <h1>{category.name}</h1>
-      </header>
-      {image && (
-        <div className="collection-image">
-          <ImageWithFallback
-            src={"/api/media/" + image.mediaAssetId + "?rendition=720"}
-            alt={image.alt}
-            width={image.width}
-            height={image.height}
-            focalX={image.focalX}
-            focalY={image.focalY}
-            cover
-            stationery
-          />
-        </div>
-      )}
-      <ContentBlocks
-        blocks={category.description}
-        images={category.media.map((image) => ({
-          ...image,
-          id: image.mediaAssetId,
-        }))}
-      />
+      <div className="directory-introduction">
+        <header>
+          <p className="eyebrow">
+            {category.type === "book" ? "Books" : "Stationery"}
+          </p>
+          <h1>{category.name}</h1>
+        </header>
+        {image && (
+          <div className="collection-image">
+            <ImageWithFallback
+              src={"/api/media/" + image.mediaAssetId + "?rendition=720"}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
+              focalX={image.focalX}
+              focalY={image.focalY}
+              cover
+              stationery
+            />
+          </div>
+        )}
+        <ContentBlocks
+          blocks={category.description}
+          images={category.media.map((image) => ({
+            ...image,
+            id: image.mediaAssetId,
+          }))}
+        />
+      </div>
       <CatalogResults
         pathname={"/category/" + category.slug}
         searchParams={await searchParams}

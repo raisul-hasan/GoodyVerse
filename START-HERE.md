@@ -1,11 +1,14 @@
 # GOODY VERSE — START HERE (Agent Handoff)
 
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+
+
 **This is the owner's final updated instruction package, 2026-11-23.** Proceed through the **M0–M24 roadmap** with planning and explicit approvals. You are NOT authorized to start writing application code from this document alone.
 
 ## Non-negotiable owner intent
 
 - Build a complete ecommerce site for **Goody Verse**, a licensed physical bookstore and stationery seller in Banglabazar, Dhaka; not a sample UI.
-- Visual design starter: **Paper & Pine** = warm ivory (`#F8F7F2`), forest green (`#245340`), dark ink (`#1E2923`), with **Fraunces** display and **DM Sans** body. Light, editorial, minimal, accessible. Colors/fonts are easy to swap for the client later; no scattered hard-coded theme values.
+- Visual default: **charcoal**, following the supplied screenshot palette and layout, with **Fraunces** display and **DM Sans** body. Retain the exact Paper & Pine palette as an alternate. Colors/fonts are easy to swap for the client later; no scattered hard-coded theme values.
 - **Only verified admins** can enter/edit/publish product data and site content via **admin panel**: books, images, author, ISBN, description, categories, price, variants, stock, collection, banners, homepage, footer/nav, FAQ/policy pages, etc. No required product CSV or manual DB entry. Staff cannot publish content.
 - DB = PostgreSQL; file storage = proposed Supabase Storage. Admin uploads/storefront image references and catalog/CMS records link correctly. Draft/preview/publish lifecycle and immediate cache invalidation are mandatory.
 - Motion is elegant, subtle and meaningful. Favor delight without busy scroll effects; honor reduced motion and mobile performance; do not distract during purchase.

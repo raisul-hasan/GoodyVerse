@@ -2,9 +2,11 @@ import { notFound } from "next/navigation";
 import {
   getPublishedProductBySlug,
   getPublishedTaxonomy,
+  getPublishedProducts,
 } from "@/server/catalog/public";
 import { VariantSelector } from "@/components/shop/variant-selector";
 import { ContentBlocks } from "@/components/shop/content-blocks";
+import { ProductCard } from "@/components/shop/product-card";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 export async function generateMetadata({
   params,
@@ -29,6 +31,14 @@ export default async function ProductPage({
   if (!product) notFound();
   const authors = product.authorId ? await getPublishedTaxonomy("author") : [];
   const author = authors.find((item) => item.id === product.authorId);
+  const related = await getPublishedProducts({
+    type: product.type,
+    ...(product.categoryIds[0] ? { categoryId: product.categoryIds[0] } : {}),
+    pageSize: 9,
+  });
+  const relatedProducts = related.products
+    .filter((item) => item.id !== product.id)
+    .slice(0, 4);
   const specifications = [
     ["ISBN", product.isbn],
     ["Language", product.language],
@@ -40,7 +50,7 @@ export default async function ProductPage({
     ["Cover finish", product.coverFinish],
   ].filter(([, value]) => value !== null && value !== "");
   return (
-    <article className="container-shell content-section form-stack product-details">
+    <article className="container-shell storefront-shell content-section form-stack product-details">
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -48,15 +58,10 @@ export default async function ProductPage({
           { label: product.title },
         ]}
       />
-      <header>
-        <p className="eyebrow">
-          {product.type === "book" ? "Books" : "Stationery"}
-        </p>
-        <h1>{product.title}</h1>
-        {author && <p className="lead">By {author.name}</p>}
-        <p>{product.summary}</p>
-      </header>
       <VariantSelector
+        title={product.title}
+        authorName={author?.name}
+        summary={product.summary}
         variants={product.variants}
         images={product.images}
         stationery={product.type === "stationery"}
@@ -74,7 +79,7 @@ export default async function ProductPage({
       {specifications.length > 0 && (
         <section>
           <h2>Details</h2>
-          <dl className="form-stack">
+          <dl className="product-specifications">
             {specifications.map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
@@ -82,6 +87,20 @@ export default async function ProductPage({
               </div>
             ))}
           </dl>
+        </section>
+      )}
+      {relatedProducts.length > 0 && (
+        <section className="form-stack related-products">
+          <h2>More to explore</h2>
+          <div className="product-grid">
+            {relatedProducts.map((item) => (
+              <ProductCard
+                key={item.id}
+                product={item}
+                authorName={authors.find((a) => a.id === item.authorId)?.name}
+              />
+            ))}
+          </div>
         </section>
       )}
     </article>

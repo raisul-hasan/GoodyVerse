@@ -15,6 +15,12 @@ export async function fixtureImage() {
     .toBuffer();
 }
 
+/** Clearly labeled, isolated layout evidence; never merchant artwork. */
+export async function fixtureCover(index: number) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900"><rect width="600" height="900" fill="#e7e0ce"/><rect x="40" y="40" width="520" height="820" fill="none" stroke="#363d38" stroke-width="2"/><path d="M80 600 Q300 200 520 600 M80 640 Q300 240 520 640 M80 680 Q300 280 520 680" fill="none" stroke="#363d38" stroke-width="4"/><g fill="#363d38" text-anchor="middle" font-family="serif"><text x="300" y="170" font-size="28">LAYOUT FIXTURE</text><text x="300" y="270" font-size="64">Paper study ${index}</text><text x="300" y="790" font-size="22">TECHNICAL TEST CONTENT</text></g></svg>`;
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
 /** Archive only unusable published test fixtures through the real audited lifecycle.
  * Ready bytes/revisions remain immutable; no record, image or history is deleted.
  */

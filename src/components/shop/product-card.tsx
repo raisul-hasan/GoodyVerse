@@ -10,7 +10,7 @@ import { publicCatalogSchema, CatalogError } from "@/server/catalog/schemas";
 import { ImageWithFallback } from "../ui/image-with-fallback";
 import { EmptyState, ErrorState } from "../ui/feedback";
 import { Pagination } from "../ui/pagination";
-import { CatalogFilters } from "./catalog-filters";
+import { CatalogFilters, CatalogSort } from "./catalog-filters";
 import { Price } from "./price";
 type Product = NonNullable<
   Awaited<ReturnType<typeof getPublishedProductBySlug>>
@@ -197,45 +197,54 @@ export async function CatalogResults({
   const first = data.total ? (data.page - 1) * data.pageSize + 1 : 0;
   const last = data.total ? first + data.products.length - 1 : 0;
   return (
-    <div className="form-stack">
-      <div className="catalog-toolbar">
-        <p role="status">
-          {data.total
-            ? "Showing " +
-              first +
-              "–" +
-              last +
-              " of " +
-              data.total +
-              " products"
-            : "No matching published products"}
-        </p>
-        {controls}
-      </div>
-      {data.products.length ? (
-        <div className="product-grid">
-          {data.products.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              authorName={
-                product.authorId ? authorNames.get(product.authorId) : undefined
-              }
-            />
-          ))}
+    <div className="catalog-layout">
+      {controls}
+      <div className="catalog-results form-stack">
+        <div className="catalog-toolbar">
+          <p role="status">
+            {data.total
+              ? "Showing " +
+                first +
+                "–" +
+                last +
+                " of " +
+                data.total +
+                " products"
+              : "No matching published products"}
+          </p>
+          <CatalogSort
+            pathname={pathname}
+            query={query}
+            curated={Boolean(ids)}
+          />
         </div>
-      ) : (
-        <EmptyState title="No published products here yet">
-          Try a different search or filter, or return after new products are
-          published.
-        </EmptyState>
-      )}
-      <Pagination
-        page={data.page}
-        pages={data.pages}
-        pathname={pathname}
-        query={query}
-      />
+        {data.products.length ? (
+          <div className="product-grid catalog-product-grid">
+            {data.products.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                authorName={
+                  product.authorId
+                    ? authorNames.get(product.authorId)
+                    : undefined
+                }
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState title="No published products here yet">
+            Try a different search or filter, or return after new products are
+            published.
+          </EmptyState>
+        )}
+        <Pagination
+          page={data.page}
+          pages={data.pages}
+          pathname={pathname}
+          query={query}
+        />
+      </div>
     </div>
   );
 }

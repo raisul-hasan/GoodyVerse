@@ -1,5 +1,8 @@
 # AGENTS.md: Goody Verse (read this first, every session)
 
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+
+
 You are an AI coding agent working for the owner of **Goody Verse**, a real bookshop in Banglabazar, Dhaka, building its online shop. The owner reviews and approves everything. Real money, real customers and real parcels depend on this code. Be careful, be boring, be correct.
 
 ---
@@ -14,7 +17,7 @@ You are an AI coding agent working for the owner of **Goody Verse**, a real book
 6. The screenshots in `design/reference/` (visual reference; known flaws are listed in `docs/KNOWN_DESIGN_ISSUES.md`)
 7. Your own assumptions (last, and always flagged)
 
-If two sources disagree, **stop and ask**. Never silently pick one. **The 2026-11-23 updated documents override any conflicting styling or CSV-first assumptions in the historical screenshots.**
+If two sources disagree, **stop and ask**. Never silently pick one. **The 2026-11-23 admin-first documentation overrides historical CSV-first assumptions. The owner-approved 2026-12-05 charcoal theme correction supersedes earlier light-only styling; retain the original palette as an alternate.**
 If a value is marked `OWNER TO CONFIRM` or is blank in `OWNER_INPUTS.md`, **do not invent it**. Ask **when that value is needed for the proposed milestone**; do not demand unrelated future business details as a condition for starting technical scaffolding. The starter palette/fonts and admin-first model have already been selected.
 
 ---
@@ -105,7 +108,7 @@ Ambiguity, missing information, a conflicting requirement, a failing test you ca
 **Quality**
 13. TypeScript strict mode. No `any`, no `@ts-ignore` without a written reason in the plan.
 14. Every change to pricing, stock, orders, payments, auth or permissions comes with automated tests, and you must show them passing.
-15. Use the chosen **Paper & Pine** starter tokens and Fraunces + DM Sans (`docs/05-design-system.md`); tokens/font imports are centralized. No hard-coded colors, font names, font sizes or spacing. Client branding changes require an owner-approved theme plan.
+15. Use the approved **charcoal** default and retained **Paper & Pine** alternate with Fraunces + DM Sans (`docs/05-design-system.md`); tokens/font imports are centralized. No hard-coded colors, font names, font sizes or spacing. Client branding changes require an owner-approved theme plan.
 16. Every page works at **360px width**, has loading, empty and error states, and is keyboard accessible.
 17. Respect `prefers-reduced-motion`. Motion must be purposeful and non-blocking (`docs/12-visual-direction-and-motion.md`); prefer `transform` and `opacity`, do not add perpetual decorative movement or delay checkout.
 18. **Admin-first content contract:** after the app/storage/database are initialized, the owner enters real books, stationery, pictures, metadata, prices, categories, collections, homepage copy, banners and pages via guarded `/admin` forms; admin saves drafts, previews and publishes. PostgreSQL stores metadata/relations, object storage holds image files. The public site reads published records; no production hard-coded merch, manual SQL or mandatory CSV.

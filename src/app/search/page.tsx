@@ -12,7 +12,7 @@ export default async function SearchPage({
   const query = await searchParams;
   const term = typeof query.q === "string" ? query.q : "";
   return (
-    <div className="container-shell content-section form-stack">
+    <div className="container-shell storefront-shell content-section form-stack">
       <header>
         <h1>Search</h1>
         <p>Find a title, author or ISBN in the published catalog.</p>

@@ -32,7 +32,7 @@ export default async function CollectionPage({
     (item) => item.mediaAssetId === collection.imageMediaId,
   );
   return (
-    <div className="container-shell content-section form-stack">
+    <div className="container-shell storefront-shell content-section form-stack">
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -40,30 +40,32 @@ export default async function CollectionPage({
           { label: collection.name },
         ]}
       />
-      <header>
-        <h1>{collection.name}</h1>
-      </header>
-      {image && (
-        <div className="collection-image">
-          <ImageWithFallback
-            src={"/api/media/" + image.mediaAssetId + "?rendition=1200"}
-            alt={image.alt}
-            width={image.width}
-            height={image.height}
-            focalX={image.focalX}
-            focalY={image.focalY}
-            cover
-            stationery
-          />
-        </div>
-      )}
-      <ContentBlocks
-        blocks={collection.description}
-        images={collection.media.map((item) => ({
-          ...item,
-          id: item.mediaAssetId,
-        }))}
-      />
+      <div className="directory-introduction">
+        <header>
+          <h1>{collection.name}</h1>
+        </header>
+        {image && (
+          <div className="collection-image">
+            <ImageWithFallback
+              src={"/api/media/" + image.mediaAssetId + "?rendition=1200"}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
+              focalX={image.focalX}
+              focalY={image.focalY}
+              cover
+              stationery
+            />
+          </div>
+        )}
+        <ContentBlocks
+          blocks={collection.description}
+          images={collection.media.map((item) => ({
+            ...item,
+            id: item.mediaAssetId,
+          }))}
+        />
+      </div>
       <CatalogResults
         pathname={"/collections/" + collection.slug}
         searchParams={await searchParams}

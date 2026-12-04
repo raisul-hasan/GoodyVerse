@@ -24,7 +24,7 @@ export default async function EditorialPage({
   const page = await getPublishedPage(pageSlug);
   if (!page) notFound();
   return (
-    <article className="container-shell content-section form-stack product-details">
+    <article className="container-shell storefront-shell content-section form-stack product-details">
       <header>
         <h1>{page.title}</h1>
       </header>

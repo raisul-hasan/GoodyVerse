@@ -1,0 +1,22 @@
+:root[data-theme="paper-pine"] {
+  color-scheme: light;
+  --color-bg: #f8f7f2;
+  --color-bg-section: #f0eee6;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f3f4ee;
+  --color-border: #d1d7cd;
+  --color-text: #1e2923;
+  --color-text-muted: #526258;
+  --color-accent: #245340;
+  --color-accent-hover: #1b4333;
+  --color-accent-contrast: #ffffff;
+  --color-accent-soft: #e1ebe4;
+  --color-sale: #914630;
+  --color-success: #266443;
+  --color-warning: #8d5a15;
+  --color-danger: #a12f38;
+  --color-overlay: rgb(16 27 20 / 55%);
+  --color-button-bg: #245340;
+  --color-button-hover: #1b4333;
+  --color-button-text: #ffffff;
+}

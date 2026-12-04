@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getEnvironment } from "@/server/config/env";
 import { bodyFont, displayFont } from "@/config/fonts";
+import { siteTheme } from "@/config/themes";
 import { Header } from "@/components/shop/header";
 import { Footer } from "@/components/shop/footer";
 import "@/styles/globals.css";
@@ -32,12 +33,18 @@ export default async function RootLayout({
     getPublishedContent("banner"),
   ]);
   const fallback = [
+    { label: "Home", href: "/" },
     { label: "Shop", href: "/shop" },
     { label: "Categories", href: "/category" },
+    { label: "Sale", href: "/sale" },
     { label: "Collections", href: "/collections" },
   ];
   return (
-    <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}>
+    <html
+      lang="en"
+      data-theme={siteTheme}
+      className={`${bodyFont.variable} ${displayFont.variable}`}
+    >
       <body>
         <a href="#main-content" tabIndex={0} className="skip-link">
           Skip to main content
@@ -76,7 +83,7 @@ export default async function RootLayout({
           {children}
         </main>
         <Footer
-          navigation={footer?.items ?? []}
+          navigation={footer?.items}
           businessName={store?.businessName}
           tagline={store?.tagline}
           address={store?.address}

@@ -162,13 +162,17 @@ export async function checkPublishedBrowsing(
         ),
     )
     .toBe(true);
-  await page
-    .getByRole("button", { name: "Filter and sort", exact: true })
-    .click();
-  const filters = page.getByRole("dialog", {
-    name: "Filter catalog",
-    exact: true,
-  });
+  const openFilters = async () => {
+    if ((page.viewportSize()?.width ?? 1280) < 1024)
+      await page
+        .getByRole("button", { name: "Filter and sort", exact: true })
+        .click();
+  };
+  await openFilters();
+  const filters =
+    (page.viewportSize()?.width ?? 1280) >= 1024
+      ? page.getByRole("complementary", { name: "Catalog filters" })
+      : page.getByRole("dialog", { name: "Filter catalog", exact: true });
   await filters.getByLabel("In-stock options only", { exact: true }).check();
   await filters
     .getByLabel("Sort products", { exact: true })
@@ -178,9 +182,7 @@ export async function checkPublishedBrowsing(
     .click();
   await expect(card).toBeVisible();
   await expect(page).toHaveURL(/inStock=1/);
-  await page
-    .getByRole("button", { name: "Filter and sort", exact: true })
-    .click();
+  await openFilters();
   await filters
     .getByLabel("Minimum price (Tk)", { exact: true })
     .fill("300.00");
@@ -193,9 +195,7 @@ export async function checkPublishedBrowsing(
       exact: true,
     }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Filter and sort", exact: true })
-    .click();
+  await openFilters();
   await filters
     .getByLabel("Minimum price (Tk)", { exact: true })
     .fill("200.00");
@@ -206,6 +206,9 @@ export async function checkPublishedBrowsing(
     .getByRole("button", { name: "Apply filters", exact: true })
     .click();
   await expect(card).toBeVisible();
+  await page
+    .getByRole("button", { name: "Search catalog", exact: true })
+    .click();
   const search = page.getByRole("search", {
     name: "Search catalog",
     exact: true,

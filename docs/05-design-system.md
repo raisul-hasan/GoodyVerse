@@ -1,18 +1,34 @@
-# 05. Design system — Goody Verse / Paper & Pine (selected starter direction)
+# 05. Design system — Goody Verse / Charcoal and Paper & Pine
 
-**Status: OWNER-REQUESTED STARTER DIRECTION, CLIENT-CHANGEABLE.** The owner asked the agent kit to choose a suitable minimal palette and matching typography now. Build using this preset unless the owner approves a replacement. It is deliberately easy to change later for the client. The 11 dark desktop screenshots are references for information hierarchy, **not** color, final typography, imagery or mobile layout. See `docs/12-visual-direction-and-motion.md`.
+**Status: OWNER-REQUESTED STARTER DIRECTION, CLIENT-CHANGEABLE.** The owner asked the agent kit to choose a suitable minimal palette and matching typography now. Build using this preset unless the owner approves a replacement. It is deliberately easy to change later for the client. The 11 desktop screenshots guide the approved charcoal colors and composition. Keep approved fonts and accessible contrast; adapt layouts for mobile. See `docs/12-visual-direction-and-motion.md`.
 
 ## 1. Brand personality
 
-**Implementation status, 2026-11-28:** The working-app batch has implemented the exact central starter tokens/fonts and an initial responsive shell/control workshop. Thirty-five actual token contrast pairs and initial three-browser 360px/desktop/reduced-motion/font checks pass. The complete M2 component list and database-driven storefront remain unfinished; this is partial coverage, not milestone acceptance. See the [interim report](reports/2026-11-28-working-app.md).
+**Historical implementation status, 2026-11-28 (superseded by the correction below):** The working-app batch has implemented the exact central starter tokens/fonts and an initial responsive shell/control workshop. Thirty-five actual token contrast pairs and initial three-browser 360px/desktop/reduced-motion/font checks pass. The complete M2 component list and database-driven storefront remain unfinished; this is partial coverage, not milestone acceptance. See the [interim report](reports/2026-11-28-working-app.md).
 
-A warm, modern independent bookshop: paper, ink, quiet shelves, careful craftsmanship. Premium without looking expensive or old-fashioned; welcoming to readers and stationery shoppers. **Editorial minimalism**: generous whitespace, beautifully photographed covers, understated rules, restrained contrast and small moments of delight. Do not imitate a generic fashion shop or use large blocks of dark gray. One light theme by default; dark mode is not a v1 requirement unless the client approves it later.
+The owner selected screenshot charcoal on 2026-12-04, approved the correction plan and separately approved tokens on 2026-12-05. Match the supplied compact editorial layouts: charcoal canvas, near-black header/footer, gray buttons, dominant covers and restrained typography. Retain the exact Paper & Pine palette as an alternate for later client requests. Fraunces + DM Sans remain the approved fonts. No public theme switch or admin CSS editor is implied.
 
 ## 2. Brand tokens — single theme source
 
-Implement in **`src/styles/tokens.css`**, referenced by Tailwind semantic utilities. Never scatter hex values, font names, radii, spacing or animation constants throughout components. Implement `src/config/brand.ts` for business-visible label/tagline and safe global branding; define font imports **once** in `src/config/fonts.ts` (or an equivalent root-level font module). Client revisions require editing the theme token values and font module only, plus an approval-gated plan. Add a contrast-validation script and design-system playground.
+Select the typed preset in **`src/config/themes.ts`**. Color files live in **`src/styles/themes/charcoal.css`** and **`src/styles/themes/paper-pine.css`**; shared dimensions/motion and Tailwind mappings live in **`src/styles/tokens.css`**. Root layout applies `data-theme`. Never scatter hex values, font names, radii, spacing or animation constants throughout components. Implement `src/config/brand.ts` for business-visible label/tagline and safe global branding; define font imports **once** in `src/config/fonts.ts` (or an equivalent root-level font module). Client revisions require editing the theme token values and font module only, plus an approval-gated plan. Add a contrast-validation script and design-system playground.
 
-### Starter colors
+### Default charcoal colors
+
+| Role | Value |
+|---|---|
+| Page / section | `#222222` / `#0D0D0D` |
+| Surface / raised | `#292929` / `#333333` |
+| Decorative border | `#5E5E5E` |
+| Text / muted | `#F1F1EF` / `#B8B8B5` |
+| Link and focus / hover | `#E9E9E9` / `#FFFFFF` |
+| Accent foreground / soft surface | `#0D0D0D` / `#303030` |
+| Sale / success / warning / danger | `#E4BD9D` / `#A5D5B3` / `#E5C987` / `#F2A8A8` |
+| Button / hover / text | `#444444` / `#555555` / `#F1F1EF` |
+| Overlay | `rgb(0 0 0 / 70%)` |
+
+Both presets validate all 37 enabled-state contrast pairs independently; duplicate or missing roles fail. Default text/page is 14.07:1, muted/page 8.00:1, button 8.61:1, hover button 6.59:1. Decorative borders are not input boundaries; controls use readable text-muted borders. Never lower the contrast thresholds to match faint JPEG text.
+
+### Retained Paper & Pine colors
 
 | Semantic CSS variable | Value | Application |
 |---|---|---|
@@ -23,7 +39,7 @@ Implement in **`src/styles/tokens.css`**, referenced by Tailwind semantic utilit
 | `--color-border` | `#D1D7CD` | separators, quiet outlines; not a text color |
 | `--color-text` | `#1E2923` | headings, core UI, body |
 | `--color-text-muted` | `#526258` | descriptions, labels, meta text |
-| `--color-accent` | `#245340` | forest-green primary actions and links |
+| `--color-accent` | `#245340` | forest-green links (alternate preset) |
 | `--color-accent-hover` | `#1B4333` | darker action hover |
 | `--color-accent-contrast` | `#FFFFFF` | text on primary actions |
 | `--color-accent-soft` | `#E1EBE4` | subtle green selected chips (dark text) |
@@ -41,16 +57,16 @@ Implement in **`src/styles/tokens.css`**, referenced by Tailwind semantic utilit
 - **Body/UI: DM Sans (variable sans serif)** — contemporary and clear for navigation, filters, forms, admin, descriptions and prices; use weights 400/500/600/700.
 - Load via `next/font/google` **once**, self-hosted by Next.js build; assign CSS font variables (`--font-display` and `--font-body`) to semantic typography styles. Define fallback serif and system-ui stacks. Use `font-display: swap` equivalent and sensible subsets/weights.
 - Use `font-variant-numeric: tabular-nums` for prices, counts, stock and tables.
-- Suggested sizes: 14px meta, 16px body, 18px emphasis; fluid headings via `clamp()` (mobile H1 around 32–38px, desktop around 56–64px). Body line-height 1.55–1.7; heading 1.12–1.25. Avoid tiny gray text.
+- Suggested sizes: 14px meta, 16px body, 18px emphasis; fluid headings via `clamp()` (mobile H1 around 32–38px, storefront desktop around 32–44px; admin/scaffold headings retain separate shared roles). Body line-height 1.55–1.7; heading 1.12–1.25. Avoid tiny gray text.
 - To change the client palette/fonts, **do not rewrite pages**; update the central token/font module, run contrast and visual tests, and obtain approval for design-token changes. A future admin-facing theme editor is optional, not assumed as a requirement.
 
 ### Layout and shape
 
-- Mobile-first **360px**, then 640, 768, 1024 and 1280px. Main container maximum 1240px; side padding 16px mobile, 24px tablet, 32px desktop. No horizontal overflow.
+- Mobile-first **360px**, then 640, 768, 1024 and 1280px. Storefront width is 80% on desktop, bounded by 1240px, giving roughly three-quarter-width inner content after padding; admin keeps its full-width bounded shell. side padding 16px mobile, 24px tablet, 32px desktop. No horizontal overflow.
 - Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96px. Editorial section spacing: roughly 56–96px, adjusted responsively.
 - Radius: 6px inputs/buttons, 10–12px card/media, 999px pills. Borders 1px, exceptionally soft shadows, no heavy glassmorphism or gradients everywhere.
 - Product photography is the star: book covers 2:3; stationery 1:1 or 4:5 where suitable; no colorized placeholders on production.
-- Header: lightweight light-paper background, subtle bottom rule, restrained active-state underline, mobile drawer; quiet footer in `--color-bg-section` with correct business details from admin settings.
+- Header: compact alternate-section background, subtle bottom rule, restrained active-state underline, mobile drawer; quiet footer in `--color-bg-section` with correct business details from admin settings.
 
 ## 3. Components to build once (M2)
 
@@ -91,3 +107,9 @@ Use lightweight CSS for hover/focus; Motion (Framer Motion) only when it materia
 - [ ] Product/category/homepage images managed by admin; no production mock data
 - [ ] Motion purposeful, optional, reduced-motion safe and never blocks purchase
 - [ ] Screenshot references used for content hierarchy, not dark styling
+
+## Current correction layouts and branding procedure
+
+Desktop results use a persistent 13rem sidebar and three columns; phones use two card columns with a native bottom-sheet filter dialog. Nine results per page, bounded numbered pagination, native GET filters/sort. Home curated grids use four columns on desktop. Product uses gallery left and title/author/options/price/stock right; native radio cards preserve arrow-key operation. Categories group Books/Stationery and show current published counts. Featured collections use split panels. Footer groups only real published links and confirmed contact data.
+
+For an approved client request, edit `siteTheme` in `src/config/themes.ts`, or the selected preset's semantic colors. Fonts remain in `src/config/fonts.ts`. Do not change individual pages. Run contrast, strict build/types/lint/tests and compare 360/768/1280px previews; obtain ACCEPTED before calling a new baseline accepted. The current correction remains subject to owner visual review.

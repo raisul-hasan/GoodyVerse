@@ -96,6 +96,9 @@ main:focus {
   .container-shell {
     padding-inline: var(--space-8);
   }
+  .container-shell.storefront-shell {
+    width: var(--storefront-width);
+  }
 }
 .stack {
   display: grid;
@@ -146,6 +149,7 @@ main:focus {
   transform: none;
 }
 .site-header {
+  background: var(--color-bg-section);
   border-bottom: var(--border-width) solid var(--color-border);
 }
 .site-header-inner {
@@ -154,7 +158,7 @@ main:focus {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-6);
-  padding-block: var(--space-6);
+  padding-block: var(--space-3);
 }
 .wordmark {
   font-family: var(--font-display);

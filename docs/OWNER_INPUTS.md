@@ -1,5 +1,8 @@
 # OWNER INPUTS (merchant-specific facts; agents ask when needed for the dependent milestone)
 
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+
+
 Never write passwords, API keys or secrets in this file. Secrets go in `.env.local` or the hosting dashboard only.
 
 ## 1. Business identity
@@ -30,9 +33,9 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 - [ ] Google Analytics 4   - [ ] Search Console   - [ ] Sentry   - [ ] Uptime monitor
 
 ## 3. Design decisions — STARTER ALREADY SELECTED BY OWNER REQUEST
-- **Selected temporary/client-changeable preset:** **Paper & Pine** (warm light ivory `#F8F7F2`, forest green `#245340`, charcoal `#1E2923`; full values in `docs/05-design-system.md`). No need to ask for a new palette at kickoff.
+- **Selected client-changeable preset:** **charcoal**; exact **Paper & Pine** palette retained as an alternate (full values in `docs/05-design-system.md`). No need to ask for a new palette at kickoff.
 - **Selected fonts:** **Fraunces** (headings), **DM Sans** (body and UI). Centralized in one font module so client can change them later.
-- **Theme:** one light theme by default; dark mode **not required** for v1.
+- **Theme:** charcoal default explicitly selected; central Paper & Pine alternate retained. No public toggle or admin theme editor requested.
 - Client change request later? colors ______ / fonts ______ / other ______ (leave blank until client supplies)
 - Logo files available (SVG/PNG): yes / no / to be designed (choose before final launch)
 

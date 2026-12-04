@@ -19,6 +19,9 @@ export function Pagination({
     params.set("page", String(target));
     return pathname + "?" + params.toString();
   };
+  const numbers = Array.from(new Set([1, pages, page - 1, page, page + 1]))
+    .filter((n) => n >= 1 && n <= pages)
+    .sort((a, b) => a - b);
   return (
     <nav aria-label="Catalog pages" className="catalog-pagination">
       {page > 1 ? (
@@ -35,9 +38,28 @@ export function Pagination({
           Previous page
         </span>
       )}
-      <p>
+      <p className="sr-only">
         Page {page} of {pages}
       </p>
+      <ol className="pagination-numbers">
+        {numbers.map((number, index) => (
+          <li key={number}>
+            {index > 0 && number > numbers[index - 1] + 1 && (
+              <span aria-hidden="true">?</span>
+            )}
+            <Link
+              prefetch={false}
+              className="button"
+              data-variant="ghost"
+              href={href(number)}
+              aria-label={`Page ${number}`}
+              aria-current={number === page ? "page" : undefined}
+            >
+              {number}
+            </Link>
+          </li>
+        ))}
+      </ol>
       {page < pages ? (
         <Link
           prefetch={false}

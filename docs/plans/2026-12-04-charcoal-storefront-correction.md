@@ -6,7 +6,7 @@
 
 **Branch:** feat/charcoal-storefront-correction (create from 944c262 after approval)
 
-**Status:** PLAN APPROVED on 2026-12-04; non-theme work may proceed. Separate AGENTS section 1.7 theme approval remains pending.
+**Status:** PLAN APPROVED on 2026-12-04; separate AGENTS section 1.7 theme approval explicitly granted on 2026-12-05: APPROVED for the theme changes. Implementation and verification complete; owner ACCEPTED pending.
 
 ## 1. Goal
 
@@ -133,15 +133,16 @@ Existing approved Goody Verse development PostgreSQL/private media reads through
 
 ## 11. Acceptance criteria
 
-- [ ] The default preview clearly follows the charcoal reference surfaces, compact header, typography proportions and page composition rather than the previous generic layout.
-- [ ] Both `charcoal` and `paper-pine` are complete centralized presets; one documented selector switches the theme, and future branding changes need no page-by-page edits. No arbitrary browser/admin CSS editor.
-- [ ] Existing browsing pages, responsive sidebar/sheet, Product option layout, grouped categories/featured collections and multi-column footer have explicit reference comparison evidence.
-- [ ] Hero eyebrow/two actions and section actions are admin-managed, backward compatible, permission-tested and publication-safe.
-- [ ] Sale is a real published compare-at listing, with no invented promotion/bestseller/order functionality.
-- [ ] No broken utility/menu links or fake cart/account counters are presented as completed features; all 11 reference screens have an accurate implementation/dependency map.
-- [ ] Both presets pass required contrast, keyboard, 360/768/1280px, loading/empty/error and reduced-motion checks; build/types/lint/format/unit/integration/browser/component checks pass with actual output.
-- [ ] No secret, new package, real merchant write, schema change, data deletion, security relaxation, paid operation, push or deployment.
+- [x] The default preview clearly follows the charcoal reference surfaces, compact header, typography proportions and page composition rather than the previous generic layout.
+- [x] Both `charcoal` and `paper-pine` are complete centralized presets; one documented selector switches the theme, and future branding changes need no page-by-page edits. No arbitrary browser/admin CSS editor.
+- [x] Existing browsing pages, responsive sidebar/sheet, Product option layout, grouped categories/featured collections and multi-column footer have explicit reference comparison evidence.
+- [x] Hero eyebrow/two actions and section actions are admin-managed, backward compatible, permission-tested and publication-safe.
+- [x] Sale is a real published compare-at listing, with no invented promotion/bestseller/order functionality.
+- [x] No broken utility/menu links or fake cart/account counters are presented as completed features; all 11 reference screens have an accurate implementation/dependency map.
+- [x] Both presets pass required contrast, keyboard, 360/768/1280px, loading/empty/error and reduced-motion checks; build/types/lint/format/unit/integration/browser/component checks pass with actual output.
+- [x] No secret, new package, real merchant write, schema change, data deletion, security relaxation, paid operation, push or deployment.
 - [ ] Docs/memory/report reflect the rejected prior visual delivery and the new direction; the owner approves the corrected appearance and replies ACCEPTED. No automatic next milestone.
+
 
 ## 12. Rollback
 
@@ -161,7 +162,7 @@ Keep 944c262 and historical task branches intact. A visual fallback is a single 
 - [x] APPROVED - owner replied `approved` on 2026-12-04.
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
-- [ ] Separate AGENTS section 1.7 approval: implement the specified default charcoal palette/new semantic layout/button tokens, retained Paper & Pine preset, centralized selector and unchanged centralized fonts. This is separate from approving the plan; no other sensitive action is authorized.
+- [x] Separate AGENTS section 1.7 approval (2026-12-05, owner: APPROVED for the theme changes): implement the specified default charcoal palette/new semantic layout/button tokens, retained Paper & Pine preset, centralized selector and unchanged centralized fonts. This is separate from approving the plan; no other sensitive action is authorized.
 
 ## 15. Admin-first content and visual impact
 

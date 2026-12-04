@@ -1,5 +1,8 @@
 # 08. Security, testing, performance, launch
 
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+
+
 ## 1. Security checklist (every line must be true before launch)
 - [ ] Passwords hashed with Argon2 or bcrypt; sessions in secure, httpOnly cookies; CSRF protection on.
 - [ ] Login, OTP, reset, contact, review, question, newsletter and order endpoints are rate-limited.
@@ -66,7 +69,7 @@ Weekly: sales, bestsellers, abandoned carts, returns, questions, reviews; confir
 - [ ] Guests/customers/staff cannot access catalog/media/CMS write endpoints, even with forged requests; first admin not bootstrapped from a public signup.
 - [ ] Media storage and DB references stay consistent; rejected uploads never create publicly visible broken files; a product cannot publish with missing required media or invalid variants.
 - [ ] Draft/scheduled/archived products cannot leak to search, API, JSON-LD, sitemap or direct URLs; authorized preview is private.
-- [ ] Editorial **Paper & Pine** tokens and fonts pass contrast/accessibility tests and can be changed centrally; reduced-motion on real device does not break controls.
+- [ ] Both **charcoal** and **Paper & Pine** presets and shared fonts pass contrast/accessibility tests and can be changed centrally; reduced-motion on real device does not break controls.
 - [ ] Motion never blocks Add to Cart, checkout, form validation, keyboard navigation or low-end mobile performance.
 - [ ] Production data is entered/published via admin and contains no sample products, claims or images. Optional CSV is not mandatory.
 

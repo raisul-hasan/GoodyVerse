@@ -2,8 +2,6 @@
 import { useId, useState } from "react";
 import { ProductGallery, type GalleryImage } from "./product-gallery";
 import { Price } from "./price";
-import { Select } from "../ui/form-controls";
-import { FormField } from "../ui/form-field";
 import { EmptyState } from "../ui/feedback";
 export type DisplayVariant = {
   id: string;
@@ -32,11 +30,17 @@ export function VariantSelector({
   images,
   preview = false,
   stationery = false,
+  title,
+  authorName,
+  summary,
 }: {
   variants: readonly DisplayVariant[];
   images: readonly GalleryImage[];
   preview?: boolean;
   stationery?: boolean;
+  title?: string;
+  authorName?: string;
+  summary?: string;
 }) {
   const prefix = useId();
   const [selectedId, setSelectedId] = useState(variants[0]?.id ?? "");
@@ -56,7 +60,7 @@ export function VariantSelector({
     selected.availability === "in_stock" &&
     selected.stock > 0;
   return (
-    <div className="editor-grid">
+    <div className="product-overview">
       <ProductGallery
         key={selected?.id ?? "empty"}
         images={gallery}
@@ -64,24 +68,33 @@ export function VariantSelector({
         stationery={stationery}
       />
       {selected ? (
-        <div className="form-stack">
-          <FormField
-            id={prefix + "-variant"}
-            label="Choose an edition or option"
-          >
-            <Select
-              id={prefix + "-variant"}
-              value={selected.id}
-              onChange={(event) => setSelectedId(event.target.value)}
-            >
-              {variants.map((variant) => (
-                <option key={variant.id} value={variant.id}>
+        <div className="product-information form-stack">
+          {title && (
+            <header className="form-stack">
+              <p className="eyebrow">{stationery ? "Stationery" : "Books"}</p>
+              <h1>{title}</h1>
+              {authorName && <p className="muted">By {authorName}</p>}
+              {summary && <p>{summary}</p>}
+            </header>
+          )}
+          <fieldset className="variant-options">
+            <legend>Choose an edition or option</legend>
+            {variants.map((variant) => (
+              <label className="variant-option" key={variant.id}>
+                <input
+                  type="radio"
+                  name={prefix + "-variant"}
+                  value={variant.id}
+                  checked={selected.id === variant.id}
+                  onChange={() => setSelectedId(variant.id)}
+                />
+                <span>
                   {variantLabel(variant) +
                     (!variant.isActive ? " (inactive draft)" : "")}
-                </option>
-              ))}
-            </Select>
-          </FormField>
+                </span>
+              </label>
+            ))}
+          </fieldset>
           <h2>{variantLabel(selected)}</h2>
           <Price
             effectivePricePoisha={selected.effectivePricePoisha}

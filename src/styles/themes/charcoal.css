@@ -1,0 +1,23 @@
+:root,
+:root[data-theme="charcoal"] {
+  color-scheme: dark;
+  --color-bg: #222222;
+  --color-bg-section: #0d0d0d;
+  --color-surface: #292929;
+  --color-surface-raised: #333333;
+  --color-border: #5e5e5e;
+  --color-text: #f1f1ef;
+  --color-text-muted: #b8b8b5;
+  --color-accent: #e9e9e9;
+  --color-accent-hover: #ffffff;
+  --color-accent-contrast: #0d0d0d;
+  --color-accent-soft: #303030;
+  --color-sale: #e4bd9d;
+  --color-success: #a5d5b3;
+  --color-warning: #e5c987;
+  --color-danger: #f2a8a8;
+  --color-overlay: rgb(0 0 0 / 70%);
+  --color-button-bg: #444444;
+  --color-button-hover: #555555;
+  --color-button-text: #f1f1ef;
+}

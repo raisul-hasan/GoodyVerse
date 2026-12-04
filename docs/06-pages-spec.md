@@ -1,8 +1,11 @@
 # 06. Pages and screens specification
 
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+
+
 How to read this: each page lists its route, who can see it, its data, its sections and behaviors. Screens that exist in `design/reference/` are marked **(designed)**; the rest are **(spec only)** and the agent proposes a layout in its plan (using the design tokens and components) for owner approval before building.
 
-The approved **starting palette is warm Paper & Pine with Fraunces + DM Sans**. Original screenshot charcoal colors are NOT the target. All production content and imagery are entered by admin, stored in DB/object storage, and displayed only after publication. See `docs/05-design-system.md` and `docs/11-admin-cms-and-media.md`.
+The approved **default is screenshot charcoal with Fraunces + DM Sans**. Paper & Pine remains a central alternate. The recipes below describe the full roadmap, not completed functionality; see `storefront-feature-map.md` for current gaps. All production content and imagery are entered by admin, stored in DB/object storage, and displayed only after publication. See `docs/05-design-system.md` and `docs/11-admin-cms-and-media.md`.
 
 Every page: works at 360px; has loading, empty and error states; has a unique `<title>` and meta description; keyboard accessible; uses only server functions for data. Sample copy visible in the screenshots is **placeholder** and must be approved by the owner; factual claims (for example "recycled paper", "soy-based ink") must be confirmed true by the owner before production.
 
@@ -52,7 +55,7 @@ Breadcrumb; title "Shop all"; description; sidebar filters: Category (from taxon
 ### Product `/product/[slug]` (designed)
 Breadcrumb (Home / Shop / Category / Title). Left: cover with zoom (and gallery for stationery). Right: edition tag, title, author, rating and review count, price (effective, original, badge), stock message ("Only N copies left" at or below threshold), Edition selector (Local Premium, Original Imported; each with its own price and description), Format selector (Paperback, Hardcover), Quantity, Add to cart, Buy now (straight to checkout), Add to wishlist. Delivery strip (Inside Dhaka days, Cash on delivery, 7-day returns; values from settings/zones). Specifications table (Material, Binding, Cover, Edition, Language, Dimensions, Genre, Pages). Summary. Accordions: Delivery & returns; Ask about this book (form). "Our books quality" section with video and four feature cards (Premium paper, Stitched binding, Matte finish, Careful packing). Ratings and reviews (average, count, 5-to-1 distribution bars, review list with verified label, Load more reviews, Write a review for eligible customers). You may also like (4 related). JSON-LD `Product` with price, availability, rating. Mobile: sticky bottom bar. Selecting a variant updates price, stock, SKU and images without reload and updates the URL (`?edition=&format=`).
 
-### Category `/category` (designed structurally; restyle with Paper & Pine, owner may rework)
+### Category `/category` (designed structurally; match the approved charcoal reference, owner may rework)
 Title "Browse by category"; "Books by genre" cards (letter circle, name, live item count); "Stationery" cards (Notebooks, Journals, Bookmarks, Greeting Cards); "Popular in <genre>" row of 4 products. Build the section as a data-driven component so the layout can change without touching data code. Use admin-uploaded category thumbnails or graceful typographic tiles; do not carry gray letter-circle placeholders into production. Names, order, descriptions and counts come from admin-managed category records.
 
 ### Category listing `/category/[slug]` (spec only)

@@ -38,7 +38,7 @@ async function FeaturedProducts({
         })
       : null;
   return (
-    <div className="product-grid">
+    <div className="product-grid home-product-grid">
       {[...result.products, ...(remaining?.products ?? [])].map((product) => (
         <ProductCard
           key={product.id}
@@ -68,9 +68,9 @@ export default async function HomePage() {
     authors.map((author) => [author.id, author.name]),
   );
   return (
-    <div>
+    <div className="storefront-home">
       {!mainHero && (
-        <header className="container-shell content-section form-stack">
+        <header className="container-shell storefront-shell content-section form-stack">
           <p className="eyebrow">Books & stationery</p>
           <h1>{store?.businessName || "Goody Verse"}</h1>
           {store?.tagline && <p className="lead">{store.tagline}</p>}
@@ -97,8 +97,16 @@ export default async function HomePage() {
             }
             aria-label={section.title || section.type}
           >
-            <div className="container-shell form-stack">
-              <div className={image ? "home-feature" : "form-stack"}>
+            <div className="container-shell storefront-shell form-stack">
+              <div
+                className={
+                  section.type === "hero" || section.type === "editorial"
+                    ? image
+                      ? "home-feature"
+                      : "form-stack"
+                    : "section-heading"
+                }
+              >
                 <div className="form-stack">
                   {section.eyebrow && (
                     <p className="eyebrow">{section.eyebrow}</p>
@@ -112,30 +120,48 @@ export default async function HomePage() {
                       id: item.mediaAssetId,
                     }))}
                   />
-                  {section.ctaHref && section.ctaLabel && (
-                    <div>
-                      <Link
-                        prefetch={false}
-                        className="button"
-                        href={section.ctaHref}
-                      >
-                        {section.ctaLabel}
-                      </Link>
-                    </div>
-                  )}
-                  {section.secondaryCtaHref && section.secondaryCtaLabel && (
-                    <div>
-                      <Link
-                        prefetch={false}
-                        className="button"
-                        data-variant="outline"
-                        href={section.secondaryCtaHref}
-                      >
-                        {section.secondaryCtaLabel}
-                      </Link>
+                  {(section.type === "hero" ||
+                    section.type === "editorial") && (
+                    <div className="row hero-actions">
+                      {section.ctaHref && section.ctaLabel && (
+                        <div>
+                          <Link
+                            prefetch={false}
+                            className="button"
+                            href={section.ctaHref}
+                          >
+                            {section.ctaLabel}
+                          </Link>
+                        </div>
+                      )}
+                      {section.secondaryCtaHref &&
+                        section.secondaryCtaLabel && (
+                          <div>
+                            <Link
+                              prefetch={false}
+                              className="button"
+                              data-variant="outline"
+                              href={section.secondaryCtaHref}
+                            >
+                              {section.secondaryCtaLabel}
+                            </Link>
+                          </div>
+                        )}
                     </div>
                   )}
                 </div>
+                {section.type !== "hero" &&
+                  section.type !== "editorial" &&
+                  section.ctaHref &&
+                  section.ctaLabel && (
+                    <Link
+                      prefetch={false}
+                      className="section-action"
+                      href={section.ctaHref}
+                    >
+                      {section.ctaLabel} <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
                 {image && (
                   <ImageWithFallback
                     src={"/api/media/" + image.mediaAssetId + "?rendition=1200"}
@@ -151,7 +177,7 @@ export default async function HomePage() {
                 <FeaturedProducts section={section} authors={authorNames} />
               )}
               {section.type === "categories" && (
-                <div className="directory-grid">
+                <div className="directory-grid home-directory-grid">
                   {section.categoryIds.flatMap((id) => {
                     const category = categories.find((item) => item.id === id);
                     if (!category) return [];
@@ -159,7 +185,7 @@ export default async function HomePage() {
                       (item) => item.mediaAssetId === category.imageMediaId,
                     );
                     return [
-                      <article className="editor-card" key={id}>
+                      <article className="directory-card" key={id}>
                         {picture && (
                           <ImageWithFallback
                             src={
@@ -188,7 +214,7 @@ export default async function HomePage() {
                 </div>
               )}
               {section.type === "collections" && (
-                <div className="directory-grid">
+                <div className="directory-grid home-directory-grid">
                   {section.collectionIds.flatMap((id) => {
                     const collection = collections.find(
                       (item) => item.id === id,
@@ -198,7 +224,7 @@ export default async function HomePage() {
                       (item) => item.mediaAssetId === collection.imageMediaId,
                     );
                     return [
-                      <article className="editor-card" key={id}>
+                      <article className="directory-card" key={id}>
                         {picture && (
                           <ImageWithFallback
                             src={
@@ -239,7 +265,7 @@ export default async function HomePage() {
         return [
           <section
             key={banner.id}
-            className="container-shell content-section form-stack"
+            className="container-shell storefront-shell content-section form-stack"
           >
             <h2>{banner.title}</h2>
             {banner.text && <p>{banner.text}</p>}

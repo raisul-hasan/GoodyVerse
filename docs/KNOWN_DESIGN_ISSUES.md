@@ -1,6 +1,9 @@
 # KNOWN DESIGN ISSUES (fix these; do not copy them from the screenshots)
 
-The screenshots in `design/reference/` are the visual reference, but they contain the problems below. The owner has **selected a starter redesign**: Paper & Pine (warm ivory/forest green/ink, Fraunces + DM Sans) instead of the charcoal screenshots, changeable later per client request. Category layout should be refreshed. All real imagery/content comes from admin-managed database/storage.
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+
+
+The screenshots in `design/reference/` are the visual reference, but they contain the problems below. The owner selected screenshot charcoal on 2026-12-04 and separately approved implementation on 2026-12-05. Retain Paper & Pine as an alternate, with unchanged Fraunces + DM Sans fonts. Category layout should be refreshed. All real imagery/content comes from admin-managed database/storage.
 
 | # | Where | Problem | Required behavior |
 |---|---|---|---|
@@ -20,7 +23,7 @@ The screenshots in `design/reference/` are the visual reference, but they contai
 | 14 | Missing pages | Checkout, order confirmation, order detail, search, forgot/reset password, collection detail, category listing, addresses, account details, static pages, 404, emails, invoice, admin. | Specified in docs/06-pages-spec.md. |
 
 ## Additional required fixes after the 2026-11-23 revision
-15. **Whole visual system:** the original near-black design is a layout reference only; use the Paper & Pine theme from `05-design-system.md` and accessible serif/sans pairing.
+15. **Whole visual system:** match the near-black design composition using the approved charcoal preset (Paper & Pine remains an alternate) from `05-design-system.md` and accessible serif/sans pairing.
 16. **Content creation:** no data entry by SQL/fixture edits or mandatory CSV. Admin creates catalog, book metadata, images, categories, homepage and pages via protected forms; publishes to DB-backed storefront.
 17. **Admin security:** original `staff can manage products` assumption is superseded: only admin may create/edit/publish products, images, public content and stock adjustments; staff gets explicit order-only delegation.
 18. **Motion:** remove any perpetual decorative floating, repetitive card reveals, flashing countdowns and unnecessary checkout transitions; apply motion only where meaningful, respecting reduced motion.

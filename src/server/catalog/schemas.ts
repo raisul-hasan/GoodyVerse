@@ -303,6 +303,12 @@ export const publicCatalogSchema = z
       });
   });
 
+export const publicCatalogCountSchema = z.strictObject({
+  categoryId: entityIdSchema.optional(),
+  ids: z.array(entityIdSchema).max(200).optional(),
+  type: productTypeSchema.optional(),
+});
+
 export class CatalogError extends Error {}
 export class EditConflictError extends CatalogError {
   constructor() {

@@ -1,5 +1,8 @@
 # 13. Admin operating guide (owner-facing acceptance walkthrough)
 
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+
+
 ## Working local app ? 2026-12-04
 
 This section describes the implemented working-app batch and supersedes older readiness notes below. This is a development catalog, and online ordering is unavailable.
@@ -90,3 +93,11 @@ Check status Published, scheduled date, active category, variant sellability, im
 - All price, shipping, discount and payment changes should be visibly confirmed and audited.
 - Do not upload copyrighted or inaccurate product pictures; use shop-owned or licensed images.
 - The customer site may read published data, but neither guests, customers nor staff without admin permissions can create or publish store content.
+
+## Charcoal storefront correction
+
+Homepage editor supports Section eyebrow, Button label/destination and Secondary button label/destination. Save Draft, private Preview and Publish remain separate. A secondary action needs both fields before publication. For product/category/collection sections the primary action is the aligned View-all link. Older saved sections read safely with empty new fields; no existing revision is rewritten.
+
+`/sale` shows only real reductions on published active options. It has no campaign timer, coupon or payment behavior. Categories and collections show actual current published product counts. Enter all real photos, copy, menus and contact details through admin; no sample records are created in the development shop by this correction.
+
+Client theme changes use the approved developer-controlled selector in `src/config/themes.ts`; they are not an admin control. Missing cart/customer/checkout/reviews/newsletter features remain listed in `docs/storefront-feature-map.md`.

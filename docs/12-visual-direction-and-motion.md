@@ -2,23 +2,23 @@
 
 This supplements `docs/05-design-system.md`; that document is the **canonical source** for exact colors, fonts and tokens. This file explains how to apply the theme creatively without bloating the interface.
 
-## A. Selected aesthetic: “Paper & Pine”
+## A. Selected aesthetic: screenshot charcoal
 
-Picture an independent literary shop: a warm ivory paper canvas, crisp charcoal ink, forest-green actions, tiny terracotta sale accents, generous margins and well-lit book covers. Visually distinctive, calm and polished. Elegant **Fraunces** headings paired with functional **DM Sans** UI. Support both books and stationery with honest imagery — never obscure the product behind animation.
+Owner override approved 2026-12-05: near-black header/footer, charcoal canvas and gray buttons follow the supplied references. Retain exact Paper & Pine as a centrally selectable alternate. Use Fraunces headings and DM Sans UI with compact storefront sizes, generous section spacing, real book covers and clear controls. Do not invent commerce or social-proof controls to fill screenshot space.
 
-**Do:** editorial large typography, varied but consistent composition, subtle card surfaces, real cover photography, 1-pixel dividers, big readable buttons, intentional white space, meaningful product details, quiet selected states, soft focus outlines.
+**Do:** reference-sized content area, restrained rules, dominant cover images, balanced two-column hero/product layouts and genuine published content.
 
-**Don't:** retain screenshot charcoal theme, scatter gradients, add neon or gold everywhere, create hover-only buying paths, animate every scroll card, add auto-playing video, show deceptive timers or fake social proof.
+**Don't:** scatter theme values, gradients or neon; create hover-only purchase paths; autoplay video; invent timers, reviews, counts or dead utility buttons.
 
 ## B. Page visual recipes
 
-- **Header:** paper background, forest-green active indicators, small wordmark, search and cart clearly visible; sticky only if measured to help navigation.
+- **Header:** alternate-section background, restrained active underlines, small wordmark, search and cart clearly visible; sticky only if measured to help navigation.
 - **Hero:** 2-column on wide screens, stacked on mobile, literary headline and calm photographic composition; a single purposeful entry sequence.
 - **Section headings:** Fraunces bold-medium with optional small uppercase DM Sans eyebrow; keep subheading short.
 - **Product grid:** dominant covers, consistent crop strategy, short title/author lines and strong legible prices; sale badge terracotta; hover image barely scales on pointer devices.
 - **Collections/categories:** admin-supplied photography with consistent card treatment and descriptive captions; categories should remain usable without images.
 - **Cart/checkout:** visually simplified: no unnecessary scroll animations, prices and total prominent, shipping steps clear, reassurance only if accurate.
-- **Admin:** clean green accent, minimal decoration, dense tables, obvious Create/Edit/Draft/Publish actions; evidence-based validation and confirmation before public changes.
+- **Admin:** shared preset colors, minimal decoration, dense tables, obvious Create/Edit/Draft/Publish actions; evidence-based validation and confirmation before public changes.
 
 ## C. Motion hierarchy (only when it helps)
 
@@ -51,7 +51,7 @@ Motion is never a substitute for text feedback or keyboard focus. Avoid page-tra
 
 1. Client specifies new primary/neutral palette and desired type personality, or asks for an options presentation. Owner approves one preset.
 2. Agent drafts a **design-token change plan**. Include before/after values, exact token and font modules touched, contrast matrix, font loading impact, screenshots for mobile/desktop and rollback. Obtain `APPROVED` (design-token changes always require explicit approval).
-3. Change **`src/styles/tokens.css`** and the centralized font definition (`src/config/fonts.ts` or agreed equivalent). No scattered class-level hex replacements. Keep semantic token names fixed.
+3. Change the selected **`src/styles/themes/`** preset and `src/config/themes.ts`, shared dimensions in `src/styles/tokens.css` if approved, and the centralized font definition (`src/config/fonts.ts` or agreed equivalent). No scattered class-level hex replacements. Keep semantic token names fixed.
 4. Test 4.5:1/3:1 contrast, errors/success/sale badges, buttons, focus, checkout, admin tables, dark photos on light surfaces and CLS/font loads.
 5. Present a preview and comparison to owner; wait for `ACCEPTED`. Previous theme remains restorable by Git.
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { brand } from "@/config/brand";
 import { MobileMenu, NavigationList } from "./mobile-menu";
-import { SearchInput } from "../ui/search-input";
+import { HeaderSearch } from "../ui/search-input";
 
 export type NavigationLink = Readonly<{
   id?: string;
@@ -20,7 +20,7 @@ export function Header({
 }) {
   return (
     <header className="site-header">
-      <div className="container-shell site-header-inner">
+      <div className="container-shell storefront-shell site-header-inner">
         <Link prefetch={false} className="wordmark" href="/">
           {businessName}
         </Link>
@@ -29,9 +29,9 @@ export function Header({
             <NavigationList items={navigation} />
           </nav>
         )}
-        <MobileMenu items={mobileNavigation} />
-        <div className="header-search">
-          <SearchInput id="header-search" />
+        <div className="header-tools">
+          <HeaderSearch />
+          <MobileMenu items={mobileNavigation} />
         </div>
       </div>
     </header>

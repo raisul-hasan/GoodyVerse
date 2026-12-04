@@ -1,10 +1,10 @@
 # Storefront feature map
 
-**Date:** 2026-12-04
+**Date:** 2026-12-05
 
 **Current correction:** `docs/plans/2026-12-04-charcoal-storefront-correction.md`, based on commit 944c262. The owner rejected the earlier visual delivery. This is a functionality/implementation map, not an acceptance claim.
 
-| Reference | Existing functional foundation | In this correction (pending verification) | Still missing / dependency |
+| Reference | Existing functional foundation | Implemented correction (owner review pending) | Still missing / dependency |
 |---|---|---|---|
 | 11 Home | Published CMS sections, curated products/categories/collections, image/text/button, announcements | Reference proportions; two-column charcoal hero; editable eyebrow/two actions; aligned section links and cards | Quality video requires real media and a separate implementation; reviews/newsletter/bestselling sections need their actual moderation, subscriber and order/reporting services. No fabricated counts/quotes |
 | 02 Shop all | Published products, title/author/ISBN search, URL filters, price/stock/sort/page/counts | Desktop sidebar/three-column grid; mobile bottom sheet; nine-result pages; compact cards, sort and numbered pagination | Add-to-cart/favorite controls need M10. Popularity needs real sales data; no fake Most popular sort |
@@ -20,15 +20,15 @@
 
 ## Shared layout
 
-- Header currently defaults to Shop/Categories/Collections and wordmark home navigation; CMS can publish custom menus. Correct its compact composition, add real Home/Sale navigation and active states, retain keyboard mobile navigation and usable search.
+- Header defaults to Home/Shop/Categories/Sale/Collections and wordmark home navigation; CMS can publish custom menus. Compact composition, active states, keyboard mobile navigation and expandable search are implemented.
 - Favorites/customer/cart utilities are not working features yet and will not be dressed up as completed buttons. Bestsellers is not sales-backed yet. Future implementation adds each utility with its actual route/service.
-- Footer currently renders published menu/contact/social data in a basic stack. Correct its grouped columns and bottom rule; unknown contacts/policies stay empty. Published About/FAQ/policy pages already use the guarded page editor.
-- Search currently submits a validated server search; instant cover suggestions are not built. This correction improves its placement/interaction while retaining the existing search behavior.
+- Footer groups published menu/contact/social data into columns with a bottom rule; unknown contacts/policies stay absent. Published About/FAQ/policy pages already use the guarded page editor.
+- Search currently submits a validated server search; instant cover suggestions are not built. The header now opens search in a focus-safe native dialog while retaining the existing validated search behavior.
 - No checkout, order confirmation/tracking, gateway, customer order area, courier, message or invoice implementation is claimed. Refer to M9-M18 in the roadmap for prerequisites.
 
 ## Theme and future requests
 
-The owner selected screenshot charcoal as the new direction and asked for later client changeability. The approved plan retains Paper & Pine as an alternate and keeps all palette/font control centralized. Implementation of these tokens still awaits the separate section 1.7 approval. A public toggle/admin theme editor is a separate optional feature.
+The owner selected screenshot charcoal as the new direction and asked for later client changeability. The approved plan retains Paper & Pine as an alternate and keeps all palette/font control centralized. The separate section 1.7 approval was explicitly granted on 2026-12-05; both central presets and the selector are implemented and verification passes; owner visual acceptance is pending. A public toggle/admin theme editor is a separate optional feature.
 
 ## Verification standard
 

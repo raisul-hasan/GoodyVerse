@@ -1,10 +1,13 @@
 # Goody Verse — AI Agent Instruction Kit (Revised 23 November 2026)
 
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+
+
 **Purpose:** instructions and reference assets for coding agents (Cursor, Claude Code, or similar) to build a real, production-quality online bookstore and stationery shop. This is **not** the website's source code; the agents will build it, one approved milestone at a time.
 
 ## What's newly decided
 
-1. **Visual preset selected — Paper & Pine.** Minimal warm-ivory background `#F8F7F2`, forest-green accent `#245340`, dark ink `#1E2923`, unobtrusive borders and warm secondary panels. Headings: **Fraunces**; body/admin: **DM Sans**. The client's eventual colors/fonts can be changed from central design tokens/font definitions — without restyling each page. Light theme by default.
+1. **Visual preset selected: charcoal**, following the owner screenshots. Near-black header/footer, charcoal canvas, gray buttons and readable light text. Retain Paper & Pine as an alternate. Fraunces headings and DM Sans UI remain centralized. Change the typed selector in `src/config/themes.ts` for future approved client requests.
 2. **Admin-first entry — no SQL/CSV to add real books.** The owner logs into `/admin`, creates product details, uploads book covers, adds variants, price and stock, previews a draft, then publishes. Admin can also manage categories, collections, home hero, banners, navigation, FAQ, policies and store info. The database stores metadata and relationships; storage holds images; the public storefront loads **published** records dynamically. Optional CSV import may exist for large catalogs but is never a requirement.
 3. **Admin-only content publishing.** Only the administrator can create/edit/publish catalog, images and site content; staff may be separately delegated narrow order-fulfillment actions. Secure server-side permission checks, 2FA, audited changes and no public admin registration.
 4. **Purposeful motion.** Responsive, compelling editorial shopping experience, with useful hover/confirmation/drawer interactions and *no* animation that distracts or slows checkout. Reduced-motion and mobile performance required.
@@ -73,7 +76,7 @@ The updated kit contains **instructions, examples and the 11 original screenshot
 
 ## M1 local application (added 28 November 2026)
 
-The ZIP status above describes the original kit. M1 adds a local technical foundation and an honest preparation screen. Shop, checkout, account and admin features are not implemented; these routes return 404. Paper & Pine tokens/fonts/components are implemented in M2, before later feature pages. This shell is not a production storefront.
+Current implementation: guarded administrator/2FA, catalog/media/inventory/collections/CMS and published storefront browsing exist. Charcoal correction is in verification. Cart, customer accounts, checkout, orders and payment are not built; see `docs/storefront-feature-map.md` and `docs/PROGRESS.md`. This remains a development preview.
 
 Use Node **22.18.0** and npm **11.6.1** (see `.node-version` and `package.json`). From the project root in PowerShell:
 

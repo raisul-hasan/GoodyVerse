@@ -17,11 +17,13 @@ export function contrastRatio(foreground: string, background: string): number {
 }
 
 export function readColorTokens(css: string): Readonly<Record<string, string>> {
-  return Object.fromEntries(
-    [...css.matchAll(/(--color-[\w-]+):\s*(#[\da-f]{6})\s*;/gi)].map(
-      (match) => [match[1], match[2]],
-    ),
-  );
+  const colors: Record<string, string> = {};
+  for (const match of css.matchAll(/(--color-[\w-]+):\s*(#[\da-f]{6})\s*;/gi)) {
+    if (Object.hasOwn(colors, match[1]))
+      throw new Error("Duplicate color token.");
+    colors[match[1]] = match[2];
+  }
+  return colors;
 }
 
 export type ContrastCheck = Readonly<{
@@ -32,6 +34,11 @@ export type ContrastCheck = Readonly<{
 
 /** Only intentional enabled-state pairs; decorative pale borders are not controls. */
 export const themeContrastChecks: readonly ContrastCheck[] = [
+  ...["button-bg", "button-hover"].map((background) => ({
+    foreground: "button-text",
+    background,
+    minimum: 4.5,
+  })),
   ...["bg", "bg-section", "surface", "surface-raised", "accent-soft"].flatMap(
     (background) =>
       ["text", "text-muted", "accent"].map((foreground) => ({

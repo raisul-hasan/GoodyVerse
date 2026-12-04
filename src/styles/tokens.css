@@ -1,21 +1,7 @@
+@import "./themes/charcoal.css";
+@import "./themes/paper-pine.css";
+
 :root {
-  color-scheme: light;
-  --color-bg: #f8f7f2;
-  --color-bg-section: #f0eee6;
-  --color-surface: #ffffff;
-  --color-surface-raised: #f3f4ee;
-  --color-border: #d1d7cd;
-  --color-text: #1e2923;
-  --color-text-muted: #526258;
-  --color-accent: #245340;
-  --color-accent-hover: #1b4333;
-  --color-accent-contrast: #ffffff;
-  --color-accent-soft: #e1ebe4;
-  --color-sale: #914630;
-  --color-success: #266443;
-  --color-warning: #8d5a15;
-  --color-danger: #a12f38;
-  --color-overlay: rgb(16 27 20 / 55%);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -59,6 +45,16 @@
   --cover-ratio: 2 / 3;
   --stationery-ratio: 1;
   --spinner-size: 1.25rem;
+  --storefront-width: 80%;
+  --type-storefront-title: clamp(2rem, 1.5rem + 1vw, 2.75rem);
+  --type-storefront-section: clamp(1.5rem, 1.25rem + 0.5vw, 2rem);
+  --type-card-title: 1.125rem;
+  --catalog-sidebar: 13rem;
+  --hero-ratio: 4 / 3;
+  --collection-ratio: 3 / 2;
+  --thumbnail-size: 5rem;
+  --icon-size: 1.25rem;
+  --radius-storefront-media: 0px;
 }
 
 @theme inline {

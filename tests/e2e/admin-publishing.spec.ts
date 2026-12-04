@@ -249,12 +249,23 @@ test("administrator creates a two-variant book and publishes its collection enti
     .getByRole("button", { name: "View image 1", exact: true })
     .click();
   await page
-    .getByLabel("Choose an edition or option", { exact: true })
-    .selectOption({ index: 1 });
+    .getByRole("group", { name: "Choose an edition or option", exact: true })
+    .getByRole("radio")
+    .nth(0)
+    .focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    page
+      .getByRole("group", { name: "Choose an edition or option", exact: true })
+      .getByRole("radio")
+      .nth(1),
+  ).toBeChecked();
   await expect(page.getByText("Tk 499.50 BDT", { exact: true })).toBeVisible();
   await page
-    .getByLabel("Choose an edition or option", { exact: true })
-    .selectOption({ index: 0 });
+    .getByRole("group", { name: "Choose an edition or option", exact: true })
+    .getByRole("radio")
+    .nth(0)
+    .check();
   await expect(page.getByText("Stock: 3", { exact: true })).toBeVisible();
   expect(
     await page.evaluate(
@@ -329,8 +340,13 @@ test("administrator creates a two-variant book and publishes its collection enti
         }),
       ).toBeVisible();
       await publicPage
-        .getByLabel("Choose an edition or option", { exact: true })
-        .selectOption({ index: 1 });
+        .getByRole("group", {
+          name: "Choose an edition or option",
+          exact: true,
+        })
+        .getByRole("radio")
+        .nth(1)
+        .check();
       await expect(
         publicPage.getByText("Tk 499.50 BDT", { exact: true }),
       ).toBeVisible();
@@ -741,8 +757,10 @@ test("administrator publishes stationery color and size variants and archives th
       publicPage.getByText("Tk 39.50 BDT", { exact: true }),
     ).toBeVisible();
     await publicPage
-      .getByLabel("Choose an edition or option", { exact: true })
-      .selectOption({ index: 1 });
+      .getByRole("group", { name: "Choose an edition or option", exact: true })
+      .getByRole("radio")
+      .nth(1)
+      .check();
     await expect(
       publicPage.getByRole("heading", { name: "Blue · A4", exact: true }),
     ).toBeVisible();

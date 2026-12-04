@@ -1,5 +1,8 @@
 # 03. Architecture and conventions
 
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+
+
 **Current working-app state, 2026-12-04 (supersedes dated status notes below):** Scoped admin catalog/media/inventory/CMS and core public Home/Shop/Search/Category/Collection/Product/editorial routes are implemented. Public reads use immutable selected revisions plus live stock/publication projections; no cross-request public cache or search provider is enabled. Publishing revalidates relevant layouts/routes; direct reads expose the current pointer without a deployment. Root/header/mobile/footer read published menu/contact content. The one-time development owner bootstrap is complete; the owner must enroll their authenticator privately. Full original milestones, commerce, fuzzy search, scheduled publication, production hosting and live services remain deferred. See the current batch report and PROGRESS for actual verification/acceptance state.
 
 **CMS routing in progress, 2026-12-02:** The protected forms/actions and published editorial slug route now exist. Unknown/unpublished single-segment slugs are checked before streaming to preserve actual HTTP 404 rather than a streamed 200. The local HTTPS wrapper terminates TLS; an internal not-found rewrite uses only the verified loopback HTTP backend (localhost/127.0.0.1, ports 3001/3101). This does not disable browser/provider TLS or change admin authorization/CSP. Keep actual application entrypoints exempt from editorial lookup when their public routes are implemented. CMS Home/navigation/store-setting public integration remains unfinished.
@@ -52,7 +55,7 @@ src/
     db/                  database client, schema, migrations, seed
   lib/                   helpers (money, dates, slugs, phone validation, rate limit)
   emails/                email templates
-  styles/                tokens.css, globals (single Paper & Pine palette source)
+  styles/                tokens.css shared dimensions, themes/ isolated charcoal and paper-pine palettes, globals
   config/                brand.ts, fonts.ts (centralized client-changeable identity)
 tests/                   unit/, integration/, e2e/
 docs/  prompts/  design/

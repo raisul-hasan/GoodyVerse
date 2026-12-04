@@ -5,6 +5,7 @@ import {
   collectionSnapshotSchema,
   slugSchema,
   publicCatalogSchema,
+  publicCatalogCountSchema,
   taxonomySnapshotSchema,
   parseCatalogInput,
 } from "./schemas";
@@ -331,6 +332,29 @@ export async function getPublishedCategories(
   database: DatabaseClient = getDatabase(),
 ) {
   return getPublishedTaxonomy("category", database);
+}
+
+/** Count current publications, never retained historical membership rows. */
+export async function getPublishedProductCount(
+  input: unknown,
+  database: DatabaseClient = getDatabase(),
+) {
+  const parsed = parseCatalogInput(publicCatalogCountSchema, input);
+  const and: Prisma.ProductWhereInput[] = [
+    snapshotCondition({ path: ["schema"], equals: 1 }),
+    { variants: { some: { isActive: true } } },
+  ];
+  if (parsed.categoryId)
+    and.push(
+      snapshotCondition({
+        path: ["categoryIds"],
+        array_contains: [parsed.categoryId],
+      }),
+    );
+  if (parsed.type)
+    and.push(snapshotCondition({ path: ["type"], equals: parsed.type }));
+  if (parsed.ids) and.push({ id: { in: parsed.ids } });
+  return database.product.count({ where: { ...publishedState(), AND: and } });
 }
 
 export async function getPublishedVariantOptions(

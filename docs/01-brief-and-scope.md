@@ -1,5 +1,8 @@
 # 01. Project brief and scope
 
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+
+
 ## The business
 **Goody Verse** is a real bookshop in Banglabazar, Dhaka, selling books and stationery (notebooks, journals, bookmarks, greeting cards). The shop holds all licenses and rights for the titles it sells. This project builds its online shop. Tagline: *Books and stationery for people who write in the margins.*
 
@@ -7,7 +10,7 @@
 Readers and gift buyers in Bangladesh, mostly on **mobile phones** and mobile data, mostly paying **Cash on Delivery**, increasingly with **bKash, Nagad and cards**. Social media (Facebook, Instagram, Messenger) is a major traffic source. Language for version 1: **English**. Currency: **BDT** (shown as `Tk`).
 
 ## Goals
-1. A calm, editorial bookshop experience using the **Paper & Pine** starter palette (warm ivory, forest green, charcoal), **Fraunces** display and **DM Sans** body; purposeful motion for clear feedback without visual noise. These are centrally changeable for the client with an approved design-token plan.
+1. A calm, editorial bookshop experience using the approved **charcoal** default and retained **Paper & Pine** alternate, **Fraunces** display and **DM Sans** body; purposeful motion for clear feedback without visual noise. These are centrally changeable for the client with an approved design-token plan.
 2. Orders that are accurate: right price, right stock, right payment, right address.
 3. **Admin-first operation:** only an authorized administrator can add or publish products, covers, book details, variants, stock, categories, collections, homepage sections, banners, images and policy pages via the admin UI. Content is stored in PostgreSQL/object storage and automatically displayed on public pages. Optional staff can only perform explicitly delegated order-fulfillment tasks.
 4. Protection from fake and abusive Cash on Delivery orders.
@@ -35,5 +38,5 @@ Bangla-language interface, a mobile app, gift cards, subscriptions, loyalty poin
 
 ## Reference material
 - `design/reference/` screenshots (11 pages). Known flaws: `docs/KNOWN_DESIGN_ISSUES.md`.
-- The **selected starting design** is Paper & Pine with Fraunces + DM Sans (see `05-design-system.md`). The client may request changes later; central theme tokens and one font module make customization straightforward. Category design may be reworked without changing catalog data.
+- The **current design direction** is screenshot charcoal with Fraunces + DM Sans; Paper & Pine is the retained alternate (see `05-design-system.md`). The client may request changes later; central theme tokens and one font module make customization straightforward. Category design may be reworked without changing catalog data.
 - **No product-entry spreadsheet or SQL is required.** The owner enters and publishes all actual catalog/media/content in admin. See `11-admin-cms-and-media.md` and `13-admin-operating-guide.md`.

@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Owner-rejected storefront design correction; approved plan, separate theme gate pending
+**Active task:** Reference-led charcoal storefront correction verified; awaiting owner visual review and ACCEPTED
 **Active branch:** feat/charcoal-storefront-correction
 **Active agent:** Codex
 **Last updated:** 2026-12-05 (Asia/Dhaka)
@@ -38,6 +38,29 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-05 - Charcoal correction verified; awaiting owner visual review
+
+- Final production build/strict type-check/lint/format pass; **161 units / 10 files**, **59 integration tests / 7 files**, **132 production browser tests (8.1m)**, **12 component workshop checks (39.6s)**. Both central presets pass **37/37 contrast pairs**. Focused corrected Chromium-desktop/Firefox-mobile layout run: **4 passed (1.1m)**. All six engine/viewport projects pass with unchanged security assertions and zero configured retries.
+- The first full run's one new Firefox fixture failure was a full-document goto racing a scheduled editor refresh. The fixture now waits for publication completion and follows Products / Add product UI links. Final full run passes that case. Secondary hero heading specificity is corrected with an explicit 32-44px assertion. No tests or rules were weakened.
+- Reference review covers final charcoal/Paper & Pine palettes, compact header, three-quarter-width inner composition, sidebar/three-column results/nine-item numbered pages, two-column hero/product/featured collection, four-column Home products, image categories grouped by type, and grouped real footer content. **24 selected final captures** explicitly wait for streamed content/fonts and image decode at 360/768/1280px. See the correction report and feature map.
+- Real development preview runs at **https://127.0.0.1:3000**, private owner sign-in at **/sign-in/admin**. Real merchant content remains empty/unseeded and must be entered through admin. Technical image/category/CMS/product fixtures exist only in the owned isolated test environment; records/assets/history are retained. No new dependency, schema change, private environment inspection, paid service, cleanup, push, merge or deployment.
+- All 67 task paths match the approved inventory; private-pattern scan found no matches in task files or 32 public JS/CSS assets. Preserve the owner's next-env.d.ts dev-import diff outside commits. Save this verified correction on feat/charcoal-storefront-correction. Original milestones stay partial/unaccepted; wait for ACCEPTED and then a confirmed next task.
+
+
+### 2026-12-05 - Charcoal correction implemented; final browser regression running
+
+- Central charcoal/Paper & Pine presets, typed selector and gray button roles implemented under the separate approval. Each palette passes 37 contrast pairs; no font/package/schema/security changes.
+- Reference-sized shell, compact active navigation/search, desktop sidebar/three columns, mobile bottom sheet, nine-card pages, numbered pagination, hero/section actions, product radio options/specifications/related reads, grouped category counts, featured collection panels and grouped footer now implemented. Real merchant content remains admin-managed and unseeded.
+- Current build/types/lint/format pass; 161 units / 10 files, 59 integration tests / 7 files and 12 component checks pass. Focused populated form-authored layout run: 2 passed (1.1m). First full run: 131 passed, one new Firefox-mobile fixture navigation failed with NS_BINDING_ABORTED during an immediate full-page goto after publication. The fixture now waits for publication completion and follows Products / Add product UI links; focused verification is running before the final full run. Do not claim completion yet.
+- Reproduced/fixed Firefox minimum grid-track overflow on a long collection title and native search Escape consumption. No check was weakened. Refreshed real development preview at https://127.0.0.1:3000; all five public entry pages read HTTP 200, charcoal, no overflow/console errors. Screenshots use isolated technical form uploads, never development merchant seeding.
+- All 67 current task paths match the approved inventory. Generic private-pattern scan found no matches in changed files or 32 public JS/CSS assets. Keep next-env.d.ts owner change excluded, original milestone statuses unaccepted/partial, and no push/deployment.
+
+
+### 2026-12-05 - Separate theme approval received
+
+- Owner explicitly replied APPROVED for the theme changes. Charcoal/Paper & Pine presets, gray buttons, centralized selector and layout tokens are now authorized under section 1.7. Continue the exact correction plan; no acceptance or additional milestone is implied.
+- Functional working step is committed as 2346aae. Visual correction and reference review remain in progress.
 
 ### 2026-12-05 - Sale reads and backward-compatible hero fields in verification
 

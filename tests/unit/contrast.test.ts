@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { contrastRatio, validateThemeContrast } from "../../src/lib/contrast";
+import {
+  contrastRatio,
+  readColorTokens,
+  validateThemeContrast,
+} from "../../src/lib/contrast";
 
 describe("WCAG contrast calculation", () => {
   it("matches known black/white and equal-color reference values", () => {
@@ -12,10 +16,13 @@ describe("WCAG contrast calculation", () => {
   it("rejects unsupported or missing token values", () => {
     expect(() => contrastRatio("inherit", "#ffffff")).toThrow();
     expect(() => validateThemeContrast(":root {}")).toThrow();
+    expect(() =>
+      readColorTokens("--color-bg: #ffffff; --color-bg: #000000;"),
+    ).toThrow("Duplicate");
   });
   it("validates the actual enabled-state theme pairs without rounded thresholds", () => {
     const css = readFileSync(
-      new URL("../../src/styles/tokens.css", import.meta.url),
+      new URL("../../src/styles/themes/paper-pine.css", import.meta.url),
       "utf8",
     );
     const checks = validateThemeContrast(css);

@@ -18,6 +18,7 @@ import {
   getPublishedVariantOptions,
   getPublishedCollectionSnapshot,
   getPublishedCollections,
+  getPublishedProductCount,
 } from "../../src/server/catalog/public";
 import {
   saveCollectionDraft,
@@ -444,6 +445,9 @@ describe("guarded draft and publication services", () => {
       database,
     );
     const live = await getPublishedCollectionBySlug(slug, database);
+    expect(
+      await getPublishedProductCount({ ids: live!.productIds }, database),
+    ).toBe(2);
     expect(live?.name).toBe(input.name);
     expect(live?.media[0].alt).toBe("Service fixture cover");
     expect(live?.media[0].focalX).toBe(50);
@@ -471,6 +475,9 @@ describe("guarded draft and publication services", () => {
       database,
     );
     expect(newer?.productIds).toEqual([a.saved.id]);
+    expect(
+      await getPublishedProductCount({ ids: newer!.productIds }, database),
+    ).toBe(1);
     expect(newer?.media[0].alt).toBe("Edited private metadata");
     expect(newer?.media[0].focalX).toBe(0);
     await archiveProduct(
@@ -486,6 +493,9 @@ describe("guarded draft and publication services", () => {
       (await getPublishedCollectionBySlug(changedInput.slug, database))
         ?.products,
     ).toEqual([]);
+    expect(
+      await getPublishedProductCount({ ids: newer!.productIds }, database),
+    ).toBe(0);
     await setCollectionPublication(
       a.sessionId,
       { ...republished, operation: "archive" },
@@ -807,6 +817,9 @@ describe("guarded draft and publication services", () => {
       ).products.map((item) => item.id),
     ).toEqual([a.saved.id]);
     const privateTitle = "private-catalog-" + randomUUID();
+    expect(
+      await getPublishedProductCount({ categoryId: a.categoryId }, database),
+    ).toBe(1);
     const privateFormat = "private-format-" + randomUUID();
     const privateSku = ("PRIVATE-" + randomUUID()).toUpperCase();
     const changed = await saveProductDraft(
@@ -860,6 +873,9 @@ describe("guarded draft and publication services", () => {
       ),
     ).toBe(false);
     const draft = await getProductDraft(a.sessionId, a.saved.id, database);
+    expect(
+      await getPublishedProductCount({ categoryId: a.categoryId }, database),
+    ).toBe(1);
     const newVariant = draft.draft.variants.find(
       (item) => item.sku === privateSku,
     )!;
