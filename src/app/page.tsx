@@ -100,6 +100,9 @@ export default async function HomePage() {
             <div className="container-shell form-stack">
               <div className={image ? "home-feature" : "form-stack"}>
                 <div className="form-stack">
+                  {section.eyebrow && (
+                    <p className="eyebrow">{section.eyebrow}</p>
+                  )}
                   {section.title && <Heading>{section.title}</Heading>}
                   {section.text && <p className="lead">{section.text}</p>}
                   <ContentBlocks
@@ -117,6 +120,18 @@ export default async function HomePage() {
                         href={section.ctaHref}
                       >
                         {section.ctaLabel}
+                      </Link>
+                    </div>
+                  )}
+                  {section.secondaryCtaHref && section.secondaryCtaLabel && (
+                    <div>
+                      <Link
+                        prefetch={false}
+                        className="button"
+                        data-variant="outline"
+                        href={section.secondaryCtaHref}
+                      >
+                        {section.secondaryCtaLabel}
                       </Link>
                     </div>
                   )}

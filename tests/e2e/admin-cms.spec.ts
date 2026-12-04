@@ -68,12 +68,21 @@ test("homepage image, copy and announcement remain private until publication and
   await enrollThroughApi(page);
   const run = randomUUID();
   const title = "Browser homepage fixture " + run;
+  const eyebrow = "Browser eyebrow fixture " + run;
+  const secondary = "Explore fixture collections " + run;
   const alt = "Browser hero fixture " + run;
   await page.goto("/admin/content/homepage");
   await page
     .getByLabel("Section key", { exact: true })
     .fill("browser-home-" + run);
   await page.getByLabel("Content title", { exact: true }).fill(title);
+  await page.getByLabel("Section eyebrow", { exact: true }).fill(eyebrow);
+  await page
+    .getByLabel("Secondary button label", { exact: true })
+    .fill(secondary);
+  await page
+    .getByLabel("Secondary button destination", { exact: true })
+    .fill("/collections");
   await page
     .getByLabel("Content summary", { exact: true })
     .fill("Published homepage copy " + run);
@@ -102,6 +111,16 @@ test("homepage image, copy and announcement remain private until publication and
   await saveContent(page);
   await expect(page).toHaveURL(/kind=homepage&edit=[0-9a-f-]{36}$/);
   const heroUrl = page.url();
+  const previewOpened = page.waitForEvent("popup");
+  await page
+    .getByRole("link", { name: "Preview saved content", exact: true })
+    .click();
+  const preview = await previewOpened;
+  await expect(preview.getByText(eyebrow, { exact: true })).toBeVisible();
+  await expect(
+    preview.getByRole("link", { name: secondary, exact: true }),
+  ).toHaveAttribute("href", "/collections");
+  await preview.close();
   const visitor = await browser.newContext({
     baseURL: "https://127.0.0.1:3100",
     ignoreHTTPSErrors: true,
@@ -123,6 +142,10 @@ test("homepage image, copy and announcement remain private until publication and
     await expect(
       publicPage.getByRole("heading", { name: title, exact: true }),
     ).toBeVisible();
+    await expect(publicPage.getByText(eyebrow, { exact: true })).toBeVisible();
+    await expect(
+      publicPage.getByRole("link", { name: secondary, exact: true }),
+    ).toHaveAttribute("href", "/collections");
     await publicPage
       .getByRole("img", { name: alt, exact: true })
       .scrollIntoViewIfNeeded();

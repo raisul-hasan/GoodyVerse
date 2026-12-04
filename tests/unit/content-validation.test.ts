@@ -5,6 +5,70 @@ import {
 } from "../../src/lib/content-blocks";
 import { formatDhakaDate, formatDhakaDateTime } from "../../src/lib/dates";
 import { isSafeLink } from "../../src/lib/links";
+import { cmsSaveSchema, cmsSnapshotSchema } from "../../src/server/cms/schemas";
+
+describe("backward-compatible homepage fields", () => {
+  const legacy = {
+    kind: "homepage",
+    version: 0,
+    key: "legacy-home",
+    type: "hero",
+    title: "Legacy title",
+    text: "Legacy copy",
+    body: [],
+    imageMediaId: null,
+    ctaLabel: "Browse",
+    ctaHref: "/shop",
+    productIds: [],
+    categoryIds: [],
+    collectionIds: [],
+    sortOrder: 0,
+  };
+  it("adds empty optional defaults without changing stored legacy input", () => {
+    const original = JSON.stringify(legacy);
+    const parsed = cmsSaveSchema.parse(legacy);
+    expect(parsed.kind === "homepage" && parsed.eyebrow).toBe("");
+    expect(parsed.kind === "homepage" && parsed.secondaryCtaLabel).toBe("");
+    expect(parsed.kind === "homepage" && parsed.secondaryCtaHref).toBeNull();
+    const { version, ...snapshot } = legacy;
+    void version;
+    expect(
+      cmsSnapshotSchema.safeParse({
+        ...snapshot,
+        schema: 1,
+        id: "d87ff786-9b43-42ed-ae23-dc17834c8805",
+        media: [],
+      }).success,
+    ).toBe(true);
+    expect(JSON.stringify(legacy)).toBe(original);
+  });
+  it("bounds the eyebrow and validates secondary destinations with the existing link policy", () => {
+    expect(
+      cmsSaveSchema.safeParse({ ...legacy, eyebrow: "x".repeat(101) }).success,
+    ).toBe(false);
+    for (const href of [
+      "javascript:alert(1)",
+      "https://unapproved.test/",
+      "//unapproved.test/",
+    ])
+      expect(
+        cmsSaveSchema.safeParse({
+          ...legacy,
+          secondaryCtaLabel: "Explore",
+          secondaryCtaHref: href,
+        }).success,
+      ).toBe(false);
+    const parsed = cmsSaveSchema.parse({
+      ...legacy,
+      eyebrow: "The collection",
+      secondaryCtaLabel: "Explore",
+      secondaryCtaHref: "/collections",
+    });
+    expect(parsed.kind === "homepage" && parsed.secondaryCtaHref).toBe(
+      "/collections",
+    );
+  });
+});
 
 describe("CMS navigation boundaries", () => {
   it.each([

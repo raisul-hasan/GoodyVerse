@@ -1000,6 +1000,17 @@ describe("guarded draft and publication services", () => {
       database,
     );
     expect(first.total).toBe(13);
+    const nine = await getPublishedProducts(
+      { ids, sort: "price-asc", pageSize: 9 },
+      database,
+    );
+    const nineNext = await getPublishedProducts(
+      { ids, sort: "price-asc", pageSize: 9, page: 2 },
+      database,
+    );
+    expect(nine.pages).toBe(2);
+    expect(nine.products.map((item) => item.id)).toEqual(expected.slice(0, 9));
+    expect(nineNext.products.map((item) => item.id)).toEqual(expected.slice(9));
     expect(first.pages).toBe(2);
     expect(first.products.map((item) => item.id)).toEqual(
       expected.slice(0, 12),
@@ -1059,6 +1070,167 @@ describe("guarded draft and publication services", () => {
     expect((await getPublishedProducts({ ids, q: name }, database)).total).toBe(
       13,
     );
+  });
+  it("lists only published discounted options, with consistent option prices, filters, stock and draft isolation", async () => {
+    const fixture = await completeDraft();
+    const before = await getProductDraft(
+      fixture.sessionId,
+      fixture.saved.id,
+      database,
+    );
+    const input = {
+      ...fixture.input,
+      version: before.version,
+      variants: [
+        { ...fixture.input.variants[0], id: before.draft.variants[0].id },
+        {
+          ...fixture.input.variants[0],
+          sku: "NO-SALE-" + randomUUID(),
+          edition: "Unreduced option",
+          format: "Hardcover",
+          price: "100",
+          compareAtPrice: null,
+        },
+        {
+          ...fixture.input.variants[0],
+          sku: "SALE-HARD-" + randomUUID(),
+          edition: "Reduced hardcover",
+          format: "Hardcover",
+          price: "499.50",
+          compareAtPrice: "600",
+        },
+        {
+          ...fixture.input.variants[0],
+          sku: "INACTIVE-SALE-" + randomUUID(),
+          edition: "Inactive option",
+          price: "1",
+          compareAtPrice: "10",
+          isActive: false,
+        },
+      ],
+    };
+    const saved = await saveProductDraft(fixture.sessionId, input, database);
+    const ids = [saved.id];
+    expect(
+      (await getPublishedProducts({ ids, onSale: true }, database)).total,
+    ).toBe(0);
+    const published = await publishProduct(fixture.sessionId, saved, database);
+    const sale = await getPublishedProducts(
+      { ids, onSale: true, pageSize: 9 },
+      database,
+    );
+    expect(sale.total).toBe(1);
+    expect(sale.pageSize).toBe(9);
+    expect(sale.products[0].fromPrice).toEqual({
+      effectivePricePoisha: 23999,
+      originalPricePoisha: 30000,
+      discountPercent: 20,
+    });
+    expect(sale.products[0].fromPriceScope).toBe("sale");
+    expect(sale.products[0].listingVariantIds).toHaveLength(2);
+    expect(sale.products[0].variants).toHaveLength(3);
+    expect(
+      (await getPublishedProductBySlug(input.slug, database))?.fromPrice
+        .effectivePricePoisha,
+    ).toBe(10000);
+    const hardcover = await getPublishedProducts(
+      {
+        ids,
+        onSale: true,
+        format: "Hardcover",
+        minPrice: "400",
+        maxPrice: "550",
+        sort: "price-asc",
+      },
+      database,
+    );
+    expect(hardcover.total).toBe(1);
+    expect(hardcover.products[0].fromPrice.effectivePricePoisha).toBe(49950);
+    expect(hardcover.products[0].listingVariantIds).toHaveLength(1);
+    expect(
+      (
+        await getPublishedProducts(
+          { ids, onSale: true, format: "Hardcover", maxPrice: "200" },
+          database,
+        )
+      ).total,
+    ).toBe(0);
+    const current = await getProductDraft(
+      fixture.sessionId,
+      saved.id,
+      database,
+    );
+    const unreduced = current.draft.variants.find(
+      (variant) => variant.edition === "Unreduced option",
+    )!;
+    await adjustInventory(
+      fixture.sessionId,
+      {
+        variantId: unreduced.id,
+        delta: 4,
+        reason: "restock",
+        note: "Unreduced integration stock",
+        submissionKey: randomUUID(),
+      },
+      database,
+    );
+    expect(
+      (
+        await getPublishedProducts(
+          { ids, onSale: true, inStock: true },
+          database,
+        )
+      ).total,
+    ).toBe(0);
+    const reduced = current.draft.variants.find(
+      (variant) => variant.edition === "Reduced hardcover",
+    )!;
+    await adjustInventory(
+      fixture.sessionId,
+      {
+        variantId: reduced.id,
+        delta: 2,
+        reason: "restock",
+        note: "Sale integration stock",
+        submissionKey: randomUUID(),
+      },
+      database,
+    );
+    expect(
+      (
+        await getPublishedProducts(
+          { ids, onSale: true, inStock: true },
+          database,
+        )
+      ).total,
+    ).toBe(1);
+    const edited = await saveProductDraft(
+      fixture.sessionId,
+      {
+        ...input,
+        version: published.version,
+        variants: input.variants.map((variant, index) => ({
+          ...variant,
+          id: current.draft.variants[index].id,
+          compareAtPrice: null,
+        })),
+      },
+      database,
+    );
+    expect(
+      (await getPublishedProducts({ ids, onSale: true }, database)).total,
+    ).toBe(1);
+    await publishProduct(fixture.sessionId, edited, database);
+    expect(
+      (await getPublishedProducts({ ids, onSale: true }, database)).total,
+    ).toBe(0);
+    expect((await getPublishedProducts({ ids }, database)).total).toBe(1);
+    await archiveProduct(
+      fixture.sessionId,
+      { id: edited.id, version: edited.version + 1 },
+      database,
+    );
+    expect((await getPublishedProducts({ ids }, database)).total).toBe(0);
   });
   it("serializes concurrent save/publication with one version claim and no draft price leak", async () => {
     const fixture = await completeDraft();

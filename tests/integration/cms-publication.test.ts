@@ -40,12 +40,15 @@ const homepageInput = (): CmsSaveInput => ({
   version: 0,
   key: "home-" + randomUUID(),
   type: "hero",
+  eyebrow: "",
   title: "Homepage integration fixture",
   text: "Published hero fixture",
   body: [],
   imageMediaId: null,
   ctaLabel: "Browse",
   ctaHref: "/shop",
+  secondaryCtaLabel: "",
+  secondaryCtaHref: null,
   productIds: [],
   categoryIds: [],
   collectionIds: [],
@@ -251,6 +254,140 @@ describe("guarded CMS publication", () => {
     expect(
       await database.auditLog.count({ where: { entityId: saved.id } }),
     ).toBe(5);
+  });
+  it("reads legacy homepage revisions unchanged and publishes new eyebrow/secondary action fields through guarded revisions", async () => {
+    const fixture = await createAssuredFixture();
+    const base = homepageInput();
+    if (base.kind !== "homepage") throw new Error("Fixture kind");
+    const {
+      version,
+      eyebrow,
+      secondaryCtaLabel,
+      secondaryCtaHref,
+      ...oldFields
+    } = base;
+    void version;
+    void eyebrow;
+    void secondaryCtaLabel;
+    void secondaryCtaHref;
+    const row = await database.homepageSection.create({
+      data: {
+        key: base.key,
+        type: "hero",
+        version: 1,
+        createdById: fixture.actor.id,
+        updatedById: fixture.actor.id,
+      },
+    });
+    const legacy = { ...oldFields, schema: 1, id: row.id, media: [] };
+    const snapshot = await database.publicationSnapshot.create({
+      data: {
+        homepageSectionId: row.id,
+        createdById: fixture.actor.id,
+        revision: 1,
+        data: legacy,
+      },
+    });
+    const identity = { kind: "homepage", id: row.id };
+    const loaded = await getCmsDraft(fixture.session.id, identity, database);
+    expect(loaded.draft.kind === "homepage" && loaded.draft.eyebrow).toBe("");
+    expect(
+      loaded.draft.kind === "homepage" && loaded.draft.secondaryCtaHref,
+    ).toBeNull();
+    const saved = await saveCmsDraft(
+      fixture.session.id,
+      {
+        ...base,
+        id: row.id,
+        version: 1,
+        eyebrow: "Private eyebrow",
+        secondaryCtaLabel: "Explore collections",
+        secondaryCtaHref: "/collections",
+      },
+      database,
+    );
+    expect(
+      (await getPublishedHomepage(database)).some((item) => item.id === row.id),
+    ).toBe(false);
+    const preview = await getCmsPreview(fixture.session.id, identity, database);
+    expect(
+      preview.draft.kind === "homepage" && preview.draft.secondaryCtaHref,
+    ).toBe("/collections");
+    const published = await setCmsPublication(
+      fixture.session.id,
+      { ...saved, operation: "publish" },
+      database,
+    );
+    const live = (await getPublishedHomepage(database)).find(
+      (item) => item.id === row.id,
+    );
+    expect(live?.eyebrow).toBe("Private eyebrow");
+    expect(live?.secondaryCtaLabel).toBe("Explore collections");
+    expect(
+      (
+        await database.publicationSnapshot.findUniqueOrThrow({
+          where: { id: snapshot.id },
+        })
+      ).data,
+    ).toEqual(legacy);
+    const edited = await saveCmsDraft(
+      fixture.session.id,
+      {
+        ...base,
+        id: row.id,
+        version: published.version,
+        eyebrow: "New private eyebrow",
+        secondaryCtaLabel: "Private link",
+        secondaryCtaHref: "/shop",
+      },
+      database,
+    );
+    expect(
+      (await getPublishedHomepage(database)).find((item) => item.id === row.id)
+        ?.secondaryCtaHref,
+    ).toBe("/collections");
+    await database.user.update({
+      where: { id: fixture.actor.id },
+      data: { role: "staff" },
+    });
+    await expect(
+      setCmsPublication(
+        fixture.session.id,
+        { ...edited, operation: "publish" },
+        database,
+      ),
+    ).rejects.toThrow("You do not have permission to perform this action.");
+  });
+  it("rejects an unpaired secondary action without adding a publication revision or audit", async () => {
+    const fixture = await createAssuredFixture();
+    for (const secondary of [
+      { secondaryCtaLabel: "Explore", secondaryCtaHref: null },
+      { secondaryCtaLabel: "", secondaryCtaHref: "/collections" },
+    ]) {
+      const saved = await saveCmsDraft(
+        fixture.session.id,
+        { ...homepageInput(), ...secondary },
+        database,
+      );
+      const audits = await database.auditLog.count({
+        where: { entityId: saved.id },
+      });
+      await expect(
+        setCmsPublication(
+          fixture.session.id,
+          { ...saved, operation: "publish" },
+          database,
+        ),
+      ).rejects.toThrow("secondary button label");
+      expect(
+        await database.publicationSnapshot.count({
+          where: { homepageSectionId: saved.id },
+        }),
+      ).toBe(1);
+      expect(
+        await database.auditLog.count({ where: { entityId: saved.id } }),
+      ).toBe(audits);
+    }
   });
   it("freezes homepage ordering and cover/body metadata while edits remain private", async () => {
     const fixture = await createAssuredFixture();

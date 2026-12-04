@@ -1,0 +1,35 @@
+# Storefront feature map
+
+**Date:** 2026-12-04
+
+**Current correction:** `docs/plans/2026-12-04-charcoal-storefront-correction.md`, based on commit 944c262. The owner rejected the earlier visual delivery. This is a functionality/implementation map, not an acceptance claim.
+
+| Reference | Existing functional foundation | In this correction (pending verification) | Still missing / dependency |
+|---|---|---|---|
+| 11 Home | Published CMS sections, curated products/categories/collections, image/text/button, announcements | Reference proportions; two-column charcoal hero; editable eyebrow/two actions; aligned section links and cards | Quality video requires real media and a separate implementation; reviews/newsletter/bestselling sections need their actual moderation, subscriber and order/reporting services. No fabricated counts/quotes |
+| 02 Shop all | Published products, title/author/ISBN search, URL filters, price/stock/sort/page/counts | Desktop sidebar/three-column grid; mobile bottom sheet; nine-result pages; compact cards, sort and numbered pagination | Add-to-cart/favorite controls need M10. Popularity needs real sales data; no fake Most popular sort |
+| 01 Product | Saved/published metadata, author, real variants/price/stock, gallery/specifications/description | Left image/right product hierarchy; keyboard option cards and related published products | Quantity/cart/Buy now/wishlist require M10-M12; delivery promises require confirmed business rules; reviews/Q&A/video require their real content/services |
+| 03 Category | Published taxonomy, images and filtered product listings | Books/Stationery groups, live published-product counts, reference-style tiles | Sales-based popular picks await reporting. Taxonomy values come from admin, not screenshot sample names |
+| 05 Collections | Guarded save/preview/publish/archive, images/story/ordered membership, public browsing | Featured split-panel collection and smaller cards with real visible-product counts | No fake counts or production collection copy; owner enters actual content through admin |
+| 04 Sale | Existing integer-poisha price entry and published compare-at values | Real `/sale` listing of active published discounted options, correct display price/count/filtering | Campaigns/coupons/gifts/countdowns need M9/M17 and confirmed rules. No invented deadline or percentage |
+| 06 Bestsellers | No completed order/reporting subsystem | Clearly documented as missing; no invented leaderboard/menu promise | Real order aggregation and agreed books/stationery/time-window rules; M11/M17 and owner inputs |
+| 07 Favorites | Not built | No fake saved-items count or dead favorite control | M10 guest/account lists, stock/price revalidation and optional sharing |
+| 08 Cart | Not built | No fake cart badge, quantity, subtotal or checkout control | M10 cart plus M9/M11 server pricing/order/stock services |
+| 09 Customer sign-in/register | Admin-only credentials/2FA exists at `/sign-in/admin` | Customer account utilities must not redirect to administrator login | M4 customer onboarding/recovery/verification; social/email/SMS need approved services and policies |
+| 10 My account | Not built | No fake order/history/profile dashboard | M15 owner-scoped order/address/profile/return flows, depending on customer auth and orders |
+
+## Shared layout
+
+- Header currently defaults to Shop/Categories/Collections and wordmark home navigation; CMS can publish custom menus. Correct its compact composition, add real Home/Sale navigation and active states, retain keyboard mobile navigation and usable search.
+- Favorites/customer/cart utilities are not working features yet and will not be dressed up as completed buttons. Bestsellers is not sales-backed yet. Future implementation adds each utility with its actual route/service.
+- Footer currently renders published menu/contact/social data in a basic stack. Correct its grouped columns and bottom rule; unknown contacts/policies stay empty. Published About/FAQ/policy pages already use the guarded page editor.
+- Search currently submits a validated server search; instant cover suggestions are not built. This correction improves its placement/interaction while retaining the existing search behavior.
+- No checkout, order confirmation/tracking, gateway, customer order area, courier, message or invoice implementation is claimed. Refer to M9-M18 in the roadmap for prerequisites.
+
+## Theme and future requests
+
+The owner selected screenshot charcoal as the new direction and asked for later client changeability. The approved plan retains Paper & Pine as an alternate and keeps all palette/font control centralized. Implementation of these tokens still awaits the separate section 1.7 approval. A public toggle/admin theme editor is a separate optional feature.
+
+## Verification standard
+
+Functional test totals alone do not establish visual quality. Review the matching reference and actual populated/empty page captures at consistent viewports, explicitly checking typography, spacing, colors, imagery/content and interactions. Owner acceptance remains required. Real merchant records are created only through admin, never by seeding sample screenshot content into the development shop.

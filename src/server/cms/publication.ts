@@ -59,6 +59,13 @@ export async function setCmsPublication(
         throw new CatalogError(
           "Enter both a button label and its destination, or leave both empty.",
         );
+      if (
+        draft.kind === "homepage" &&
+        Boolean(draft.secondaryCtaLabel) !== Boolean(draft.secondaryCtaHref)
+      )
+        throw new CatalogError(
+          "Enter both a secondary button label and its destination, or leave both empty.",
+        );
       await validateCmsReferences(transaction, draft, true);
       snapshot = await recordCmsRevision(
         transaction,

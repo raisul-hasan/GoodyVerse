@@ -63,6 +63,9 @@ export default async function ContentPreviewPage({
     return (
       <section className="form-stack">
         <p className="eyebrow">Private saved content preview</p>
+        {draft.kind === "homepage" && draft.eyebrow && (
+          <p className="eyebrow">{draft.eyebrow}</p>
+        )}
         <h1>{title || "Untitled saved draft"}</h1>
         <p>
           Saved version {version}. Only an assured administrator can view this
@@ -99,6 +102,16 @@ export default async function ContentPreviewPage({
             {draft.ctaHref && (
               <Link className="button" href={draft.ctaHref}>
                 {draft.ctaLabel}
+              </Link>
+            )}
+            {draft.secondaryCtaHref && (
+              <Link
+                prefetch={false}
+                className="button"
+                data-variant="outline"
+                href={draft.secondaryCtaHref}
+              >
+                {draft.secondaryCtaLabel}
               </Link>
             )}
             <ol>

@@ -1,9 +1,9 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Working-app batch verified; awaiting owner manual review and ACCEPTED
-**Active branch:** feat/working-app
+**Active task:** Owner-rejected storefront design correction; approved plan, separate theme gate pending
+**Active branch:** feat/charcoal-storefront-correction
 **Active agent:** Codex
-**Last updated:** 2026-12-04 (Asia/Dhaka)
+**Last updated:** 2026-12-05 (Asia/Dhaka)
 
 The milestone table preserves earlier M0 history and the owner's M1 acceptance on 2026-11-28. The owner explicitly approved the combined working-app plan and separately approved all four setup permissions in section 14. It has four tested checkpoints and one final batch sign-off; original milestone coverage remains partial until verified. Verify the zero-cost cloud quote, organization selection and private setup inputs before their affected operations.
 
@@ -38,6 +38,19 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-05 - Sale reads and backward-compatible hero fields in verification
+
+- Approved non-theme work adds nine-result listing support and a genuine published-active compare-at Sale query. The displayed price, format filters, stock and price sorting use the same eligible sale options; ordinary product detail retains all active options. The sole pricing calculation is unchanged. Real DB tests cover private discounts, inactive options, option price consistency, restocks, republication and archive.
+- Added CMS eyebrow/secondary-action fields with legacy defaults and immutable old revision tests. Guarded editor/private preview/public publication preserves existing permission/audit boundaries; incomplete secondary actions cannot publish.
+- Current strict build/types/lint/format pass; **158 units / 9 files** and **59 DB tests / 7 files** pass. Focused Chromium-desktop/Firefox-mobile/WebKit-mobile checks: **6 passed (1.3m)**, including real Sale price display and two-action private/public hero flow. One test initially guessed the wrong exact denial wording; corrected to the existing guard message without weakening the check.
+- The separate theme-token gate is still pending; palette/selector/preset files remain unchanged/uncreated. The actual charcoal visual correction and final reference comparison are not complete. See the new interim correction report and feature map; do not ask for ACCEPTED yet.
+
+### 2026-12-04 - Reference-led storefront correction started
+
+- The owner rejected the previous visual presentation; working-app functionality/testing is not visual acceptance. They selected screenshot charcoal and later client-requested changeability, then approved `docs/plans/2026-12-04-charcoal-storefront-correction.md`. Created feat/charcoal-storefront-correction from 944c262. Preserve the owner's generated next-env.d.ts change.
+- Separate theme approval under AGENTS section 1.7 is pending in the explicit question. Do not change/create theme tokens/presets/selector until that response arrives. Proceed with the approved feature inventory, catalog read corrections and backward-compatible CMS work meanwhile. No new dependencies, production data, schema/security changes or deployment.
+- Scope: existing storefront composition, reusable charcoal/Paper & Pine presets, CMS hero fields, published counts, nine-item listing and truthful compare-at Sale view. All missing commerce/customer/marketing features remain listed rather than represented by fake controls. The previous batch and original partial milestones are not Accepted.
 
 ### 2026-12-04 ? Working-app batch verified; awaiting owner acceptance
 

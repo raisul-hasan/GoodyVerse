@@ -55,6 +55,7 @@ export async function proxy(request: NextRequest) {
   const applicationEntrypoints = new Set([
     "admin",
     "shop",
+    "sale",
     "search",
     "category",
     "collections",

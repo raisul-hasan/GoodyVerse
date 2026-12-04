@@ -446,12 +446,15 @@ export function newCmsInput(kind: CmsKind): CmsSaveInput {
         version: 0,
         key: "",
         type: "hero",
+        eyebrow: "",
         title: "",
         text: "",
         body: [],
         imageMediaId: null,
         ctaLabel: "",
         ctaHref: null,
+        secondaryCtaLabel: "",
+        secondaryCtaHref: null,
         productIds: [],
         categoryIds: [],
         collectionIds: [],
@@ -686,6 +689,16 @@ export function CmsEditor({
           <>
             {draft.kind === "homepage" && (
               <>
+                <FormField id={prefix + "-eyebrow"} label="Section eyebrow">
+                  <Input
+                    id={prefix + "-eyebrow"}
+                    value={draft.eyebrow}
+                    maxLength={100}
+                    onChange={(event) =>
+                      update({ ...draft, eyebrow: event.target.value })
+                    }
+                  />
+                </FormField>
                 <FormField
                   id={prefix + "-key"}
                   label="Section key"
@@ -839,6 +852,35 @@ export function CmsEditor({
                     value={draft.ctaHref ?? ""}
                     onChange={(event) =>
                       update({ ...draft, ctaHref: event.target.value })
+                    }
+                  />
+                </FormField>
+                <FormField
+                  id={prefix + "-secondary-label"}
+                  label="Secondary button label"
+                >
+                  <Input
+                    id={prefix + "-secondary-label"}
+                    value={draft.secondaryCtaLabel}
+                    maxLength={100}
+                    onChange={(event) =>
+                      update({
+                        ...draft,
+                        secondaryCtaLabel: event.target.value,
+                      })
+                    }
+                  />
+                </FormField>
+                <FormField
+                  id={prefix + "-secondary-href"}
+                  label="Secondary button destination"
+                >
+                  <Input
+                    id={prefix + "-secondary-href"}
+                    value={draft.secondaryCtaHref ?? ""}
+                    maxLength={2048}
+                    onChange={(event) =>
+                      update({ ...draft, secondaryCtaHref: event.target.value })
                     }
                   />
                 </FormField>

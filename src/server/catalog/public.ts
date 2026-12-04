@@ -49,7 +49,8 @@ const publicProductSelect = {
 type PublishedRow = Prisma.ProductGetPayload<{
   select: typeof publicProductSelect;
 }>;
-function productFromRow(product: PublishedRow) {
+type SaleOptionFilter = { format?: string; color?: string; size?: string };
+function productFromRow(product: PublishedRow, saleOptions?: SaleOptionFilter) {
   const parsed = productSnapshotSchema.safeParse(
     product.publishedSnapshot?.data,
   );
@@ -73,7 +74,17 @@ function productFromRow(product: PublishedRow) {
       stock: stocks.get(variant.id)!,
     }));
   if (!variants.length) return null;
-  const lowest = variants.reduce((selected, variant) =>
+  const priced = saleOptions
+    ? variants.filter(
+        (variant) =>
+          variant.originalPricePoisha !== null &&
+          (!saleOptions.format || variant.format === saleOptions.format) &&
+          (!saleOptions.color || variant.color === saleOptions.color) &&
+          (!saleOptions.size || variant.size === saleOptions.size),
+      )
+    : variants;
+  if (!priced.length) return null;
+  const lowest = priced.reduce((selected, variant) =>
     variant.effectivePricePoisha < selected.effectivePricePoisha
       ? variant
       : selected,
@@ -81,6 +92,8 @@ function productFromRow(product: PublishedRow) {
   return {
     ...parsed.data,
     variants,
+    fromPriceScope: saleOptions ? ("sale" as const) : ("all" as const),
+    listingVariantIds: priced.map((variant) => variant.id),
     fromPrice: {
       effectivePricePoisha: lowest.effectivePricePoisha,
       originalPricePoisha: lowest.originalPricePoisha,
@@ -93,9 +106,20 @@ export async function getPublishedProducts(
   database: DatabaseClient = getDatabase(),
 ) {
   const parsed = parseCatalogInput(publicCatalogSchema, input);
+  const variantScope: Prisma.VariantWhereInput = {
+    isActive: true,
+    ...(parsed.onSale
+      ? {
+          compareAtPricePoisha: { gt: database.variant.fields.pricePoisha },
+          ...(parsed.format ? { format: parsed.format } : {}),
+          ...(parsed.color ? { color: parsed.color } : {}),
+          ...(parsed.size ? { size: parsed.size } : {}),
+        }
+      : {}),
+  };
   const and: Prisma.ProductWhereInput[] = [
     snapshotCondition({ path: ["schema"], equals: 1 }),
-    { variants: { some: { isActive: true } } },
+    { variants: { some: variantScope } },
   ];
   if (parsed.ids) and.push({ id: { in: parsed.ids } });
   if (parsed.type)
@@ -134,20 +158,20 @@ export async function getPublishedProducts(
   if (parsed.inStock)
     and.push({
       variants: {
-        some: { isActive: true, availability: "in_stock", stock: { gt: 0 } },
+        some: { ...variantScope, availability: "in_stock", stock: { gt: 0 } },
       },
     });
   // Filter the product's displayed "from" price, rather than matching a costly alternative edition.
   if (parsed.minPrice !== undefined)
     and.push({
       variants: {
-        none: { isActive: true, pricePoisha: { lt: parsed.minPrice } },
+        none: { ...variantScope, pricePoisha: { lt: parsed.minPrice } },
       },
     });
   if (parsed.maxPrice !== undefined)
     and.push({
       variants: {
-        some: { isActive: true, pricePoisha: { lte: parsed.maxPrice } },
+        some: { ...variantScope, pricePoisha: { lte: parsed.maxPrice } },
       },
     });
   return database.$transaction(
@@ -216,7 +240,7 @@ export async function getPublishedProducts(
       else {
         const grouped = await transaction.variant.groupBy({
           by: ["productId"],
-          where: { isActive: true, product: { is: where } },
+          where: { ...variantScope, product: { is: where } },
           _min: { pricePoisha: true },
           orderBy: [
             {
@@ -243,7 +267,18 @@ export async function getPublishedProducts(
       }
       return {
         products: rows
-          .map(productFromRow)
+          .map((row) =>
+            productFromRow(
+              row,
+              parsed.onSale
+                ? {
+                    format: parsed.format,
+                    color: parsed.color,
+                    size: parsed.size,
+                  }
+                : undefined,
+            ),
+          )
           .filter((product) => product !== null),
         total,
         page,

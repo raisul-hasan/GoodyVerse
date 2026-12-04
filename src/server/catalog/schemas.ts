@@ -274,13 +274,14 @@ export const publicCatalogSchema = z
     minPrice: amountSchema.optional(),
     maxPrice: amountSchema.optional(),
     inStock: z.boolean().default(false),
+    onSale: z.boolean().default(false),
     featured: z.boolean().default(false),
     sort: z
       .enum(["newest", "price-asc", "price-desc", "curated"])
       .default("newest"),
     page: z.coerce.number().int().min(1).max(100000).default(1),
     pageSize: z
-      .union([z.literal(12), z.literal(24), z.literal(48)])
+      .union([z.literal(9), z.literal(12), z.literal(24), z.literal(48)])
       .default(24),
   })
   .superRefine((value, context) => {

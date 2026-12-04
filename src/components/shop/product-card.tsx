@@ -26,7 +26,10 @@ export function ProductCard({
   const cover = product.images.find(
     (image) => image.variantId === null && image.isPrimary,
   );
-  const available = product.variants.some(
+  const options = product.variants.filter((variant) =>
+    product.listingVariantIds.includes(variant.id),
+  );
+  const available = options.some(
     (variant) => variant.availability === "in_stock" && variant.stock > 0,
   );
   return (
@@ -60,14 +63,16 @@ export function ProductCard({
           </Link>
         </h2>
         {authorName && <p className="muted">{authorName}</p>}
-        {product.variants.length > 1 && <span className="form-hint">From</span>}
+        {product.fromPriceScope === "sale" ? (
+          <span className="form-hint">Sale options from</span>
+        ) : (
+          product.variants.length > 1 && <span className="form-hint">From</span>
+        )}
         <Price {...product.fromPrice} />
         <p className="form-hint">
           {available
             ? "In-stock options"
-            : product.variants.some(
-                  (variant) => variant.availability === "pre_order",
-                )
+            : options.some((variant) => variant.availability === "pre_order")
               ? "Pre-order option"
               : "Currently out of stock"}
         </p>
@@ -96,12 +101,14 @@ export async function CatalogResults({
   categoryId,
   type,
   ids,
+  onSale = false,
 }: {
   pathname: string;
   searchParams: CatalogSearchParams;
   categoryId?: string;
   type?: "book" | "stationery";
   ids?: readonly string[];
+  onSale?: boolean;
 }) {
   const query: Record<string, string> = {};
   for (const key of filterNames) {
@@ -129,6 +136,8 @@ export async function CatalogResults({
     minPrice: query.minPrice || undefined,
     maxPrice: query.maxPrice || undefined,
     inStock: query.inStock === "1",
+    onSale,
+    pageSize: 9,
     sort: query.sort || (ids ? "curated" : "newest"),
     page: query.page || 1,
     ...(ids ? { ids: [...ids] } : {}),
@@ -154,6 +163,7 @@ export async function CatalogResults({
       fixedCategory={Boolean(categoryId)}
       fixedType={Boolean(type)}
       curated={Boolean(ids)}
+      onSale={onSale}
     />
   );
   if (!checked.success)

@@ -21,6 +21,7 @@ export function CatalogFilters({
   fixedCategory = false,
   fixedType = false,
   curated = false,
+  onSale = false,
 }: {
   pathname: string;
   query: Readonly<Record<string, string>>;
@@ -28,6 +29,7 @@ export function CatalogFilters({
   fixedCategory?: boolean;
   fixedType?: boolean;
   curated?: boolean;
+  onSale?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const prefix = useId();
@@ -136,7 +138,9 @@ export function CatalogFilters({
             </FormField>
           </div>
           <p className="form-hint">
-            Price range uses the lowest published active option.
+            {onSale
+              ? "Price range uses the lowest matching published sale option."
+              : "Price range uses the lowest published active option."}
           </p>
           <Checkbox
             label="In-stock options only"

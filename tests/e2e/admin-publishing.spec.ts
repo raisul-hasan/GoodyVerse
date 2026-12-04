@@ -146,6 +146,10 @@ test("administrator creates a two-variant book and publishes its collection enti
       .fill(index === 1 ? "239.99" : "499.50");
     if (index === 1)
       await group
+        .getByLabel("Compare-at price (Tk, optional)", { exact: true })
+        .fill("300");
+    if (index === 1)
+      await group
         .getByLabel("Availability", { exact: true })
         .selectOption("in_stock");
   }

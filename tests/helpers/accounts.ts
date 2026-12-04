@@ -141,6 +141,14 @@ export async function checkPublishedBrowsing(
   });
   await expect(card).toBeVisible();
   await expect(card).toContainText(data.author);
+  await page.goto("/sale?q=" + encodeURIComponent(data.title));
+  await expect(
+    page.getByRole("main").getByRole("heading", { name: "Sale", exact: true }),
+  ).toBeVisible();
+  await expect(card).toContainText("Sale options from");
+  await expect(card).toContainText("20% off");
+  await expect(card).toContainText("Tk 239.99 BDT");
+  await page.goto("/shop?q=" + encodeURIComponent(data.title));
   await expect(card).toContainText("Tk 239.99 BDT");
   await expect
     .poll(() =>
