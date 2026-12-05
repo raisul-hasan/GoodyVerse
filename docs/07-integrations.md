@@ -33,6 +33,8 @@ OTP rules: 6 digits, hash stored, expires in 5 minutes, max 5 attempts, resend c
 Env: `SMS_PROVIDER`, `SMS_API_KEY`, `SMS_SENDER_ID`, `SMS_MODE`.
 
 ## 3. Email
+
+**Implemented local preview, 2026-12-05:** `src/server/email` provides a typed `EmailProvider`, disabled fallback and encrypted preview adapter. `CUSTOMER_AUTH_ENABLED=false` and `AUTH_EMAIL_MODE=disabled` are safe defaults. Approved local setup generates independent `CUSTOMER_AUTH_SECRET` and `AUTH_EMAIL_PREVIEW_KEY` privately. Preview accepts only the owned HTTPS 127.0.0.1/localhost runtime on 3000 (development) or 3100 (isolated tests), with separate run directories/keys. Only current-2FA admins with `auth.preview-mail.read` can view `/admin/dev/auth-mail`; reads are audited without message contents. Verification links expire after one hour, reset links after 15 minutes; requests have a 60-second cooldown and three-request-per-15-minute per-email/purpose limit. No SMTP, queue/provider SDK, real message, account/DNS change or Supabase Auth is included. The external delivery requirements below remain M13 prerequisites.
 Owner actions: create the sending account, add the domain and the DNS records the provider gives (SPF, DKIM, DMARC), choose from and reply-to addresses.
 Implement: `EmailProvider.send()` through the queue, React Email templates (see `06-pages-spec.md` section E), plain-text versions, unsubscribe link on marketing mail, bounce/complaint handling if the provider supports it.
 Acceptance: test email lands in the inbox (not spam) in Gmail and Outlook.

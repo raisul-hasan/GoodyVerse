@@ -20,7 +20,7 @@ This section describes the implemented working-app batch and supersedes older re
 11. Open `/admin/content/pages` for About/FAQ/policies using structured paragraphs/headings/lists/links/images. Choose an unreserved slug, save/preview/publish. Public `/<slug>` uses the published SEO/copy.
 12. Save a private edit to a published record and refresh the public page: the live copy stays unchanged until **Publish**. **Archive** hides it and retains history. `/admin/audit` shows structural write events. Media metadata edits require a new saved draft and deliberate publication to change frozen public details.
 
-To restart the compiled preview later, run `npm run preview:https -- --port 3000` from `G:\GoodyVerse`. For source editing use the approved HTTPS development wrapper, `npm run dev:https`. Never publish fixture data as merchant content. Scheduling, fuzzy search, customer accounts, commerce, messages and deployment remain outside this batch. After successful private enrollment, the owner may clear the three initial bootstrap fields in their own editor; the database prevents another first-admin bootstrap.
+To restart the compiled preview later, run `npm run preview:https -- --port 3000` from `G:\GoodyVerse`. For source editing use the approved HTTPS development wrapper, `npm run dev:https`. Never publish fixture data as merchant content. Scheduling, fuzzy search, commerce, real messages and deployment remain outside this batch. The separately approved local customer core is described below. After successful private enrollment, the owner may clear the three initial bootstrap fields in their own editor; the database prevents another first-admin bootstrap.
 
 **This is the intended finished workflow, not a claim that the app is already built.** The owner should be able to run Goody Verse from the admin dashboard rather than opening the database or editing code.
 
@@ -100,4 +100,16 @@ Homepage editor supports Section eyebrow, Button label/destination and Secondary
 
 `/sale` shows only real reductions on published active options. It has no campaign timer, coupon or payment behavior. Categories and collections show actual current published product counts. Enter all real photos, copy, menus and contact details through admin; no sample records are created in the development shop by this correction.
 
-Client theme changes use the approved developer-controlled selector in `src/config/themes.ts`; they are not an admin control. Missing cart/customer/checkout/reviews/newsletter features remain listed in `docs/storefront-feature-map.md`.
+Client theme changes use the approved developer-controlled selector in `src/config/themes.ts`; they are not an admin control. Missing cart/checkout/reviews/newsletter and full customer-dashboard features remain listed in `docs/storefront-feature-map.md`.
+
+## Customer accounts (local development only)
+
+1. From `G:\GoodyVerse`, run `npm run preview:https -- --port 3000`. Customer setup is already configured privately; do not run administrator bootstrap again.
+2. Open **https://127.0.0.1:3000/sign-in**. Under **Create account**, enter a separate customer name/email and a password of 12-128 characters. Your administrator email cannot be recovered or registered through customer forms. No email leaves this computer.
+3. In another tab open **https://127.0.0.1:3000/sign-in/admin**, sign in and complete your authenticator check. If first enrollment is requested, finish it privately first.
+4. Open **https://127.0.0.1:3000/admin/dev/auth-mail** or choose **Email preview** in the admin navigation. An empty inbox is normal until an eligible message is requested. Find your verification message, open its link and explicitly click **Verify my email**. Never share the private link or capture the inbox/credentials.
+5. Return to `/sign-in`, sign in as the customer and check **https://127.0.0.1:3000/account**. It shows the actual customer identity and verified status. Desktop **Account** and mobile **Menu**, then **Your account** lead here. This is an auth landing; orders, addresses and profile editing are later work.
+6. For recovery choose **Forgot password?**, submit the customer email, then open the reset message in the same protected inbox. Set a new password; sign in again. Old customer sessions are revoked. Verification links last one hour, resets 15 minutes; wait 60 seconds before requesting another.
+7. Click the customer **Sign out**. `/account` returns to `/sign-in`, while an independent administrator session remains usable. Unverified customers cannot sign in.
+
+Customer delivery is deliberately disabled outside this owned local preview. Real email delivery/bot services, phone/social login, guest-order claiming and full M15 account pages require later approved work. There is no cleanup or automatic deletion of stored mail/account history.

@@ -76,7 +76,9 @@ The updated kit contains **instructions, examples and the 11 original screenshot
 
 ## M1 local application (added 28 November 2026)
 
-Current implementation: guarded administrator/2FA, catalog/media/inventory/collections/CMS and published storefront browsing exist. Charcoal correction is in verification. Cart, customer accounts, checkout, orders and payment are not built; see `docs/storefront-feature-map.md` and `docs/PROGRESS.md`. This remains a development preview.
+Current implementation: guarded administrator/2FA, catalog/media/inventory/collections/CMS and published storefront browsing exist. The owner accepted the charcoal correction. The separately approved M4 delivery adds local customer registration, email verification, sign-in/out, password recovery and a private account landing. Verification/reset messages are encrypted local previews, never delivered externally. Cart, checkout, orders, payments and the full customer dashboard remain unfinished; see `docs/storefront-feature-map.md` and `docs/PROGRESS.md`. This remains a development preview.
+
+For customer testing, run `npm run preview:https -- --port 3000` and open **https://127.0.0.1:3000/sign-in**. Use a separate customer email from your administrator. The administrator must sign in with 2FA before opening **https://127.0.0.1:3000/admin/dev/auth-mail** for verification/reset links. Follow the [customer walkthrough](docs/13-admin-operating-guide.md#customer-accounts-local-development-only). No real email service or Supabase Auth is enabled.
 
 Use Node **22.18.0** and npm **11.6.1** (see `.node-version` and `package.json`). From the project root in PowerShell:
 

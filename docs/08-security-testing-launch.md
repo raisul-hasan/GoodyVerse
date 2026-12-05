@@ -1,5 +1,7 @@
 # 08. Security, testing, performance, launch
 
+**Customer development checks, 2026-12-05:** M4 uses strict server schemas, customer-only signed cookies, current database guards, same-origin/signed client-address checks, shared DB limits and honeypots. Email verification/reset require explicit single-use POST proofs; fragment tokens are cleared from browser history and never returned in auth bodies. Preview envelopes are encrypted and workspace/run-owned; `/admin/dev/auth-mail` requires the exact `auth.preview-mail.read` administrator permission and current 2FA. Both customer flags default disabled and preview is local HTTPS loopback only. The newly approved customer browser spec omits secret-bearing traces and clears failed-page DOM artifacts; every assertion and existing security suite remains enabled. This is development evidence, not real inbox delivery, CAPTCHA, production Safari enforcement or launch sign-off.
+
 **Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
 
 

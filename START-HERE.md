@@ -1,5 +1,7 @@
 # GOODY VERSE — START HERE (Agent Handoff)
 
+**Current approved task, 2026-12-05:** M4 local customer accounts follow the approved [customer plan](docs/plans/2026-12-05-customer-accounts.md) and all four separate scoped approvals. Registration, verification, sign-in/out and password recovery use encrypted local email previews. Administrator access remains separate. Guest-order claiming awaits M11; external email/bot delivery awaits M13. Follow PROGRESS for review status; do not restart M0 or treat this as production readiness.
+
 **Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
 
 

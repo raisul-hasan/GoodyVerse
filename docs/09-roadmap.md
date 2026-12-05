@@ -1,5 +1,7 @@
 # 09. Roadmap — ADMIN-FIRST milestone order (2026-11-23 revision)
 
+**M4 scoped implementation, 2026-12-05:** The owner approved local customer email/password registration, explicit verification, sign-in/out, recovery and an auth-only `/account` landing under [this plan](plans/2026-12-05-customer-accounts.md), including all four sensitive actions. Original M4 remains partial: guest-order account claiming needs M11 and real email/bot delivery needs M13. The landing does not complete M15. Preserve every original milestone acceptance requirement below and wait for scoped owner acceptance before starting another task.
+
 **Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
 
 

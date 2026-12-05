@@ -178,14 +178,14 @@ Internal ignored ownership/run metadata separates development and test inboxes a
 
 ## 11. Acceptance criteria
 
-- [ ] The owner approved this plan and separately approved the scoped auth/permission, secret handling and ephemeral-proof/session consumption actions before implementation.
-- [ ] A form-created local customer can verify, sign in/out and reset a forgotten password through protected preview messages; verified status is never faked or bypassed.
-- [ ] Active/verified/current customer guards protect `/account`; registration/reset cannot create or recover an admin/staff identity or alter their credentials/sessions/2FA.
-- [ ] Single-use/expiry/concurrency/version binding, revocation, enumeration defenses, origin checks, limits and encrypted local inbox guards have actual passing tests.
-- [ ] Customer and administrator cookies/signing keys/entry points remain separate; all prior administrator and content permission/security tests pass.
-- [ ] The customer forms and working Account entry follow the accepted theme at 360/768/1280px with keyboard, loading/error/empty and reduced-motion behavior; no token/personal-data leaks in logs/bundles/artifacts.
-- [ ] Build/lint/strict types/format/both preset contrast/unit/integration/full browser/component checks pass and actual output is reported.
-- [ ] No package/schema/cloud auth/RLS/grant/paid-service change, real message, merchant seed/cleanup, push or deployment; the owner's generated-file change is preserved.
+- [x] The owner approved this plan and separately approved the scoped auth/permission, secret handling and ephemeral-proof/session consumption actions before implementation.
+- [x] A form-created local customer can verify, sign in/out and reset a forgotten password through protected preview messages; verified status is never faked or bypassed.
+- [x] Active/verified/current customer guards protect `/account`; registration/reset cannot create or recover an admin/staff identity or alter their credentials/sessions/2FA.
+- [x] Single-use/expiry/concurrency/version binding, revocation, enumeration defenses, origin checks, limits and encrypted local inbox guards have actual passing tests.
+- [x] Customer and administrator cookies/signing keys/entry points remain separate; all prior administrator and content permission/security tests pass.
+- [x] The customer forms and working Account entry follow the accepted theme at 360/768/1280px with keyboard, loading/error/empty and reduced-motion behavior; no token/personal-data leaks in logs/bundles/artifacts.
+- [x] Build/lint/strict types/format/both preset contrast/unit/integration/full browser/component checks pass and actual output is reported.
+- [x] No package/schema/cloud auth/RLS/grant/paid-service change, real message, merchant seed/cleanup, push or deployment; the owner's generated-file change is preserved.
 - [ ] Docs/report/memory show this is local M4 core coverage, not complete guest-order claiming, real email integration or M15; owner replies ACCEPTED for this scope.
 
 ## 12. Rollback
@@ -230,3 +230,7 @@ All four scoped actions explicitly approved on 2026-12-05. No package, schema, l
 - Better Auth supports the existing credential/session/email hooks and separate cookie configuration. We retain its installed account/session/password integration and add narrowly scoped application proof transactions to preserve this project's role and single-use boundaries. References checked 2026-12-05: [Email/password](https://better-auth.com/docs/authentication/email-password), [email callbacks](https://better-auth.com/docs/concepts/email), [cookie configuration](https://better-auth.com/docs/concepts/cookies), [database integration](https://better-auth.com/docs/concepts/database). Installed 1.7.28 implementation/types were inspected for signup denial, verification callbacks, cookie prefixes and transactional reset consumption rather than assuming another version's API.
 - [Supabase changelog](https://supabase.com/changelog.md) reviewed for relevant breaking changes. This plan changes no Supabase SDK/Auth/CLI/storage configuration or schema. Existing private PostgreSQL/RLS/runtime/verified-TLS boundaries are retained; a future provider-specific change needs fresh documentation and its own scope review.
 - No tests were run as an implementation claim during planning. Baseline from the accepted correction is 161 unit, 59 integration, 132 browser and 12 component tests, with 37 contrast pairs per preset. These must be rerun after implementation; they are not evidence that this unimplemented customer feature already works.
+
+## Verification handoff, 2026-12-05
+
+Implementation and scoped checks are complete. Actual final summaries: 168 unit, 67 integration, 150 browser (8.6m), 12 component (33.1s); build/lint/types/format and 37 contrast pairs per preset pass. The initial WebKit publishing RSC error passed three unchanged repeats and the final full rerun; no security/test waiver was added. See [the final report](../reports/2026-12-05-customer-accounts.md). The remaining acceptance item is owner sign-off for this local scope; original M4 guest-order and production-delivery requirements remain partial. No next task, push or deployment is authorized.

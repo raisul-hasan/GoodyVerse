@@ -1,5 +1,7 @@
 # 03. Architecture and conventions
 
+**Customer development core, 2026-12-05:** `src/server/customer-auth` owns a separate Better Auth 1.7.28 provider, independent signing key, customer cookie and strict seven-action `/api/customer-auth/[action]` gateway. The original administrator provider, cookie and 2FA remain separate. Authoritative database reads guard `/account`; fixed sessions last at most 12 hours by default or seven days with Remember me, with no refresh/cache. App-owned hashed, purpose/email/security-version-bound proofs are consumed transactionally; recovery revokes only the target customer sessions. The typed `EmailProvider` currently has disabled/encrypted local preview implementations only. Supabase Auth, external email delivery, guest-order claiming and M15 account features are not enabled.
+
 **Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
 
 
@@ -22,7 +24,7 @@
 | Database | PostgreSQL (Supabase, **Singapore region**) |
 | ORM and migrations | Prisma **or** Drizzle (agent proposes one in M1 plan; owner approves) |
 | Validation | Zod |
-| Auth | Auth.js **or** Better Auth (agent proposes one in M4 plan; owner approves) |
+| Auth | Better Auth 1.7.28, approved for the existing administrator realm and separate local M4 customer realm |
 | Email | Resend or Postmark; templates with React Email |
 | SMS | Provider adapter (see `docs/07-integrations.md`) |
 | Storage | **Supabase Storage** is the proposed starting provider, integrated with Supabase Postgres; R2 behind an adapter if later approved. Media objects in storage, metadata in Postgres. |

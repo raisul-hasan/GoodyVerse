@@ -81,3 +81,10 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 - Homepage imagery/brand photography ready to upload from admin: yes / no
 - Do you want client theme settings editable **in admin** later? Optional phase-2 feature, NOT necessary for initial development: yes / no / decide later
 - **Confirmed workflow:** administrator creates all products, descriptions, covers, prices, variants, stock movements and website content via `/admin`; publish to the DB-backed public site; no manual SQL or required CSV. This was requested by the owner on 2026-11-23.
+
+## 8. Customer development choices (approved 2026-12-05)
+
+- Owner approved the M4 customer plan and all four scoped sensitive actions. Password policy: 12-128 characters for customers; preserve administrator policy.
+- Delivery for this task: encrypted, ignored local preview inbox with current administrator 2FA; no real email/provider/domain setup or messages. Independent signing/envelope keys were generated privately without displaying values.
+- Customer verification/recovery does not grant administrator access. Use separate customer and administrator identities for manual testing.
+- Before external delivery: owner must select sender/provider/domain and bot-service policy in a later M13 plan. No values are invented or demanded for this local task. Guest-order claiming depends on M11.

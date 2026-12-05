@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** M4 customer accounts development core; plan and all four scoped sensitive actions APPROVED; implementation in progress
+**Active task:** M4 customer accounts development core verified; awaiting owner review and ACCEPTED
 **Active branch:** feat/customer-accounts
 **Active agent:** Codex
 **Last updated:** 2026-12-05 (Asia/Dhaka)
@@ -15,7 +15,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M1 | Project scaffold and tooling | Accepted | 2026-11-28 |
 | M2 | Design tokens, fonts, responsive components | Partial in working-app batch; not accepted | |
 | M3 | Database, media storage foundation, safe fixtures | Working-app foundation verified; full milestone not accepted | |
-| M4 | Customer auth core | Not started | |
+| M4 | Customer auth core | Local development core verified; awaiting scoped acceptance; full M4 remains partial (M11 guest claim/M13 delivery dependencies) | |
 | M5 | Admin identity, 2FA, permissions | Working-app checkpoint verified; development owner bootstrapped; private authenticator enrollment pending; full milestone not accepted | |
 | M6 | Admin product/catalog/media/inventory | Working-app core checkpoint verified, including collections; full milestone not accepted | |
 | M7 | Admin content/CMS and site settings | Scoped CMS forms/public integration verified; full milestone not accepted | |
@@ -39,10 +39,19 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 
 ## Task log (newest first)
 
+### 2026-12-05 - Local customer core verified; awaiting owner acceptance
+
+- Approved plan: `docs/plans/2026-12-05-customer-accounts.md`, with all four separate sensitive actions approved. Working commits: `3911b65` (customer backend) and `3b681f6` (forms/inbox/navigation and verified coverage). Separate customer registration/verification/sign-in/out/recovery, fixed sessions and auth-only account landing are implemented. The current-2FA administrator inbox shows encrypted local messages; no external mail is sent.
+- Final output: 168 units / 12 files; 67 integration tests / 8 files; 150 browser tests across all six projects (8.6m); 12 component tests (33.1s); 37/37 contrast pairs per preset. Build, lint, strict types, formatting, scope/staged-secret and public-bundle/private-file-trace scans pass. A first full run had one WebKit RSC navigation error; the unchanged publishing case passed three repeats and the final complete rerun. Original failure artifacts were retained; no assertion weakened.
+- Live HTTPS development preview: `https://127.0.0.1:3000/sign-in`. Owner verification/reset inbox: `/admin/dev/auth-mail`, accessed through independent administrator sign-in and 2FA. Customer passwords are 12-128 characters. Desktop/mobile Account links and development effect replay were checked without customer/content writes in the development project. See `docs/reports/2026-12-05-customer-accounts.md` and the operating guide for the walkthrough.
+- Private setup generated independent customer/envelope keys and preserved existing credentials/scaffold URL values. The stopped owned test PostgreSQL helper was restarted without resetting records. No new package/schema/Supabase Auth/RLS/grant/resource, real message, merchant seed, cleanup, push, merge or deployment. Preserve the owner's unstaged `next-env.d.ts` dev imports.
+- Original M4 remains partial: guest-order claiming needs M11; real mail/bot/phone/social setup remains M13. `/account` is an auth landing, not M15. Await scoped `ACCEPTED`, then a confirmed next task before further planning/implementation.
+
+
 ### 2026-12-05 - M4 customer accounts implementation authorized
 
 - Owner approved the customer-accounts plan, then explicitly approved all four section 1.7 actions. Local encrypted email preview and 12-128-character customer passwords adopted. Work on feat/customer-accounts from d40df33; preserve the owner next-env.d.ts change.
-- Backend working step: 168 units / 12 files, 64 integration tests / 8 files, strict types, lint and formatting pass. Separate customer provider/cookie, authoritative session checks, hashed single-use proof transactions, scoped recovery and encrypted preview adapter are implemented. UI, actual private setup and browser workflows remain pending. The stopped owned PostgreSQL helper was restarted without resetting its records.
+- Backend working step: 168 units / 12 files, 64 integration tests / 8 files, strict types, lint and formatting pass. Separate customer provider/cookie, authoritative session checks, hashed single-use proof transactions, scoped recovery and encrypted preview adapter are implemented. The separate customer forms, account guard and protected inbox are now implemented. Private local setup succeeded without printing values or changing existing credentials. Full browser and component verification is in progress. The stopped owned PostgreSQL helper was restarted without resetting its records.
 - No new dependency, schema, real email/provider, deployment or original milestone completion. Guest-order claim remains dependent on M11; real delivery/bot integration remains M13.
 
 

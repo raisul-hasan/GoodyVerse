@@ -15,13 +15,13 @@
 | 06 Bestsellers | No completed order/reporting subsystem | Clearly documented as missing; no invented leaderboard/menu promise | Real order aggregation and agreed books/stationery/time-window rules; M11/M17 and owner inputs |
 | 07 Favorites | Not built | No fake saved-items count or dead favorite control | M10 guest/account lists, stock/price revalidation and optional sharing |
 | 08 Cart | Not built | No fake cart badge, quantity, subtotal or checkout control | M10 cart plus M9/M11 server pricing/order/stock services |
-| 09 Customer sign-in/register | Admin-only credentials/2FA exists at `/sign-in/admin` | Customer account utilities must not redirect to administrator login | M4 customer onboarding/recovery/verification; social/email/SMS need approved services and policies |
-| 10 My account | Not built | No fake order/history/profile dashboard | M15 owner-scoped order/address/profile/return flows, depending on customer auth and orders |
+| 09 Customer sign-in/register | Local email/password registration, explicit verification, sign-in/out and recovery; separate administrator realm | Two-panel customer forms and working Account entry; encrypted local preview messages | Original M4 partial: guest-order claiming needs M11; external mail/bot/phone/social services need M13 |
+| 10 My account | Guarded M4 landing shows actual customer name/email/verified status and logout | No fake order/history/profile dashboard | Full M15 order/address/profile/return flows, depending on orders |
 
 ## Shared layout
 
 - Header defaults to Home/Shop/Categories/Sale/Collections and wordmark home navigation; CMS can publish custom menus. Compact composition, active states, keyboard mobile navigation and expandable search are implemented.
-- Favorites/customer/cart utilities are not working features yet and will not be dressed up as completed buttons. Bestsellers is not sales-backed yet. Future implementation adds each utility with its actual route/service.
+- Account works in the desktop header and mobile Menu when local customer auth is enabled. Favorites/cart utilities remain unimplemented. Bestsellers is not sales-backed yet. Future implementation adds each utility with its actual route/service.
 - Footer groups published menu/contact/social data into columns with a bottom rule; unknown contacts/policies stay absent. Published About/FAQ/policy pages already use the guarded page editor.
 - Search currently submits a validated server search; instant cover suggestions are not built. The header now opens search in a focus-safe native dialog while retaining the existing validated search behavior.
 - No checkout, order confirmation/tracking, gateway, customer order area, courier, message or invoice implementation is claimed. Refer to M9-M18 in the roadmap for prerequisites.
