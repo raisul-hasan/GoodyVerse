@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdminPage } from "@/server/auth/admin-session";
 import { getProductDraft } from "@/server/catalog/admin";
 import { getProductPreview } from "@/server/catalog/publication";
-import { priceCatalogVariant } from "@/server/pricing";
+import { price } from "@/server/pricing";
 import { VariantSelector } from "@/components/shop/variant-selector";
 import { ContentBlocks } from "@/components/shop/content-blocks";
 export default async function ProductPreviewPage({
@@ -38,7 +38,8 @@ export default async function ProductPreviewPage({
         images={draft.images}
         variants={draft.variants.map((variant) => ({
           ...variant,
-          ...priceCatalogVariant({
+          ...price({
+            kind: "catalog",
             pricePoisha: variant.pricePoisha,
             compareAtPricePoisha: variant.compareAtPricePoisha,
           }),

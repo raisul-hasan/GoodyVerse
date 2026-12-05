@@ -3,7 +3,7 @@
 **Date:** 2026-12-05 (Asia/Dhaka)
 **Milestone:** M10, with the current-price quote foundation it needs; original M9 promotions/delivery remain incomplete
 **Branch:** feat/cart-favorites, to be created from accepted customer handoff 799b96b after approval
-**Status:** Plan APPROVED on 2026-12-05; separate scoped gates in section 14 remain pending.
+**Status:** Plan and all four separate scoped actions APPROVED on 2026-12-05; implementation in progress.
 
 ## 1. Goal
 
@@ -222,10 +222,10 @@ The owner's explicit plan approval adopts the recommendations stated in the draf
 
 **Separate AGENTS section 1.7 gates, to request only after plan approval:**
 
-- [ ] Adopt the confirmed shopping quantity/pre-order/lifetime/cap/sharing policies and implement only the specified customer merge/logout/view-isolation hooks; preserve administrator auth/2FA and catalog permissions.
-- [ ] Privately read/update only `.env.example`/`.env.local` and the ignored local TLS/test/setup/shopping artifacts needed for checks, preserving all existing values; exclude bearer-token diagnostic traces only from the two new shopping specs, retaining every assertion and existing security test/trace.
-- [ ] Generate/apply only the reviewed additive five-table migration, constraints/indexes and exact new-table RLS/runtime privileges to the owned local test database and verified development project nsbxedrbzdqikjowbusp. No staging/production, old history rewrite, new public grants or reset.
-- [ ] Permit routine removal of the acting owner's cart/favorite **item rows**, source guest consumption markers and relevant cookie/share rotation/revocation required by these flows/tests. No parent/account/admin/catalog/media/history cleanup or destructive shell/Git operation.
+- [x] Adopt the confirmed shopping quantity/pre-order/lifetime/cap/sharing policies and implement only the specified customer merge/logout/view-isolation hooks; preserve administrator auth/2FA and catalog permissions.
+- [x] Privately read/update only `.env.example`/`.env.local` and the ignored local TLS/test/setup/shopping artifacts needed for checks, preserving all existing values; exclude bearer-token diagnostic traces only from the two new shopping specs, retaining every assertion and existing security test/trace.
+- [x] Generate/apply only the reviewed additive five-table migration, constraints/indexes and exact new-table RLS/runtime privileges to the owned local test database and verified development project nsbxedrbzdqikjowbusp. No staging/production, old history rewrite, new public grants or reset.
+- [x] Permit routine removal of the acting owner's cart/favorite **item rows**, source guest consumption markers and relevant cookie/share rotation/revocation required by these flows/tests. No parent/account/admin/catalog/media/history cleanup or destructive shell/Git operation.
 
 Approval of earlier tasks is not reused for these actions. No package/download, paid resource, external message, push/merge/tag or deployment approval is requested or implied here.
 
@@ -243,3 +243,46 @@ Approval of earlier tasks is not reused for these actions. No package/download, 
 - Keep the installed Prisma workflow and generate an inspectable forward diff rather than iterating unrecorded SQL on development. Prisma v7 documents schema comparison/output options and warns that create-only development migrations can still prompt for a reset on drift; this plan avoids that path. [Prisma CLI reference](https://www.prisma.io/docs/orm/v7/reference/prisma-cli-reference).
 - Private new-table RLS and least-privilege grants complement server ownership checks; no browser Supabase identity is introduced. [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security). [Changelog](https://supabase.com/changelog.md) reviewed 2026-12-05; current changes do not require changing this project's database client/Auth/Storage configuration. No Supabase project API was called during planning.
 - No implementation checks were run or claimed. The accepted baseline remains 168 unit, 67 integration, 150 browser and 12 component tests, with 37 contrast pairs per preset. That baseline is not evidence that the proposed shopping feature already works.
+
+All four scoped actions explicitly approved by the owner on 2026-12-05. No broader action is authorized.
+
+## Plan Amendment 1 - complete owner checks and database audit inventory
+
+**Status:** APPROVED - owner replied `approved` on 2026-12-05. Original four scoped approvals remain valid; resume implementation within this amendment.
+
+**Evidence:** The first migration was applied only to the owned local test database. Its guest-token regular-expression branch can yield SQL NULL for an account row with inappropriate guest-expiry metadata; PostgreSQL CHECK accepts UNKNOWN as well as TRUE. A read-only expression confirmed this. The application never supplies that invalid combination, but the database invariant must reject it independently. Separately, the full integration suite now reports 76 passes and one expected inventory assertion failure: the existing audit test still expects 31 private/RLS-protected tables, while there are now 36. The 175 unit tests, lint, strict types and formatting pass. Development remains unmigrated; no shopping flag, real content or credentials have been changed.
+
+**Exact scope addition:**
+
+- Create `prisma/migrations/20261205000001_shopping_owner_guards/migration.sql`, a second forward migration adding two strict owner-shape checks to `carts` and `wishlists`. Do not edit/reapply the already applied SQL or its checksum. Do not DROP a constraint/table, delete a row or reset a database.
+- Change the already listed `scripts/migrate-shopping.ts` to recognize five migration directories, verify the original active checksums plus both new forward migrations, and apply/verify the added guard constraints in the same approved test-then-development sequence.
+- Change the additional file `tests/integration/audit.test.ts`: update its exact application-table/RLS inventory assertion and title from 31 to 36. Keep every table protected and every other audit assertion. This is the planned table-count increase, not a disabled/weaker check.
+- Extend the already listed `tests/integration/shopping-security.test.ts` to reject account/guest metadata mismatches directly, verify both guard constraints and retain the ownership/role/permission matrix. No new package, secret, host, role, public permission or business policy.
+
+**Reviewable repair SQL** (the second table uses the identical predicate with its own constraint name):
+
+```sql
+BEGIN;
+SET search_path = goody_verse, pg_catalog;
+ALTER TABLE carts ADD CONSTRAINT cart_owner_complete CHECK (
+  (user_id IS NOT NULL AND guest_token_hash IS NULL
+   AND expires_at IS NULL AND consumed_at IS NULL AND merged_into_id IS NULL)
+  OR
+  (user_id IS NULL AND guest_token_hash IS NOT NULL
+   AND guest_token_hash ~ '^[a-f0-9]{64}$' AND expires_at IS NOT NULL)
+);
+ALTER TABLE wishlists ADD CONSTRAINT wishlist_owner_complete CHECK (
+  (user_id IS NOT NULL AND guest_token_hash IS NULL
+   AND expires_at IS NULL AND consumed_at IS NULL AND merged_into_id IS NULL)
+  OR
+  (user_id IS NULL AND guest_token_hash IS NOT NULL
+   AND guest_token_hash ~ '^[a-f0-9]{64}$' AND expires_at IS NOT NULL)
+);
+COMMIT;
+```
+
+**Verification and rollback:** Apply the second file first to isolated test PostgreSQL, assert malformed combinations are rejected, rerun all unit/integration/lint/types checks and retain records/history. Development receives the two reviewed migrations only after those pass and the existing target/checksum/TLS preflight succeeds. If validation fails, stop and retain the unchanged records; do not bypass, clean up or rewrite history. All remaining original UI/browser/report work and acceptance gates remain required.
+
+- [x] APPROVED - Amendment 1
+- [ ] APPROVED WITH CHANGES: ____
+- [ ] REJECTED

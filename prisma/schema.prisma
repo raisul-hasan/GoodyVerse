@@ -86,6 +86,8 @@ model User {
   twoFactorEnabled       Boolean                 @default(false) @map("two_factor_enabled")
   securityVersion        Int                     @default(0) @map("security_version")
   lastLoginAt            DateTime?               @map("last_login_at") @db.Timestamptz(6)
+  cart                   Cart?
+  wishlist               Wishlist?
   accounts               Account[]               @relation("Account_user")
   sessions               Session[]               @relation("Session_user")
   twoFactor              AdminTwoFactor?         @relation("AdminTwoFactor_user")
@@ -409,6 +411,7 @@ model Product {
   categories          ProductCategory[]     @relation("ProductCategory_product")
   tags                ProductTag[]          @relation("ProductTag_product")
   images              ProductImage[]        @relation("ProductImage_product")
+  wishlistItems       WishlistItem[]
   collections         CollectionProduct[]   @relation("CollectionProduct_product")
   status              PublicationState      @default(draft)
   version             Int                   @default(0)
@@ -447,8 +450,11 @@ model Variant {
   productId            String              @map("product_id") @db.Uuid
   product              Product             @relation("Variant_product", fields: [productId], references: [id], onDelete: Restrict)
   images               ProductImage[]      @relation("ProductImage_variant")
+  cartItems            CartItem[]
+  wishlistItems        WishlistItem[]
   movements            InventoryMovement[] @relation("InventoryMovement_variant")
 
+  @@unique([id, productId])
   @@index([productId, sortOrder])
   @@map("variants")
   @@schema("goody_verse")
@@ -795,5 +801,99 @@ model MediaUsage {
 
   @@unique([mediaAssetId, snapshotId, usageRole])
   @@map("media_usages")
+  @@schema("goody_verse")
+}
+
+model Cart {
+  id             String          @id @default(uuid()) @db.Uuid
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  userId         String?         @unique @map("user_id") @db.Uuid
+  user           User?           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  guestTokenHash String?         @unique @map("guest_token_hash") @db.VarChar(64)
+  expiresAt      DateTime?       @map("expires_at") @db.Timestamptz(6)
+  version        Int             @default(0)
+  consumedAt     DateTime?       @map("consumed_at") @db.Timestamptz(6)
+  mergedIntoId   String?         @map("merged_into_id") @db.Uuid
+  mergedInto     Cart?           @relation("CartMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+  mergedSources  Cart[]          @relation("CartMerge")
+  items          CartItem[]
+  operations     CartOperation[]
+
+  @@index([expiresAt])
+  @@index([mergedIntoId])
+  @@map("carts")
+  @@schema("goody_verse")
+}
+
+model CartItem {
+  id                  String   @id @default(uuid()) @db.Uuid
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  cartId              String   @map("cart_id") @db.Uuid
+  cart                Cart     @relation(fields: [cartId], references: [id], onDelete: Restrict)
+  variantId           String   @map("variant_id") @db.Uuid
+  variant             Variant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  quantity            Int
+  observedPricePoisha Int?     @map("observed_price_poisha")
+
+  @@unique([cartId, variantId])
+  @@index([variantId])
+  @@map("cart_items")
+  @@schema("goody_verse")
+}
+
+model Wishlist {
+  id             String         @id @default(uuid()) @db.Uuid
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  userId         String?        @unique @map("user_id") @db.Uuid
+  user           User?          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  guestTokenHash String?        @unique @map("guest_token_hash") @db.VarChar(64)
+  expiresAt      DateTime?      @map("expires_at") @db.Timestamptz(6)
+  version        Int            @default(0)
+  consumedAt     DateTime?      @map("consumed_at") @db.Timestamptz(6)
+  mergedIntoId   String?        @map("merged_into_id") @db.Uuid
+  mergedInto     Wishlist?      @relation("WishlistMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+  mergedSources  Wishlist[]     @relation("WishlistMerge")
+  shareTokenHash String?        @unique @map("share_token_hash") @db.VarChar(64)
+  shareExpiresAt DateTime?      @map("share_expires_at") @db.Timestamptz(6)
+  items          WishlistItem[]
+
+  @@index([expiresAt])
+  @@index([mergedIntoId])
+  @@map("wishlists")
+  @@schema("goody_verse")
+}
+
+model WishlistItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  wishlistId String   @map("wishlist_id") @db.Uuid
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Restrict)
+  productId  String   @map("product_id") @db.Uuid
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variantId  String?  @map("variant_id") @db.Uuid
+  variant    Variant? @relation(fields: [variantId, productId], references: [id, productId], onDelete: Restrict)
+
+  @@unique([wishlistId, productId])
+  @@index([productId])
+  @@index([variantId, productId])
+  @@map("wishlist_items")
+  @@schema("goody_verse")
+}
+
+model CartOperation {
+  id            String   @id @default(uuid()) @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  cartId        String   @map("cart_id") @db.Uuid
+  cart          Cart     @relation(fields: [cartId], references: [id], onDelete: Restrict)
+  requestId     String   @map("request_id") @db.Uuid
+  action        String
+  requestDigest String   @map("request_digest") @db.VarChar(64)
+  result        Json
+
+  @@unique([cartId, requestId])
+  @@map("cart_operations")
   @@schema("goody_verse")
 }

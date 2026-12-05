@@ -12,6 +12,7 @@ const environmentSchema = z
     SMS_MODE: z.literal("sandbox").default("sandbox"),
     COURIER_MODE: z.literal("sandbox").default("sandbox"),
     CUSTOMER_AUTH_ENABLED: z.enum(["true", "false"]).default("false"),
+    SHOPPING_ENABLED: z.enum(["true", "false"]).default("false"),
     AUTH_EMAIL_MODE: z.enum(["disabled", "preview"]).default("disabled"),
   })
   .superRefine((environment, context) => {
@@ -56,6 +57,22 @@ const authConfigurationSchema = z.object({
   RATE_LIMIT_PEPPER: keySchema,
 });
 export type AuthConfiguration = z.infer<typeof authConfigurationSchema>;
+
+const shoppingConfigurationSchema = authConfigurationSchema
+  .pick({ BETTER_AUTH_URL: true, RATE_LIMIT_PEPPER: true })
+  .extend({ APP_ENV: z.literal("local"), SHOPPING_ENABLED: z.literal("true") });
+export type ShoppingConfiguration = z.infer<typeof shoppingConfigurationSchema>;
+export function parseShoppingConfiguration(
+  input: Readonly<Record<string, string | undefined>>,
+): ShoppingConfiguration {
+  const result = shoppingConfigurationSchema.safeParse(input);
+  if (
+    !result.success ||
+    !["3000", "3100"].includes(new URL(result.data.BETTER_AUTH_URL).port)
+  )
+    throw new Error("Shopping is temporarily unavailable.");
+  return result.data;
+}
 
 const customerConfigurationSchema = authConfigurationSchema
   .pick({ BETTER_AUTH_URL: true, RATE_LIMIT_PEPPER: true })

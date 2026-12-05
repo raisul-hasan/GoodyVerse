@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** M10 cart and favorites plan APPROVED; awaiting four separate scoped setup approvals
+**Active task:** M10 server foundation and UI implementation; plan, four scoped actions and Amendment 1 APPROVED
 **Active branch:** feat/cart-favorites
 **Active agent:** Codex
 **Last updated:** 2026-12-05 (Asia/Dhaka)
@@ -21,7 +21,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M7 | Admin content/CMS and site settings | Scoped CMS forms/public integration verified; full milestone not accepted | |
 | M8 | Catalog read/search/published cache | Scoped published listing/search/filter/pagination and public pages verified; full milestone not accepted | |
 | M9 | Pricing and promotions engine | Catalog-only pricing entry tested; commerce/promotions not started | |
-| M10 | Cart and favorites | Plan approved; separate scoped gates pending; implementation not started | |
+| M10 | Cart and favorites | Plan and all four scoped actions approved; implementation in progress | |
 | M11 | Checkout, orders and stock | Not started | |
 | M12 | COD and sandbox payments | Not started | |
 | M13 | Email, SMS and social verification | Not started | |
@@ -38,6 +38,25 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-05 - M10 private server foundation verified
+
+- Both reviewed forward migrations are applied to the owned isolated test database and verified development project only. Exact active migration checksums, TLS/target identity, CMS slug collision, 36-table RLS and new-table least-privilege checks passed; no source data/history or existing grants changed. No shopping flag is enabled yet.
+- Canonical catalog/cart pricing, private guest/account list service, operation replay protection, merge and expiring/revocable shared reads are drafted. Tests: 175 unit and 78 integration cases pass; strict types/lint pass. Customer HTTP hooks and frontend/browser workflows remain to be completed and verified before acceptance.
+
+### 2026-12-05 - M10 Amendment 1 approved
+
+- Owner replied `approved` to the explicit owner-guard migration/audit-inventory amendment. Add the strict forward checks without editing applied SQL/history, verify in isolated tests, then continue the originally approved task. Original four scoped approvals remain valid.
+
+### 2026-12-05 - M10 Amendment 1 pending; development remains unchanged
+
+- Original plan and four scoped actions are approved. First additive migration applied only to the owned local test database; five new tables have RLS and exact runtime/public-denial permissions. Server pricing/list/cookie/merge/share foundation is drafted. No UI implementation or development migration has begun; SHOPPING_ENABLED has not been enabled.
+- Current checks: 175 unit tests pass; strict types/lint/format pass; full integration run has 76 passes and one audit inventory failure because 31 is now 36. A read-only SQL expression also confirmed the nullable owner CHECK edge case.
+- Amendment 1 in `docs/plans/2026-12-05-cart-favorites.md` proposes an additional forward owner-guard migration plus `tests/integration/audit.test.ts` inventory update and stronger ownership tests. No applied SQL/checksum/history rewrite, DROP, cleanup or waiver. Stop implementation/development migration pending explicit amendment approval. Preserve uncommitted scoped work and the owner generated-file diff.
+
+### 2026-12-05 - M10 implementation authorized
+
+- Owner separately replied `approved` to all four scoped actions. Implement only the cart/favorites plan on feat/cart-favorites; preserve the owner generated-file diff. Database foundation and exact pricing/ownership checks precede UI work.
 
 ### 2026-12-05 - M10 cart/favorites plan approved; sensitive gates pending
 

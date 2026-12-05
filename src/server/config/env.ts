@@ -3,6 +3,7 @@ import {
   parseAuthConfiguration,
   parseCustomerConfiguration,
   parseEnvironment,
+  parseShoppingConfiguration,
 } from "./env-schema";
 
 export function getAuthConfiguration() {
@@ -20,6 +21,7 @@ export function getEnvironment() {
     COURIER_MODE: process.env.COURIER_MODE,
     CUSTOMER_AUTH_ENABLED: process.env.CUSTOMER_AUTH_ENABLED,
     AUTH_EMAIL_MODE: process.env.AUTH_EMAIL_MODE,
+    SHOPPING_ENABLED: process.env.SHOPPING_ENABLED,
   });
 }
 
@@ -32,4 +34,12 @@ export function customerAccountsEnabled() {
 }
 export function getCustomerConfiguration() {
   return parseCustomerConfiguration(process.env);
+}
+export function shoppingEnabled() {
+  return (
+    process.env.APP_ENV === "local" && process.env.SHOPPING_ENABLED === "true"
+  );
+}
+export function getShoppingConfiguration() {
+  return parseShoppingConfiguration(process.env);
 }

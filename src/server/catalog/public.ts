@@ -9,7 +9,7 @@ import {
   taxonomySnapshotSchema,
   parseCatalogInput,
 } from "./schemas";
-import { priceCatalogVariant } from "../pricing";
+import { price } from "../pricing";
 
 /** Never read mutable draft titles/prices/links when serving the public product. */
 export async function getPublishedProductBySlug(
@@ -68,7 +68,8 @@ function productFromRow(product: PublishedRow, saleOptions?: SaleOptionFilter) {
     .filter((variant) => variant.isActive && stocks.has(variant.id))
     .map((variant) => ({
       ...variant,
-      ...priceCatalogVariant({
+      ...price({
+        kind: "catalog",
         pricePoisha: variant.pricePoisha,
         compareAtPricePoisha: variant.compareAtPricePoisha,
       }),
@@ -510,4 +511,20 @@ export async function getPublishedCollectionBySlug(
     productIds: products.map((product) => product.id),
     products,
   };
+}
+
+/** Bounded published-only batch lookup; never expose mutable drafts or create a per-item query loop. */
+export async function getPublishedProductsByIds(
+  ids: readonly string[],
+  database: DatabaseClient | Prisma.TransactionClient = getDatabase(),
+) {
+  const unique = [...new Set(ids)];
+  if (unique.length > 200 || unique.some((id) => !/^[a-f0-9-]{36}$/.test(id)))
+    throw new Error("Invalid product list.");
+  if (!unique.length) return [];
+  const rows = await database.product.findMany({
+    where: { id: { in: unique }, ...publishedState() },
+    select: publicProductSelect,
+  });
+  return rows.map((row) => productFromRow(row)).filter((row) => row !== null);
 }
