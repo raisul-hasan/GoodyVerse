@@ -55,6 +55,8 @@ if (process.env.TEST_STORAGE_MODE === "fake") {
         "ADMIN_2FA_ENCRYPTION_KEY",
         "RECOVERY_CODE_PEPPER",
         "RATE_LIMIT_PEPPER",
+        "CUSTOMER_AUTH_SECRET",
+        "AUTH_EMAIL_PREVIEW_KEY",
       ].map((name) => [name, randomBytes(32).toString("base64")]),
     );
     const contents = JSON.stringify({ ...expected, keys });
@@ -78,6 +80,8 @@ if (process.env.TEST_STORAGE_MODE === "fake") {
       "ADMIN_2FA_ENCRYPTION_KEY",
       "RECOVERY_CODE_PEPPER",
       "RATE_LIMIT_PEPPER",
+      "CUSTOMER_AUTH_SECRET",
+      "AUTH_EMAIL_PREVIEW_KEY",
     ].some(
       (name) => Buffer.from(artifact.keys[name] ?? "", "base64").length !== 32,
     )
@@ -88,8 +92,34 @@ if (process.env.TEST_STORAGE_MODE === "fake") {
     "ADMIN_2FA_ENCRYPTION_KEY",
     "RECOVERY_CODE_PEPPER",
     "RATE_LIMIT_PEPPER",
+    "CUSTOMER_AUTH_SECRET",
+    "AUTH_EMAIL_PREVIEW_KEY",
   ])
     process.env[name] = artifact.keys[name];
+  const mailDirectory = resolve(".local/auth-mail/test");
+  mkdirSync(mailDirectory, { recursive: true, mode: 0o700 });
+  const mailMarker = resolve(mailDirectory, "owner.json");
+  if (existsSync(mailMarker)) {
+    const prior = JSON.parse(readFileSync(mailMarker, "utf8")) as Record<
+      string,
+      unknown
+    >;
+    if (
+      prior.workspace !== expected.workspace ||
+      prior.project !== expected.project ||
+      prior.origin !== origin
+    )
+      throw new Error("Unverified test mail ownership.");
+  }
+  const mailOwner = { ...expected, origin, runId: randomUUID() };
+  writeFileSync(
+    resolve(".local/test-auth-runs", `mail-${mailOwner.runId}.json`),
+    JSON.stringify({ ...mailOwner, keys: artifact.keys }),
+    { flag: "wx", mode: 0o600 },
+  );
+  writeFileSync(mailMarker, JSON.stringify(mailOwner), { mode: 0o600 });
+  process.env.CUSTOMER_AUTH_ENABLED = "true";
+  process.env.AUTH_EMAIL_MODE = "preview";
   const prepared = spawnSync(
     process.execPath,
     [

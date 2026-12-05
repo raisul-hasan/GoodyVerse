@@ -1,6 +1,7 @@
 import "server-only";
 
 export const adminActions = [
+  "auth.preview-mail.read",
   "catalog.read",
   "catalog.create",
   "catalog.update",

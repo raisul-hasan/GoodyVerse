@@ -11,6 +11,8 @@ const environmentSchema = z
     PAYMENT_MODE: z.literal("sandbox").default("sandbox"),
     SMS_MODE: z.literal("sandbox").default("sandbox"),
     COURIER_MODE: z.literal("sandbox").default("sandbox"),
+    CUSTOMER_AUTH_ENABLED: z.enum(["true", "false"]).default("false"),
+    AUTH_EMAIL_MODE: z.enum(["disabled", "preview"]).default("disabled"),
   })
   .superRefine((environment, context) => {
     if (!URL.canParse(environment.NEXT_PUBLIC_BASE_URL)) return;
@@ -54,6 +56,31 @@ const authConfigurationSchema = z.object({
   RATE_LIMIT_PEPPER: keySchema,
 });
 export type AuthConfiguration = z.infer<typeof authConfigurationSchema>;
+
+const customerConfigurationSchema = authConfigurationSchema
+  .pick({ BETTER_AUTH_URL: true, RATE_LIMIT_PEPPER: true })
+  .extend({
+    APP_ENV: z.literal("local"),
+    CUSTOMER_AUTH_ENABLED: z.literal("true"),
+    AUTH_EMAIL_MODE: z.literal("preview"),
+    CUSTOMER_AUTH_SECRET: keySchema,
+    AUTH_EMAIL_PREVIEW_KEY: keySchema,
+  });
+export type CustomerConfiguration = z.infer<typeof customerConfigurationSchema>;
+export function parseCustomerConfiguration(
+  input: Readonly<Record<string, string | undefined>>,
+): CustomerConfiguration {
+  const result = customerConfigurationSchema.safeParse(input);
+  if (
+    !result.success ||
+    input.CUSTOMER_AUTH_SECRET === input.AUTH_EMAIL_PREVIEW_KEY ||
+    [input.BETTER_AUTH_SECRET, input.ADMIN_2FA_ENCRYPTION_KEY].some(
+      (key) => key !== undefined && key === input.CUSTOMER_AUTH_SECRET,
+    )
+  )
+    throw new Error("Customer accounts are temporarily unavailable.");
+  return result.data;
+}
 
 export function parseAuthConfiguration(
   input: Readonly<Record<string, string | undefined>>,

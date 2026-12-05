@@ -1,7 +1,7 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Charcoal storefront correction ACCEPTED on 2026-12-05; awaiting confirmed next task
-**Active branch:** feat/charcoal-storefront-correction
+**Active task:** M4 customer accounts development core; plan and all four scoped sensitive actions APPROVED; implementation in progress
+**Active branch:** feat/customer-accounts
 **Active agent:** Codex
 **Last updated:** 2026-12-05 (Asia/Dhaka)
 
@@ -38,6 +38,13 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-05 - M4 customer accounts implementation authorized
+
+- Owner approved the customer-accounts plan, then explicitly approved all four section 1.7 actions. Local encrypted email preview and 12-128-character customer passwords adopted. Work on feat/customer-accounts from d40df33; preserve the owner next-env.d.ts change.
+- Backend working step: 168 units / 12 files, 64 integration tests / 8 files, strict types, lint and formatting pass. Separate customer provider/cookie, authoritative session checks, hashed single-use proof transactions, scoped recovery and encrypted preview adapter are implemented. UI, actual private setup and browser workflows remain pending. The stopped owned PostgreSQL helper was restarted without resetting its records.
+- No new dependency, schema, real email/provider, deployment or original milestone completion. Guest-order claim remains dependent on M11; real delivery/bot integration remains M13.
+
 
 ### 2026-12-05 - Owner accepted the charcoal storefront correction
 

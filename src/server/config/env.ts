@@ -1,5 +1,9 @@
 import "server-only";
-import { parseAuthConfiguration, parseEnvironment } from "./env-schema";
+import {
+  parseAuthConfiguration,
+  parseCustomerConfiguration,
+  parseEnvironment,
+} from "./env-schema";
 
 export function getAuthConfiguration() {
   return parseAuthConfiguration(process.env);
@@ -14,5 +18,18 @@ export function getEnvironment() {
     PAYMENT_MODE: process.env.PAYMENT_MODE,
     SMS_MODE: process.env.SMS_MODE,
     COURIER_MODE: process.env.COURIER_MODE,
+    CUSTOMER_AUTH_ENABLED: process.env.CUSTOMER_AUTH_ENABLED,
+    AUTH_EMAIL_MODE: process.env.AUTH_EMAIL_MODE,
   });
+}
+
+export function customerAccountsEnabled() {
+  return (
+    process.env.APP_ENV === "local" &&
+    process.env.CUSTOMER_AUTH_ENABLED === "true" &&
+    process.env.AUTH_EMAIL_MODE === "preview"
+  );
+}
+export function getCustomerConfiguration() {
+  return parseCustomerConfiguration(process.env);
 }
