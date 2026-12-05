@@ -2,6 +2,7 @@
 import { useId, useState } from "react";
 import { ProductGallery, type GalleryImage } from "./product-gallery";
 import { Price } from "./price";
+import { ShoppingControls } from "./shopping-controls";
 import { EmptyState } from "../ui/feedback";
 export type DisplayVariant = {
   id: string;
@@ -33,6 +34,8 @@ export function VariantSelector({
   title,
   authorName,
   summary,
+  productId,
+  productSlug,
 }: {
   variants: readonly DisplayVariant[];
   images: readonly GalleryImage[];
@@ -41,6 +44,8 @@ export function VariantSelector({
   title?: string;
   authorName?: string;
   summary?: string;
+  productId?: string;
+  productSlug?: string;
 }) {
   const prefix = useId();
   const [selectedId, setSelectedId] = useState(variants[0]?.id ?? "");
@@ -120,6 +125,16 @@ export function VariantSelector({
               {!selected.isActive &&
                 " · Inactive in this draft; excluded from publication."}
             </p>
+          )}
+          {!preview && productId && productSlug && (
+            <ShoppingControls
+              productId={productId}
+              title={title ?? "this item"}
+              variantId={selected.id}
+              available={available}
+              href={"/product/" + productSlug}
+              quantityInput
+            />
           )}
           <p className="form-hint">Online ordering is not available yet.</p>
         </div>

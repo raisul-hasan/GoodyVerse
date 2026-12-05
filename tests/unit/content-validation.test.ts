@@ -5,7 +5,11 @@ import {
 } from "../../src/lib/content-blocks";
 import { formatDhakaDate, formatDhakaDateTime } from "../../src/lib/dates";
 import { isSafeLink } from "../../src/lib/links";
-import { cmsSaveSchema, cmsSnapshotSchema } from "../../src/server/cms/schemas";
+import {
+  cmsSaveSchema,
+  cmsSnapshotSchema,
+  isEditorialSlug,
+} from "../../src/server/cms/schemas";
 
 describe("backward-compatible homepage fields", () => {
   const legacy = {
@@ -181,5 +185,13 @@ describe("Bangladesh display time", () => {
 
   it("does not display invalid dates", () => {
     expect(() => formatDhakaDate(new Date(NaN))).toThrow(RangeError);
+  });
+});
+
+describe("shopping application slugs", () => {
+  it("keeps cart and favorites out of merchant editorial URLs", () => {
+    expect(isEditorialSlug("cart")).toBe(false);
+    expect(isEditorialSlug("favorites")).toBe(false);
+    expect(isEditorialSlug("reading-notes")).toBe(true);
   });
 });

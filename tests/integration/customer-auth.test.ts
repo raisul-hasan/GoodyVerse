@@ -1,6 +1,11 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { database } from "./setup";
+import {
+  shoppingProductFixture,
+  shoppingApiFixture,
+} from "../helpers/shopping";
+import { shoppingCookieName } from "../../src/server/shopping/policy";
 import { parseCustomerConfiguration } from "../../src/server/config/env-schema";
 import { createCustomerServices } from "../../src/server/customer-auth/service";
 import { readCustomerSession } from "../../src/server/customer-auth/session";
@@ -17,7 +22,7 @@ import {
   customerBrowserSessionSeconds,
 } from "../../src/server/customer-auth/policy";
 
-function fixture(failDelivery = false) {
+function fixture(failDelivery = false, withShopping = false) {
   const configuration = parseCustomerConfiguration({
     APP_ENV: "local",
     CUSTOMER_AUTH_ENABLED: "true",
@@ -34,7 +39,12 @@ function fixture(failDelivery = false) {
       messages.push(message);
     },
   };
-  const services = createCustomerServices(database, configuration, email);
+  const services = createCustomerServices(
+    database,
+    configuration,
+    email,
+    withShopping,
+  );
   const input = {
     name: "Customer integration fixture",
     email: `${randomUUID()}@test.invalid`,
@@ -82,8 +92,8 @@ const cookies = (response: Response) =>
     .getSetCookie()
     .map((cookie) => cookie.split(";")[0])
     .join("; ");
-async function verifiedFixture() {
-  const f = fixture();
+async function verifiedFixture(withShopping = false) {
+  const f = fixture(false, withShopping);
   expect((await f.request("register", f.input)).status).toBe(200);
   expect(f.messages.length).toBe(1);
   await consumeCustomerProof(
@@ -98,6 +108,57 @@ async function verifiedFixture() {
   return { ...f, user };
 }
 describe("customer accounts database and provider boundaries", () => {
+  it("merges the real guest cart only after verified sign-in and detaches it on customer logout", async () => {
+    const product = await shoppingProductFixture(database);
+    const guest = shoppingApiFixture(database);
+    expect(
+      (
+        await guest.request("add", {
+          requestId: randomUUID(),
+          expectedVersion: 0,
+          variantId: product.draft.variants[0].id,
+        })
+      ).status,
+    ).toBe(200);
+    const f = await verifiedFixture(true);
+    const response = await f.request(
+      "sign-in",
+      { email: f.input.email, password: f.input.password },
+      guest.cookie,
+    );
+    expect(response.status).toBe(200);
+    const cart = await database.cart.findUniqueOrThrow({
+      where: { userId: f.user.id },
+      include: { items: true },
+    });
+    expect(cart.items.length).toBe(1);
+    expect(
+      response.headers
+        .getSetCookie()
+        .some(
+          (value) =>
+            value.startsWith(shoppingCookieName + "=;") &&
+            value.includes("Max-Age=0"),
+        ),
+    ).toBe(true);
+    const logout = await f.request("sign-out", {}, cookies(response));
+    expect(logout.status).toBe(200);
+    expect(
+      logout.headers
+        .getSetCookie()
+        .some(
+          (value) =>
+            value.startsWith(shoppingCookieName + "=;") &&
+            value.includes("Max-Age=0"),
+        ),
+    ).toBe(true);
+    expect(await database.cartItem.count({ where: { cartId: cart.id } })).toBe(
+      1,
+    );
+    expect(await database.session.count({ where: { userId: f.user.id } })).toBe(
+      0,
+    );
+  });
   it("registers only customers, requires real proof, isolates cookies and uses fixed lifetimes", async () => {
     const f = fixture();
     expect(

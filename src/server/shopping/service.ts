@@ -196,7 +196,11 @@ export function createShoppingServices(
           return response;
         }
         if (error instanceof ShoppingError)
-          return reply({ ok: false, error: error.message }, error.status);
+          // A stale-session background read returns no data; mutations retain HTTP 401.
+          return reply(
+            { ok: false, error: error.message },
+            action === "state" && error.status === 401 ? 200 : error.status,
+          );
         if (error instanceof z.ZodError)
           return reply(
             {

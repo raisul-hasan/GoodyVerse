@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { getEnvironment } from "@/server/config/env";
+import { getEnvironment, shoppingEnabled } from "@/server/config/env";
 import { bodyFont, displayFont } from "@/config/fonts";
 import { siteTheme } from "@/config/themes";
 import { Header } from "@/components/shop/header";
@@ -13,6 +13,8 @@ import {
   getPublishedContent,
 } from "@/server/cms/public";
 import Link from "next/link";
+import { ShoppingProvider } from "@/components/shop/shopping-provider";
+import { CartDrawer } from "@/components/shop/cart-drawer";
 
 export const metadata: Metadata = {
   title: "Goody Verse — Books & stationery",
@@ -46,52 +48,55 @@ export default async function RootLayout({
       className={`${bodyFont.variable} ${displayFont.variable}`}
     >
       <body>
-        <a href="#main-content" tabIndex={0} className="skip-link">
-          Skip to main content
-        </a>
-        {banners
-          .filter(
-            (banner) =>
-              banner.kind === "banner" && banner.placement === "announcement",
-          )
-          .map(
-            (banner) =>
-              banner.kind === "banner" && (
-                <aside className="announcement" key={banner.id}>
-                  {banner.linkUrl ? (
-                    <Link href={banner.linkUrl}>
-                      {banner.title}
-                      {banner.title && banner.text ? " · " : ""}
-                      {banner.text}
-                    </Link>
-                  ) : (
-                    <p>
-                      {banner.title}
-                      {banner.title && banner.text ? " · " : ""}
-                      {banner.text}
-                    </p>
-                  )}
-                </aside>
-              ),
-          )}
-        <Header
-          navigation={header?.items ?? fallback}
-          mobileNavigation={mobile?.items ?? header?.items ?? fallback}
-          businessName={store?.businessName}
-        />
-        <main id="main-content" tabIndex={-1}>
-          {children}
-        </main>
-        <Footer
-          navigation={footer?.items}
-          businessName={store?.businessName}
-          tagline={store?.tagline}
-          address={store?.address}
-          phone={store?.phone}
-          email={store?.email}
-          hours={store?.hours}
-          socialLinks={store?.socialLinks}
-        />
+        <ShoppingProvider enabled={shoppingEnabled()}>
+          <a href="#main-content" tabIndex={0} className="skip-link">
+            Skip to main content
+          </a>
+          {banners
+            .filter(
+              (banner) =>
+                banner.kind === "banner" && banner.placement === "announcement",
+            )
+            .map(
+              (banner) =>
+                banner.kind === "banner" && (
+                  <aside className="announcement" key={banner.id}>
+                    {banner.linkUrl ? (
+                      <Link href={banner.linkUrl}>
+                        {banner.title}
+                        {banner.title && banner.text ? " · " : ""}
+                        {banner.text}
+                      </Link>
+                    ) : (
+                      <p>
+                        {banner.title}
+                        {banner.title && banner.text ? " · " : ""}
+                        {banner.text}
+                      </p>
+                    )}
+                  </aside>
+                ),
+            )}
+          <Header
+            navigation={header?.items ?? fallback}
+            mobileNavigation={mobile?.items ?? header?.items ?? fallback}
+            businessName={store?.businessName}
+          />
+          <main id="main-content" tabIndex={-1}>
+            {children}
+          </main>
+          <Footer
+            navigation={footer?.items}
+            businessName={store?.businessName}
+            tagline={store?.tagline}
+            address={store?.address}
+            phone={store?.phone}
+            email={store?.email}
+            hours={store?.hours}
+            socialLinks={store?.socialLinks}
+          />
+          <CartDrawer />
+        </ShoppingProvider>
       </body>
     </html>
   );

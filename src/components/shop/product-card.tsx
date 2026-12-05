@@ -12,6 +12,7 @@ import { EmptyState, ErrorState } from "../ui/feedback";
 import { Pagination } from "../ui/pagination";
 import { CatalogFilters, CatalogSort } from "./catalog-filters";
 import { Price } from "./price";
+import { ShoppingControls } from "./shopping-controls";
 type Product = NonNullable<
   Awaited<ReturnType<typeof getPublishedProductBySlug>>
 >;
@@ -76,6 +77,16 @@ export function ProductCard({
               ? "Pre-order option"
               : "Currently out of stock"}
         </p>
+        <ShoppingControls
+          productId={product.id}
+          title={product.title}
+          variantId={
+            product.variants.length === 1 ? product.variants[0].id : undefined
+          }
+          available={available}
+          needsOption={product.variants.length > 1}
+          href={"/product/" + product.slug}
+        />
       </div>
     </article>
   );

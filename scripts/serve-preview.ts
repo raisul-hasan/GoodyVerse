@@ -119,6 +119,7 @@ if (process.env.TEST_STORAGE_MODE === "fake") {
   );
   writeFileSync(mailMarker, JSON.stringify(mailOwner), { mode: 0o600 });
   process.env.CUSTOMER_AUTH_ENABLED = "true";
+  process.env.SHOPPING_ENABLED = "true";
   process.env.AUTH_EMAIL_MODE = "preview";
   const prepared = spawnSync(
     process.execPath,

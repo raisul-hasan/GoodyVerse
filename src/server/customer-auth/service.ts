@@ -1,7 +1,9 @@
 import "server-only";
 import { z } from "zod";
 import { getDatabase, type DatabaseClient } from "../db/client";
-import { getCustomerConfiguration } from "../config/env";
+import { getCustomerConfiguration, shoppingEnabled } from "../config/env";
+import { readGuestToken, shoppingCookie } from "../shopping/cookies";
+import { mergeGuestShopping } from "../shopping/merge";
 import type { CustomerConfiguration } from "../config/env-schema";
 import type { EmailProvider } from "../email/types";
 import {
@@ -68,6 +70,7 @@ export function createCustomerServices(
   database: DatabaseClient,
   configuration: CustomerConfiguration,
   email: EmailProvider,
+  withShopping = false,
 ) {
   const auth = createCustomerAuth(database, configuration, email);
   const services = { database, configuration, auth };
@@ -242,6 +245,34 @@ export function createCustomerServices(
             });
           return reply({ ok: false, error: credentialMessage }, 401);
         }
+        if (withShopping) {
+          try {
+            const merged = await mergeGuestShopping(
+              database,
+              {
+                kind: "customer",
+                userId: session.userId,
+                sessionId: session.id,
+                securityVersion: session.user.securityVersion,
+              },
+              readGuestToken(request.headers),
+            );
+            if (merged !== "pending") cookies.push(shoppingCookie(null));
+          } catch {
+            /* Fresh authority is checked below; ordinary merge conflicts retain the guest list. */
+          }
+          const current = await readCustomerSession(
+            new Headers({
+              cookie: cookies.map((cookie) => cookie.split(";")[0]).join("; "),
+            }),
+            services,
+          );
+          if (
+            !current ||
+            current.user.securityVersion !== before.securityVersion
+          )
+            return reply({ ok: false, error: credentialMessage }, 401);
+        }
         await creditSuccessfulAttempt(database, [ipKey, accountKey]);
         return reply({ ok: true, next: "/account" }, 200, cookies);
       }
@@ -271,6 +302,7 @@ export function createCustomerServices(
         return reply({ ok: true, next: "/sign-in" }, 200, [
           `${customerCookieName}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`,
           "__Secure-goody-verse-customer.dont_remember=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax",
+          ...(withShopping ? [shoppingCookie(null)] : []),
         ]);
       }
       const input =
@@ -343,6 +375,7 @@ export async function getCustomerServices() {
     getDatabase(),
     configuration,
     new PreviewEmailProvider(configuration),
+    shoppingEnabled(),
   );
   return state.goodyVerseCustomerServices;
 }

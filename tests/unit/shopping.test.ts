@@ -16,7 +16,41 @@ import {
   readGuestToken,
 } from "../../src/server/shopping/cookies";
 import { shoppingCookieName } from "../../src/server/shopping/policy";
+import { ShoppingError } from "../../src/server/shopping/policy";
+import { retryShoppingWrite } from "../../src/server/shopping/owner";
 describe("shopping trust boundaries", () => {
+  it("retries only bounded rolled-back conflicts and never repeats an authority denial", async () => {
+    let attempts = 0;
+    const result = await retryShoppingWrite(async () => {
+      attempts++;
+      if (attempts < 3)
+        throw Object.assign(new Error("Rolled-back fixture conflict"), {
+          code: "P2034",
+        });
+      return "committed";
+    });
+    expect(result).toBe("committed");
+    expect(attempts).toBe(3);
+    attempts = 0;
+    await expect(
+      retryShoppingWrite(async () => {
+        attempts++;
+        throw new ShoppingError("Sign in again.", 401);
+      }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(attempts).toBe(1);
+    attempts = 0;
+    await expect(
+      retryShoppingWrite(async () => {
+        attempts++;
+        throw Object.assign(
+          new Error("Repeated rolled-back fixture conflict"),
+          { code: "P2034" },
+        );
+      }),
+    ).rejects.toMatchObject({ code: "P2034" });
+    expect(attempts).toBe(3);
+  });
   it("defaults disabled and requires owned local HTTPS configuration", () => {
     expect(parseEnvironment({}).SHOPPING_ENABLED).toBe("false");
     const valid = {

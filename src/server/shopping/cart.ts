@@ -15,6 +15,7 @@ import {
 import {
   activeWhere,
   assertOwner,
+  retryShoppingWrite,
   ensurePair,
   claimCart,
   type ShoppingOwner,
@@ -192,168 +193,129 @@ export async function mutateCart(
           ? removeSchema.parse(raw)
           : bulkSchema.parse(raw);
   const digest = tokenHash("request", JSON.stringify({ action, input }));
-  return database.$transaction(
-    async (transaction) => {
-      const pair = await ensurePair(transaction, owner);
-      // Receipts remain on their original cart after merge; its consumed ownership can only point at this account.
-      const prior = await transaction.cartOperation.findFirst({
-        where: {
-          requestId: input.requestId,
-          OR: [
-            { cartId: pair.cart.id },
-            { cart: { mergedIntoId: pair.cart.id, consumedAt: { not: null } } },
-          ],
-        },
-        orderBy: { createdAt: "asc" },
-      });
-      if (prior) {
-        if (prior.requestDigest !== digest || prior.action !== action)
-          throw new ShoppingError(
-            "This request identifier was already used for a different change.",
-            409,
-          );
-        return operationResultSchema.parse(prior.result);
-      }
-      if (pair.cart.version !== input.expectedVersion)
-        throw new ShoppingError(conflictMessage, 409);
-      await claimCart(transaction, owner, pair.cart.id, input.expectedVersion);
-      const items = await transaction.cartItem.findMany({
-        where: { cartId: pair.cart.id },
-        include: { variant: { select: { productId: true } } },
-      });
-      const favorites =
-        action === "add-favorites"
-          ? await transaction.wishlistItem.findMany({
-              where: { wishlistId: pair.wishlist.id },
-            })
-          : [];
-      let requestedProductId: string | undefined;
-      if (action === "add")
-        requestedProductId = (
-          await transaction.variant.findUnique({
-            where: { id: addSchema.parse(input).variantId },
-            select: { productId: true },
-          })
-        )?.productId;
-      const products = await shoppingProducts(
-        [
-          ...items.map((item) => item.variant.productId),
-          ...favorites.map((item) => item.productId),
-          ...(requestedProductId ? [requestedProductId] : []),
-        ],
-        transaction,
-      );
-      const options = new Map(
-        products.flatMap((product) =>
-          product.variants.map((variant) => [variant.id, variant] as const),
-        ),
-      );
-      const result = { added: 0, skipped: 0, needsOption: 0 };
-      const validate = (variantId: string, quantity: number) => {
-        const option = options.get(variantId);
-        if (
-          !option ||
-          option.availability !== "in_stock" ||
-          quantity > Math.min(10, option.stock)
-        )
-          throw new ShoppingError(
-            "This option is unavailable at that quantity. Review current stock and choose an in-stock option.",
-          );
-        return option;
-      };
-      if (action === "remove") {
-        await transaction.cartItem.deleteMany({
+  return retryShoppingWrite(() =>
+    database.$transaction(
+      async (transaction) => {
+        const pair = await ensurePair(transaction, owner);
+        // Receipts remain on their original cart after merge; its consumed ownership can only point at this account.
+        const prior = await transaction.cartOperation.findFirst({
           where: {
-            cartId: pair.cart.id,
-            variantId: removeSchema.parse(input).variantId,
+            requestId: input.requestId,
+            OR: [
+              { cartId: pair.cart.id },
+              {
+                cart: { mergedIntoId: pair.cart.id, consumedAt: { not: null } },
+              },
+            ],
           },
+          orderBy: { createdAt: "asc" },
         });
-      } else if (action === "update") {
-        for (const change of updateSchema.parse(input).items) {
-          if (!items.some((item) => item.variantId === change.variantId))
-            throw new ShoppingError(conflictMessage, 409);
-          const option = validate(change.variantId, change.quantity);
-          await transaction.cartItem.update({
+        if (prior) {
+          if (prior.requestDigest !== digest || prior.action !== action)
+            throw new ShoppingError(
+              "This request identifier was already used for a different change.",
+              409,
+            );
+          return operationResultSchema.parse(prior.result);
+        }
+        if (pair.cart.version !== input.expectedVersion)
+          throw new ShoppingError(conflictMessage, 409);
+        await claimCart(
+          transaction,
+          owner,
+          pair.cart.id,
+          input.expectedVersion,
+        );
+        const items = await transaction.cartItem.findMany({
+          where: { cartId: pair.cart.id },
+          include: { variant: { select: { productId: true } } },
+        });
+        const favorites =
+          action === "add-favorites"
+            ? await transaction.wishlistItem.findMany({
+                where: { wishlistId: pair.wishlist.id },
+              })
+            : [];
+        let requestedProductId: string | undefined;
+        if (action === "add")
+          requestedProductId = (
+            await transaction.variant.findUnique({
+              where: { id: addSchema.parse(input).variantId },
+              select: { productId: true },
+            })
+          )?.productId;
+        const products = await shoppingProducts(
+          [
+            ...items.map((item) => item.variant.productId),
+            ...favorites.map((item) => item.productId),
+            ...(requestedProductId ? [requestedProductId] : []),
+          ],
+          transaction,
+        );
+        const options = new Map(
+          products.flatMap((product) =>
+            product.variants.map((variant) => [variant.id, variant] as const),
+          ),
+        );
+        const result = { added: 0, skipped: 0, needsOption: 0 };
+        const validate = (variantId: string, quantity: number) => {
+          const option = options.get(variantId);
+          if (
+            !option ||
+            option.availability !== "in_stock" ||
+            quantity > Math.min(10, option.stock)
+          )
+            throw new ShoppingError(
+              "This option is unavailable at that quantity. Review current stock and choose an in-stock option.",
+            );
+          return option;
+        };
+        if (action === "remove") {
+          await transaction.cartItem.deleteMany({
+            where: {
+              cartId: pair.cart.id,
+              variantId: removeSchema.parse(input).variantId,
+            },
+          });
+        } else if (action === "update") {
+          for (const change of updateSchema.parse(input).items) {
+            if (!items.some((item) => item.variantId === change.variantId))
+              throw new ShoppingError(conflictMessage, 409);
+            const option = validate(change.variantId, change.quantity);
+            await transaction.cartItem.update({
+              where: {
+                cartId_variantId: {
+                  cartId: pair.cart.id,
+                  variantId: change.variantId,
+                },
+              },
+              data: {
+                quantity: change.quantity,
+                observedPricePoisha: option.effectivePricePoisha,
+              },
+            });
+          }
+        } else if (action === "add") {
+          const change = addSchema.parse(input);
+          const existing = items.find(
+            (item) => item.variantId === change.variantId,
+          );
+          const quantity = (existing?.quantity ?? 0) + change.quantity;
+          const option = validate(change.variantId, quantity);
+          if (quantity > 10 || (!existing && items.length >= 100))
+            throw new ShoppingError(
+              "Your cart reached its item or quantity limit.",
+            );
+          await transaction.cartItem.upsert({
             where: {
               cartId_variantId: {
                 cartId: pair.cart.id,
                 variantId: change.variantId,
               },
             },
-            data: {
-              quantity: change.quantity,
-              observedPricePoisha: option.effectivePricePoisha,
-            },
-          });
-        }
-      } else if (action === "add") {
-        const change = addSchema.parse(input);
-        const existing = items.find(
-          (item) => item.variantId === change.variantId,
-        );
-        const quantity = (existing?.quantity ?? 0) + change.quantity;
-        const option = validate(change.variantId, quantity);
-        if (quantity > 10 || (!existing && items.length >= 100))
-          throw new ShoppingError(
-            "Your cart reached its item or quantity limit.",
-          );
-        await transaction.cartItem.upsert({
-          where: {
-            cartId_variantId: {
-              cartId: pair.cart.id,
-              variantId: change.variantId,
-            },
-          },
-          create: {
-            cartId: pair.cart.id,
-            variantId: change.variantId,
-            quantity,
-            observedPricePoisha: option.effectivePricePoisha,
-          },
-          update: {
-            quantity,
-            observedPricePoisha: option.effectivePricePoisha,
-          },
-        });
-        result.added = 1;
-      } else {
-        const byProduct = new Map(
-          products.map((product) => [product.id, product]),
-        );
-        const quantities = new Map(
-          items.map((item) => [item.variantId, item.quantity]),
-        );
-        for (const favorite of favorites) {
-          const product = byProduct.get(favorite.productId);
-          const option = favorite.variantId
-            ? product?.variants.find(
-                (variant) => variant.id === favorite.variantId,
-              )
-            : product?.variants.length === 1
-              ? product.variants[0]
-              : undefined;
-          if (!option) {
-            if (product && product.variants.length > 1 && !favorite.variantId)
-              result.needsOption++;
-            else result.skipped++;
-            continue;
-          }
-          const quantity = (quantities.get(option.id) ?? 0) + 1;
-          if (
-            option.availability !== "in_stock" ||
-            quantity > Math.min(10, option.stock) ||
-            (!quantities.has(option.id) && quantities.size >= 100)
-          ) {
-            result.skipped++;
-            continue;
-          }
-          await transaction.cartItem.upsert({
-            where: {
-              cartId_variantId: { cartId: pair.cart.id, variantId: option.id },
-            },
             create: {
               cartId: pair.cart.id,
-              variantId: option.id,
+              variantId: change.variantId,
               quantity,
               observedPricePoisha: option.effectivePricePoisha,
             },
@@ -362,23 +324,74 @@ export async function mutateCart(
               observedPricePoisha: option.effectivePricePoisha,
             },
           });
-          quantities.set(option.id, quantity);
-          result.added++;
+          result.added = 1;
+        } else {
+          const byProduct = new Map(
+            products.map((product) => [product.id, product]),
+          );
+          const quantities = new Map(
+            items.map((item) => [item.variantId, item.quantity]),
+          );
+          for (const favorite of favorites) {
+            const product = byProduct.get(favorite.productId);
+            const option = favorite.variantId
+              ? product?.variants.find(
+                  (variant) => variant.id === favorite.variantId,
+                )
+              : product?.variants.length === 1
+                ? product.variants[0]
+                : undefined;
+            if (!option) {
+              if (product && product.variants.length > 1 && !favorite.variantId)
+                result.needsOption++;
+              else result.skipped++;
+              continue;
+            }
+            const quantity = (quantities.get(option.id) ?? 0) + 1;
+            if (
+              option.availability !== "in_stock" ||
+              quantity > Math.min(10, option.stock) ||
+              (!quantities.has(option.id) && quantities.size >= 100)
+            ) {
+              result.skipped++;
+              continue;
+            }
+            await transaction.cartItem.upsert({
+              where: {
+                cartId_variantId: {
+                  cartId: pair.cart.id,
+                  variantId: option.id,
+                },
+              },
+              create: {
+                cartId: pair.cart.id,
+                variantId: option.id,
+                quantity,
+                observedPricePoisha: option.effectivePricePoisha,
+              },
+              update: {
+                quantity,
+                observedPricePoisha: option.effectivePricePoisha,
+              },
+            });
+            quantities.set(option.id, quantity);
+            result.added++;
+          }
         }
-      }
-      await shoppingView(transaction, owner); // Overflow is rejected before the transaction can commit.
-      await assertOwner(transaction, owner);
-      await transaction.cartOperation.create({
-        data: {
-          cartId: pair.cart.id,
-          requestId: input.requestId,
-          action,
-          requestDigest: digest,
-          result,
-        },
-      });
-      return result;
-    },
-    { isolationLevel: "Serializable", timeout: 20000 },
+        await shoppingView(transaction, owner); // Overflow is rejected before the transaction can commit.
+        await assertOwner(transaction, owner);
+        await transaction.cartOperation.create({
+          data: {
+            cartId: pair.cart.id,
+            requestId: input.requestId,
+            action,
+            requestDigest: digest,
+            result,
+          },
+        });
+        return result;
+      },
+      { isolationLevel: "Serializable", timeout: 20000 },
+    ),
   );
 }

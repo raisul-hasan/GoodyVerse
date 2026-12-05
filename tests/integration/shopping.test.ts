@@ -213,6 +213,9 @@ describe("persistent shopping transactions", () => {
         })
       ).status,
     ).toBe(401);
+    const deniedRead = await payload(await account.request("state"));
+    expect(deniedRead.ok).toBe(false);
+    expect(deniedRead.state).toBeUndefined();
     expect(
       await database.wishlist.count({ where: { userId: owner.userId } }),
     ).toBe(0);
@@ -249,5 +252,132 @@ describe("persistent shopping transactions", () => {
       variantId: input.variantId,
     });
     expect((await payload(removed)).state?.units).toBe(0);
+  });
+  it("preserves both lists at capacity and permits a lossless merge after deliberate review", async () => {
+    const p = await shoppingProductFixture(database);
+    const guest = shoppingApiFixture(database);
+    await guest.request("favorite-save", {
+      expectedVersion: 0,
+      productId: p.id,
+    });
+    const token = readGuestToken(new Headers({ cookie: guest.cookie }))!;
+    const owner = await shoppingCustomerFixture(database);
+    const products = Array.from({ length: 200 }, () => ({
+      id: randomUUID(),
+      type: "stationery" as const,
+      createdById: p.actor.id,
+      updatedById: p.actor.id,
+    }));
+    // Unpublished structural fixtures remain solely in the isolated database.
+    await database.product.createMany({ data: products });
+    const wishlist = await database.wishlist.create({
+      data: { userId: owner.userId },
+    });
+    await database.wishlistItem.createMany({
+      data: products.map((product) => ({
+        wishlistId: wishlist.id,
+        productId: product.id,
+      })),
+    });
+    expect(await mergeGuestShopping(database, owner, token)).toBe("pending");
+    expect(
+      await database.wishlistItem.count({ where: { wishlistId: wishlist.id } }),
+    ).toBe(200);
+    expect(
+      (
+        await database.wishlist.findUniqueOrThrow({
+          where: { id: wishlist.id },
+        })
+      ).version,
+    ).toBe(0);
+    expect(
+      (await payload(await guest.request("state"))).state?.favorites.length,
+    ).toBe(1);
+    expect(await database.cart.count({ where: { userId: owner.userId } })).toBe(
+      0,
+    );
+    const account = shoppingApiFixture(database, owner);
+    expect(
+      (
+        await account.request("favorite-remove", {
+          expectedVersion: 0,
+          productId: products[0].id,
+        })
+      ).status,
+    ).toBe(200);
+    expect(await mergeGuestShopping(database, owner, token)).toBe("merged");
+    expect((await shoppingView(database, owner)).favorites.length).toBe(200);
+    expect(
+      (await payload(await guest.request("state"))).state?.favorites.length,
+    ).toBe(0);
+  });
+  it("rejects a merge beyond cart capacity without consuming the guest or changing quantities", async () => {
+    const p = await shoppingProductFixture(database);
+    const guest = shoppingApiFixture(database);
+    await guest.request("add", {
+      expectedVersion: 0,
+      requestId: randomUUID(),
+      variantId: p.draft.variants[0].id,
+      quantity: 2,
+    });
+    const token = readGuestToken(new Headers({ cookie: guest.cookie }))!;
+    const owner = await shoppingCustomerFixture(database);
+    const cart = await database.cart.create({ data: { userId: owner.userId } });
+    const variants = Array.from({ length: 100 }, () => ({
+      id: randomUUID(),
+      productId: p.id,
+      sku: "CAP-" + randomUUID(),
+      pricePoisha: 100,
+    }));
+    await database.variant.createMany({ data: variants });
+    await database.cartItem.createMany({
+      data: variants.map((variant) => ({
+        cartId: cart.id,
+        variantId: variant.id,
+        quantity: 1,
+      })),
+    });
+    expect(await mergeGuestShopping(database, owner, token)).toBe("pending");
+    expect(await database.cartItem.count({ where: { cartId: cart.id } })).toBe(
+      100,
+    );
+    expect(
+      (await database.cart.findUniqueOrThrow({ where: { id: cart.id } }))
+        .version,
+    ).toBe(0);
+    expect((await payload(await guest.request("state"))).state?.units).toBe(2);
+    expect(
+      await database.wishlist.count({ where: { userId: owner.userId } }),
+    ).toBe(0);
+  });
+  it("caps a merged duplicate to live stock while preserving the inventory ledger", async () => {
+    const p = await shoppingProductFixture(database, { stock: 3 });
+    const guest = shoppingApiFixture(database);
+    const variantId = p.draft.variants[0].id;
+    await guest.request("add", {
+      expectedVersion: 0,
+      requestId: randomUUID(),
+      variantId,
+      quantity: 2,
+    });
+    const token = readGuestToken(new Headers({ cookie: guest.cookie }))!;
+    const owner = await shoppingCustomerFixture(database);
+    await mutateCart(database, owner, "add", {
+      expectedVersion: 0,
+      requestId: randomUUID(),
+      variantId,
+      quantity: 2,
+    });
+    expect(await mergeGuestShopping(database, owner, token)).toBe("merged");
+    const merged = await shoppingView(database, owner);
+    expect(merged.units).toBe(3);
+    expect(merged.notice).toBeTruthy();
+    expect(
+      (await database.variant.findUniqueOrThrow({ where: { id: variantId } }))
+        .stock,
+    ).toBe(3);
+    expect(
+      await database.inventoryMovement.count({ where: { variantId } }),
+    ).toBe(1);
   });
 });

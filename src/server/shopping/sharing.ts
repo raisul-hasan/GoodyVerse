@@ -5,6 +5,7 @@ import {
   claimCart,
   claimWishlist,
   assertOwner,
+  retryShoppingWrite,
   type ShoppingOwner,
 } from "./owner";
 import { newShoppingToken, tokenHash } from "./cookies";
@@ -19,46 +20,48 @@ export async function changeSharing(
   origin: string,
 ) {
   const input = shareSchema.parse(raw);
-  return database.$transaction(
-    async (transaction) => {
-      const pair = await ensurePair(transaction, owner);
-      await claimCart(transaction, owner, pair.cart.id, pair.cart.version);
-      await claimWishlist(
-        transaction,
-        owner,
-        pair.wishlist.id,
-        input.expectedVersion,
-      );
-      const token = action === "share-create" ? newShoppingToken() : null;
-      const expiry = token
-        ? new Date(
-            Math.min(
-              Date.now() + shareSeconds * 1000,
-              pair.wishlist.expiresAt?.getTime() ?? Infinity,
-            ),
-          )
-        : null;
-      await transaction.wishlist.update({
-        where: { id: pair.wishlist.id },
-        data: {
-          shareTokenHash: token ? tokenHash("share", token) : null,
-          shareExpiresAt: expiry,
-        },
-      });
-      await assertOwner(transaction, owner);
-      await transaction.auditLog.create({
-        data: {
-          actorId: owner.kind === "customer" ? owner.userId : null,
-          action: `shopping.${action}`,
-          entity: "wishlist",
-          entityId: pair.wishlist.id,
-        },
-      });
-      return token
-        ? `${new URL(origin).origin}/favorites/shared#${token}`
-        : null;
-    },
-    { isolationLevel: "Serializable", timeout: 20000 },
+  return retryShoppingWrite(() =>
+    database.$transaction(
+      async (transaction) => {
+        const pair = await ensurePair(transaction, owner);
+        await claimCart(transaction, owner, pair.cart.id, pair.cart.version);
+        await claimWishlist(
+          transaction,
+          owner,
+          pair.wishlist.id,
+          input.expectedVersion,
+        );
+        const token = action === "share-create" ? newShoppingToken() : null;
+        const expiry = token
+          ? new Date(
+              Math.min(
+                Date.now() + shareSeconds * 1000,
+                pair.wishlist.expiresAt?.getTime() ?? Infinity,
+              ),
+            )
+          : null;
+        await transaction.wishlist.update({
+          where: { id: pair.wishlist.id },
+          data: {
+            shareTokenHash: token ? tokenHash("share", token) : null,
+            shareExpiresAt: expiry,
+          },
+        });
+        await assertOwner(transaction, owner);
+        await transaction.auditLog.create({
+          data: {
+            actorId: owner.kind === "customer" ? owner.userId : null,
+            action: `shopping.${action}`,
+            entity: "wishlist",
+            entityId: pair.wishlist.id,
+          },
+        });
+        return token
+          ? `${new URL(origin).origin}/favorites/shared#${token}`
+          : null;
+      },
+      { isolationLevel: "Serializable", timeout: 20000 },
+    ),
   );
 }
 export async function readSharedFavorites(

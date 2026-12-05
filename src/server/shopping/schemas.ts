@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { MAX_POISHA } from "../../lib/money";
+// This shared module is evaluated before its client importer. Configure before
+// constructing schemas so Zod never probes eval under the browser's strict CSP.
+z.config({ jitless: true });
 const id = z.uuid();
 const version = z.number().int().min(0).max(2_147_483_646);
 const quantity = z.number().int().min(1).max(10);

@@ -20,6 +20,27 @@ export type ShoppingOwner = CustomerOwner | GuestOwner;
 export type CustomerResolver = (
   headers: Headers,
 ) => Promise<CustomerOwner | null>;
+
+/** Retry only database-reported, rolled-back conflicts. Business/auth/version failures stay visible. */
+export async function retryShoppingWrite<T>(
+  work: () => Promise<T>,
+): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await work();
+    } catch (error) {
+      const retryable =
+        error &&
+        typeof error === "object" &&
+        "code" in error &&
+        ["P2034", "P2002"].includes(String(error.code));
+      if (!retryable || attempt >= 2) throw error;
+      await new Promise<void>((resolve) =>
+        setTimeout(resolve, 10 * (attempt + 1)),
+      );
+    }
+  }
+}
 export async function currentCustomer(
   headers: Headers,
 ): Promise<CustomerOwner | null> {

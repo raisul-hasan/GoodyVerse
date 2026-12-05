@@ -19,6 +19,20 @@ import { createShoppingServices } from "../../src/server/shopping/service";
 import { customerCookieName } from "../../src/server/customer-auth/policy";
 import type { CustomerOwner } from "../../src/server/shopping/owner";
 
+/** Use the existing file-backed isolated browser adapter in both worker and app. */
+export async function shoppingBrowserProductFixture(
+  options: Parameters<typeof shoppingProductFixture>[1] = {},
+) {
+  const { browserTestDatabase } = await import("./accounts");
+  const database = browserTestDatabase(); // Verifies loopback database and workspace ownership first.
+  Object.assign(process.env, {
+    APP_BUILD_TARGET: "check",
+    BETTER_AUTH_URL: "https://127.0.0.1:3100",
+    NEXT_PUBLIC_BASE_URL: "https://127.0.0.1:3100",
+  });
+  return shoppingProductFixture(database, options);
+}
+
 /** Isolated domain fixtures use the real guarded save/upload/publish/ledger services. */
 export async function shoppingProductFixture(
   database: DatabaseClient,

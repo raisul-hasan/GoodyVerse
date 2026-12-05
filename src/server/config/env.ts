@@ -37,7 +37,9 @@ export function getCustomerConfiguration() {
 }
 export function shoppingEnabled() {
   return (
-    process.env.APP_ENV === "local" && process.env.SHOPPING_ENABLED === "true"
+    process.env.APP_ENV === "local" &&
+    process.env.SHOPPING_ENABLED === "true" &&
+    process.env.APP_BUILD_TARGET !== "components"
   );
 }
 export function getShoppingConfiguration() {

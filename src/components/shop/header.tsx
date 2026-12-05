@@ -2,7 +2,9 @@ import Link from "next/link";
 import { brand } from "@/config/brand";
 import { MobileMenu, NavigationList } from "./mobile-menu";
 import { HeaderSearch } from "../ui/search-input";
-import { customerAccountsEnabled } from "@/server/config/env";
+import { customerAccountsEnabled, shoppingEnabled } from "@/server/config/env";
+
+import { ShoppingUtilities } from "./shopping-utilities";
 
 export type NavigationLink = Readonly<{
   id?: string;
@@ -32,6 +34,7 @@ export function Header({
         )}
         <div className="header-tools">
           <HeaderSearch />
+          <ShoppingUtilities kind="favorites" />
           {customerAccountsEnabled() && (
             <Link
               prefetch={false}
@@ -53,9 +56,11 @@ export function Header({
               </svg>
             </Link>
           )}
+          <ShoppingUtilities kind="cart" />
           <MobileMenu
             items={mobileNavigation}
             accountAvailable={customerAccountsEnabled()}
+            shoppingAvailable={shoppingEnabled()}
           />
         </div>
       </div>

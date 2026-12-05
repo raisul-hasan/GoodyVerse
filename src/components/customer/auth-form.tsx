@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useShopping } from "../shop/shopping-provider";
 import { useRouter } from "next/navigation";
 import { postCustomerAuth } from "@/server/customer-auth/client";
 import { Button } from "../ui/button";
@@ -8,6 +9,7 @@ import { Input, Checkbox } from "../ui/form-controls";
 import { FormField } from "../ui/form-field";
 export function CustomerAuthForm({ mode }: { mode: "register" | "sign-in" }) {
   const router = useRouter();
+  const shopping = useShopping();
   const prefix = useId();
   const [pending, setPending] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -18,6 +20,7 @@ export function CustomerAuthForm({ mode }: { mode: "register" | "sign-in" }) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    if (!registering) shopping?.reset();
     setPending(true);
     setError("");
     setMessage("");
@@ -31,12 +34,15 @@ export function CustomerAuthForm({ mode }: { mode: "register" | "sign-in" }) {
           : { rememberMe: data.get("rememberMe") === "on" }),
       });
       if (result.next) {
+        shopping?.reset();
+        void shopping?.refresh();
         router.replace(result.next);
         return;
       }
       setMessage(result.message ?? "Check your email for the next steps.");
       form.reset();
     } catch (failure) {
+      void shopping?.refresh();
       setError(
         failure instanceof Error ? failure.message : "Please try again.",
       );

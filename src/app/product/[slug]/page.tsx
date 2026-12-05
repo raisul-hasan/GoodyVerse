@@ -59,6 +59,8 @@ export default async function ProductPage({
         ]}
       />
       <VariantSelector
+        productId={product.id}
+        productSlug={slug}
         title={product.title}
         authorName={author?.name}
         summary={product.summary}

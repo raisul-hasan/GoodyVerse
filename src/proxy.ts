@@ -59,6 +59,8 @@ export async function proxy(request: NextRequest) {
     "admin",
     "sign-in",
     "account",
+    "cart",
+    "favorites",
     "shop",
     "sale",
     "search",
@@ -165,7 +167,7 @@ export async function proxy(request: NextRequest) {
   );
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (
-    /^\/(?:admin|sign-in|account|api\/auth|api\/admin|api\/customer-auth)/.test(
+    /^\/(?:admin|sign-in|account|cart|favorites|api\/shopping|api\/auth|api\/admin|api\/customer-auth)/.test(
       request.nextUrl.pathname,
     )
   ) {

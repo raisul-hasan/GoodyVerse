@@ -49,16 +49,36 @@ export function NavigationList({
 export function MobileMenu({
   items,
   accountAvailable = false,
+  shoppingAvailable = false,
 }: {
   items: readonly NavigationLink[];
   accountAvailable?: boolean;
+  shoppingAvailable?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
     <div className="mobile-navigation">
-      <Button variant="outline" ref={trigger} onClick={() => setOpen(true)}>
-        Menu
+      <Button
+        variant="outline"
+        ref={trigger}
+        onClick={() => setOpen(true)}
+        aria-label="Menu"
+        className={shoppingAvailable ? "icon-button" : undefined}
+      >
+        {shoppingAvailable ? (
+          <svg
+            className="ui-icon"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+          >
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        ) : (
+          "Menu"
+        )}
       </Button>
       <Drawer
         open={open}
@@ -68,6 +88,24 @@ export function MobileMenu({
       >
         <nav aria-label="Mobile navigation">
           <NavigationList items={items} onNavigate={() => setOpen(false)} />
+          {shoppingAvailable && (
+            <div className="form-stack">
+              <Link
+                href="/favorites"
+                prefetch={false}
+                onClick={() => setOpen(false)}
+              >
+                Your favorites
+              </Link>
+              <Link
+                href="/cart"
+                prefetch={false}
+                onClick={() => setOpen(false)}
+              >
+                View your cart
+              </Link>
+            </div>
+          )}
           {accountAvailable && (
             <Link
               prefetch={false}

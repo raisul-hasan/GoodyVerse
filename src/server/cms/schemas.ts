@@ -172,6 +172,7 @@ const reservedSlugs = new Set([
   "category",
   "collections",
   "cart",
+  "favorites",
   "checkout",
   "account",
   "sign-in",
