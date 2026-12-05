@@ -186,7 +186,7 @@ Internal ignored ownership/run metadata separates development and test inboxes a
 - [x] The customer forms and working Account entry follow the accepted theme at 360/768/1280px with keyboard, loading/error/empty and reduced-motion behavior; no token/personal-data leaks in logs/bundles/artifacts.
 - [x] Build/lint/strict types/format/both preset contrast/unit/integration/full browser/component checks pass and actual output is reported.
 - [x] No package/schema/cloud auth/RLS/grant/paid-service change, real message, merchant seed/cleanup, push or deployment; the owner's generated-file change is preserved.
-- [ ] Docs/report/memory show this is local M4 core coverage, not complete guest-order claiming, real email integration or M15; owner replies ACCEPTED for this scope.
+- [x] Docs/report/memory show this is local M4 core coverage, not complete guest-order claiming, real email integration or M15; owner replies ACCEPTED for this scope.
 
 ## 12. Rollback
 
@@ -234,3 +234,7 @@ All four scoped actions explicitly approved on 2026-12-05. No package, schema, l
 ## Verification handoff, 2026-12-05
 
 Implementation and scoped checks are complete. Actual final summaries: 168 unit, 67 integration, 150 browser (8.6m), 12 component (33.1s); build/lint/types/format and 37 contrast pairs per preset pass. The initial WebKit publishing RSC error passed three unchanged repeats and the final full rerun; no security/test waiver was added. See [the final report](../reports/2026-12-05-customer-accounts.md). The remaining acceptance item is owner sign-off for this local scope; original M4 guest-order and production-delivery requirements remain partial. No next task, push or deployment is authorized.
+
+## Owner acceptance, 2026-12-05
+
+The owner replied `accepted` after the final report. This scoped local delivery is accepted. Preserve the original M4 partial boundaries and wait for a confirmed next task; no further implementation, push or deployment is authorized.

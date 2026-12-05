@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** M4 customer accounts development core verified; awaiting owner review and ACCEPTED
+**Active task:** Local customer accounts scope ACCEPTED; awaiting owner selection of the next task
 **Active branch:** feat/customer-accounts
 **Active agent:** Codex
 **Last updated:** 2026-12-05 (Asia/Dhaka)
@@ -15,7 +15,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M1 | Project scaffold and tooling | Accepted | 2026-11-28 |
 | M2 | Design tokens, fonts, responsive components | Partial in working-app batch; not accepted | |
 | M3 | Database, media storage foundation, safe fixtures | Working-app foundation verified; full milestone not accepted | |
-| M4 | Customer auth core | Local development core verified; awaiting scoped acceptance; full M4 remains partial (M11 guest claim/M13 delivery dependencies) | |
+| M4 | Customer auth core | Local development core accepted 2026-12-05; full M4 remains partial (M11 guest claim/M13 delivery dependencies) | |
 | M5 | Admin identity, 2FA, permissions | Working-app checkpoint verified; development owner bootstrapped; private authenticator enrollment pending; full milestone not accepted | |
 | M6 | Admin product/catalog/media/inventory | Working-app core checkpoint verified, including collections; full milestone not accepted | |
 | M7 | Admin content/CMS and site settings | Scoped CMS forms/public integration verified; full milestone not accepted | |
@@ -38,6 +38,13 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-05 - Owner accepted local customer accounts
+
+- Owner replied `accepted` to the verified customer account report. Acceptance applies only to `docs/plans/2026-12-05-customer-accounts.md`: local registration, verification, sign-in/out, recovery, private inbox and auth landing. Implementation: `3911b65`, `3b681f6`; final report/memory: `ad32afb`.
+- Preserve actual passing evidence: 168 unit, 67 integration, 150 browser and 12 component tests, plus build/lint/types/format and both preset contrast checks. Original M4 remains partial for M11 guest claims and M13 delivery/bot prerequisites; M15 is not completed.
+- Acceptance bookkeeping changes only PROGRESS, DECISIONS, the approved plan and report. Preserve the owner's unstaged `next-env.d.ts` diff. No source/configuration/database change, secret access, push or deployment; wait for the owner to confirm the next task.
+
 
 ### 2026-12-05 - Local customer core verified; awaiting owner acceptance
 

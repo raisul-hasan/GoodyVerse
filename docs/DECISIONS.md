@@ -2,6 +2,7 @@
 
 | Date | Decision | Why | Decided by |
 |---|---|---|---|
+| 2026-12-05 | Owner ACCEPTED the local customer account scope | Sign-off applies to the customer plan/report and its verified local flows. Preserve full M4 partial status, later M11/M13 dependencies and the unstarted full M15 area; wait for a confirmed next task | Owner: accepted |
 | 2026-12-05 | Local customer core verified; scoped owner acceptance pending | Separate customer realm/proofs, current-authority guards and encrypted admin-only local inbox pass 168 unit, 67 DB, 150 browser and 12 component tests plus build/lint/types/format/contrast. No real delivery or whole M4/M15 completion; original WebKit navigation failure passed unchanged repeats and final full rerun | Codex under the approved customer plan and all four scoped approvals |
 | 2026-12-05 | M4 customer development core and all four scoped sensitive actions APPROVED | Adopt local encrypted email preview and 12-128-character customer passwords; separate customer provider/key/cookie, preserve administrator realm, reuse current schema. Guest claims and real delivery remain later dependencies | Owner plan approval plus APPROVED for all four scoped actions |
 | 2026-12-05 | Owner ACCEPTED the charcoal storefront correction | Final correction report and appearance signed off. Acceptance applies only to that plan; retain original partial milestone statuses and await a confirmed next task | Owner: Accepted |

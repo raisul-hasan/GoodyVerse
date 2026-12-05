@@ -4,7 +4,7 @@
 **Branch:** feat/customer-accounts
 **Implementation commits:** 3911b65 and 3b681f6
 **Date:** 2026-12-05
-**Status:** Verified; awaiting owner review and ACCEPTED.
+**Status:** Owner ACCEPTED this local scope on 2026-12-05.
 
 ## 1. What was done (plain language)
 
@@ -93,3 +93,7 @@ Owner checks these customer flows and replies `ACCEPTED` for this local scope. T
 - Both presets' contrast, narrow layouts, keyboard operation and reduced motion remain covered. No SQL, CSV or fake merchant content is required for the owner walkthrough.
 
 **Reply `ACCEPTED` to mark this done, or tell me what to fix.**
+
+## Owner acceptance
+
+The owner replied `accepted` on 2026-12-05. This closes only the local customer account plan. Original M4 remains partial for guest-order claiming and real delivery; M15, a next task, push and deployment are not authorized by this sign-off.
