@@ -65,7 +65,16 @@ test("customer registers, verifies, signs in, resets password and signs out thro
   test.setTimeout(90_000);
   const input = customer();
   const errors: string[] = [];
-  page.on("pageerror", () => errors.push("Unexpected browser error."));
+  page.on("pageerror", (failure) => {
+    // Useful categories only: never retain credentials, proof URLs or error payloads.
+    const kind = /access control/i.test(failure.message)
+      ? "access control"
+      : "runtime";
+    const route = failure.message.includes("/api/shopping/state")
+      ? "shopping read"
+      : "other route";
+    errors.push(`Unexpected browser error (${kind}; ${route}).`);
+  });
   page.on("console", (message) => {
     if (message.type() !== "error") return;
     const expectedCredentialRejection =

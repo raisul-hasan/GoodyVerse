@@ -30,6 +30,8 @@ export async function requestShopping(
       method: action === "state" ? "GET" : "POST",
       credentials: "same-origin",
       cache: "no-store",
+      // This read cannot mutate data and may finish after document navigation.
+      keepalive: action === "state",
       ...(action === "state"
         ? {}
         : {
