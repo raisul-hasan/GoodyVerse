@@ -6,7 +6,7 @@
 
 **Branch:** feat/charcoal-storefront-correction (create from 944c262 after approval)
 
-**Status:** PLAN APPROVED on 2026-12-04; separate AGENTS section 1.7 theme approval explicitly granted on 2026-12-05: APPROVED for the theme changes. Implementation and verification complete; owner ACCEPTED pending.
+**Status:** PLAN APPROVED on 2026-12-04; separate AGENTS section 1.7 theme approval explicitly granted on 2026-12-05: APPROVED for the theme changes. Implementation and verification complete; owner ACCEPTED on 2026-12-05.
 
 ## 1. Goal
 
@@ -141,7 +141,7 @@ Existing approved Goody Verse development PostgreSQL/private media reads through
 - [x] No broken utility/menu links or fake cart/account counters are presented as completed features; all 11 reference screens have an accurate implementation/dependency map.
 - [x] Both presets pass required contrast, keyboard, 360/768/1280px, loading/empty/error and reduced-motion checks; build/types/lint/format/unit/integration/browser/component checks pass with actual output.
 - [x] No secret, new package, real merchant write, schema change, data deletion, security relaxation, paid operation, push or deployment.
-- [ ] Docs/memory/report reflect the rejected prior visual delivery and the new direction; the owner approves the corrected appearance and replies ACCEPTED. No automatic next milestone.
+- [x] Docs/memory/report reflect the rejected prior visual delivery and the new direction; the owner approved the corrected appearance and replied Accepted on 2026-12-05. No automatic next milestone.
 
 
 ## 12. Rollback
@@ -158,6 +158,8 @@ Keep 944c262 and historical task branches intact. A visual fallback is a single 
 - If a required file/service/business rule is missing from this inventory, stop for an amendment; no unrelated refactor.
 
 ## 14. Owner decision
+
+**Final sign-off:** Owner replied `Accepted` on 2026-12-05. This correction is closed; no next milestone is authorized.
 
 - [x] APPROVED - owner replied `approved` on 2026-12-04.
 - [ ] APPROVED WITH CHANGES: ____

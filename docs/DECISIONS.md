@@ -2,6 +2,7 @@
 
 | Date | Decision | Why | Decided by |
 |---|---|---|---|
+| 2026-12-05 | Owner ACCEPTED the charcoal storefront correction | Final correction report and appearance signed off. Acceptance applies only to that plan; retain original partial milestone statuses and await a confirmed next task | Owner: Accepted |
 | 2026-12-05 | Charcoal reference correction verified with retained Paper & Pine preset and central selector; owner visual acceptance pending | 161 units, 59 DB tests, 132 browser tests, 12 workshop checks and 37 contrast pairs per preset pass. Preserve missing commerce/customer/marketing scope and require owner-entered merchant content; no new milestone accepted | Codex verification under approved correction plan and separate theme approval |
 | 2026-12-05 | Separate section 1.7 theme changes explicitly APPROVED | Implement the planned charcoal default, gray buttons, layout tokens, retained exact Paper & Pine preset and central selector; unchanged fonts | Owner: APPROVED for the theme changes |
 | 2026-12-04 | Owner rejected the prior storefront presentation, chose screenshot charcoal with future client changeability, and approved the correction plan | Functional tests did not establish design fidelity. Correct the reference composition and document remaining features. Separate section 1.7 theme-token approval remains pending; no tokens changed yet | Owner direction and plan approval in chat |

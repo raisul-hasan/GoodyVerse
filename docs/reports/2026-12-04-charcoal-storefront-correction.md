@@ -3,7 +3,7 @@
 **Plan:** docs/plans/2026-12-04-charcoal-storefront-correction.md
 **Branch:** feat/charcoal-storefront-correction
 **Date:** 2026-12-05 (Asia/Dhaka)
-**Status:** Implemented and verified. Awaiting owner visual review and ACCEPTED.
+**Status:** ACCEPTED by the owner on 2026-12-05.
 
 ## 1. What was done
 
@@ -116,4 +116,4 @@ Matching 768px files are retained beside these captures. Category photo evidence
 
 Observed desktop geometry: compact header about 69px tall; storefront shell about 79% of the 1280px viewport including padding, with about 74% inner content, close to the references' three-quarter-width composition. Hero is balanced in two columns with a 32-44px title role; Product places cover left and information/options right; category imagery is square and books remain 2:3. Section actions align to the right of headings; the Home product section contains four columns. Mobile stacks feature/product panels and retains usable controls with no sideways scrolling.
 
-**Reply `ACCEPTED` to mark this done, or tell me what to fix.**
+**Owner sign-off:** `Accepted` on 2026-12-05. This report is closed; wait for a confirmed next task.

@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Reference-led charcoal storefront correction verified; awaiting owner visual review and ACCEPTED
+**Active task:** Charcoal storefront correction ACCEPTED on 2026-12-05; awaiting confirmed next task
 **Active branch:** feat/charcoal-storefront-correction
 **Active agent:** Codex
 **Last updated:** 2026-12-05 (Asia/Dhaka)
@@ -38,6 +38,13 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-05 - Owner accepted the charcoal storefront correction
+
+- Owner replied **Accepted** after the final correction report. Mark only the scope of `docs/plans/2026-12-04-charcoal-storefront-correction.md` accepted. Implementation is saved in 6285a01, functional work in 2346aae and the verified handoff in a116c17.
+- Preserve the original milestone table: this sign-off does not accept entire partially covered M2-M9/M14 milestones or authorize a new task. Cart, customer accounts, checkout, payments and other feature-map gaps remain unfinished; actual merchant content remains owner-entered through admin.
+- Acceptance bookkeeping changes documentation only. Retain the verified test results and the owner's unstaged next-env.d.ts change. No application/database/configuration change, push or deployment. Wait for the owner to confirm the next task before planning it.
+
 
 ### 2026-12-05 - Charcoal correction verified; awaiting owner visual review
 
