@@ -1,9 +1,9 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** M10 final regression; Amendments 2 and 3 APPROVED and implemented in the two publishing specs
+**Active task:** M10 verification stopped at Amendment 4 approval gate; WebKit fix verified; additional visual spec untouched
 **Active branch:** feat/cart-favorites
 **Active agent:** Codex
-**Last updated:** 2026-12-05 (Asia/Dhaka)
+**Last updated:** 2026-12-06 (Asia/Dhaka)
 
 The milestone table preserves earlier M0 history and the owner's M1 acceptance on 2026-11-28. The owner explicitly approved the combined working-app plan and separately approved all four setup permissions in section 14. It has four tested checkpoints and one final batch sign-off; original milestone coverage remains partial until verified. Verify the zero-cost cloud quote, organization selection and private setup inputs before their affected operations.
 
@@ -38,6 +38,27 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-06 - M10 saved at the exact visual-file approval gate
+
+- Unchanged visual diagnostic: first two Chromium-desktop repetitions hit the existing 240-second timeout. Trace `queryCount` proves global `.product-card img` captured **18** matches instead of nine; the hidden React transport copy was removed and the loop then waited for vanished index 9. The remaining mobile pair was stopped; no assertion/timeout/source was altered. Added this evidence and the exact actual-main image scoping to proposed Amendment 4 alongside the unchanged 32?44px hero bounds.
+- `tests/e2e/storefront-design.spec.ts` remains untouched. Latest source fix is `dcb27d1`; all four strict WebKit customer repetitions and all 30 shopping browser cases pass after it. Latest unit/DB/lint/types/build/format and private-artifact scans pass as recorded below. Full suite has not passed yet; do not mark M10 complete/accepted or enable shopping.
+- No command session is running for further task work. Final next steps require literal APPROVED for Amendment 4 (the owner only said continue): apply its active-main image collection and visible/polled hero measurement in the single additional file, run visual checks then full 180 browsers, finally enable approved local flag and restart/check the real preview. Keep original four scoped permissions and Amendments 1?3; no new policy/dependency/migration. Restore owner dev imports after framework commands; never stage next-env.
+
+
+### 2026-12-06 - M10 WebKit read lifetime fixed; unchanged visual diagnostic running
+
+- Source commits: `9fb9439` backend, `5f8df7f` UI, `f08f3c9` approved publishing test Amendments 2/3, `dcb27d1` read-lifetime fix. The latest completed full run was **177 passed / 3 failed (12.2m)**: Chromium-mobile hero font read returned NaN, plus both WebKit customer flows captured a navigation-time error from `/api/shopping/state`. No failure is waived and no acceptance is claimed.
+- Read cancellation/beforeunload and removing auth success refresh attempts did not fix WebKit; those experimental changes were removed with reviewed line-level edits. Automatic approval review rejected a bulk HEAD restoration due to potential uncommitted-work loss; it was not executed. The final actual fix is only `keepalive` for read-only state GETs, so they can finish across document navigation. Writes/guards/epoch-discard/replay are unchanged. All four strict WebKit customer repetitions now pass (19.5s); no error filter/assertion relaxation.
+- Latest post-fix checks: **177 unit**, **82 DB** (30.01s), **30 shopping browser** (1.1m) pass; lint/types/format/build pass. Existing **12 components** and **37/37 contrast per preset** remain applicable. Latest static-secret scan: 39 files, zero configured-private-value matches; 50 server traces, zero prohibited private artifacts (existing public CA retained).
+- Amendment 4 remains PROPOSED, not approved: owner said `continue`, which does not satisfy the explicit word gate. A clarified async question is pending. `tests/e2e/storefront-design.spec.ts` is untouched. Independently authorized unchanged visual repetitions are running (Chromium desktop/mobile twice; log `.local/shopping-unchanged-visual-diagnostic.log`, exec session 7762). Do not apply Amendment 4 without literal APPROVED. If the unchanged workflow and a fresh complete suite pass, no extra-file edit is needed; otherwise preserve the approval gate and diagnose.
+- Development shopping flag is still disabled and setup-shopping has not run. The real preview is not restarted. Final full verification, development-mode checks and report submission remain. Owner's `next-env.d.ts` imports were restored to `.next/dev/types/`, unstaged; framework tests may regenerate them again. No push/deploy/live message, merchant fixture or next milestone.
+
+
+### 2026-12-06 - M10 Amendment 4 proposed; visual bounds retained
+
+Fresh full regression revealed a Chromium-mobile hero measurement returning NaN immediately after streamed navigation. Original 32?44px bounds remain. Propose adding the previously unlisted storefront-design spec only to scope the actual main/hero heading, wait for visibility and poll the existing computed-size lower bound before checking the original upper bound. No changes to this spec pending APPROVED. Earlier parallel failure was initially missed in progress commentary; full run is not green. Publishing fixes pass 14/14; full approved run continues collecting results. Local enablement/report/acceptance remain pending.
+
 
 ### 2026-12-05 - M10 amended publishing checks verified
 

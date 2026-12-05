@@ -348,3 +348,43 @@ Use the actual image/region and exact alt text, retain strict uniqueness, loaded
 - [x] APPROVED - Amendment 3
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
+
+## Plan Amendment 4 - wait for the actual hero before measuring its font
+
+**Status:** PROPOSED; explicit APPROVED pending. The additional spec remains unchanged.
+
+**Evidence:** Approved Amendments 2/3 pass all 14 targeted publishing cases. The fresh full run also exposed a separate Chromium-mobile visual assertion in `tests/e2e/storefront-design.spec.ts`: `parseFloat(getComputedStyle(heading).fontSize)` returned NaN immediately after homepage navigation, before the stable streamed heading could be measured. The existing assertion still requires a real hero heading font between 32 and 44 CSS pixels. Do not waive it or alter the design to suit the test. Parallel output initially obscured this earlier result; it is now recorded as failed.
+
+**Additional trace evidence (same proposed file, 2026-12-06):** Unchanged Chromium repetitions later captured 18 matches from global `.product-card img` while the real page has nine cards. React then removed its hidden transport copy; the loop waited for removed index 9 until the existing 240-second case timeout. Both initial repetitions timed out; the remaining diagnostic pair was stopped without skipping a check or changing any source. Scope the image collection to the actual main region as part of this same readiness correction:
+
+```ts
+for (const image of await view.getByRole("main").locator(".product-card img").all())
+  await image.scrollIntoViewIfNeeded();
+```
+
+**Only additional file:** `tests/e2e/storefront-design.spec.ts`.
+
+**Exact fix:** Scope the screenshot/hero section lookup to the actual semantic main region. Find the hero heading by its existing exact `heroTitle` rather than a global/first detached match. Wait for that same heading to be visible, then use Playwright's existing default assertion timeout to poll its computed numeric font size until the existing lower bound succeeds. Assert the original upper bound against that exact observed value. Preserve both 32/44 bounds, all other geometry/count/CSS/console/permission checks, screenshots, cases, projects, timeouts and zero configured retries. Example:
+
+```ts
+const heading = section.getByRole("heading", { name: heroTitle, exact: true });
+await expect(heading).toBeVisible();
+let size = Number.NaN;
+await expect.poll(async () => {
+  size = await heading.evaluate(node => parseFloat(getComputedStyle(node).fontSize));
+  return size;
+}).toBeGreaterThanOrEqual(32);
+expect(size).toBeLessThanOrEqual(44);
+```
+
+This adds readiness for actual UI measurements and excludes only hidden transport images outside the real main region. The existing nine-card counts, loaded-image/screenshot checks and both font bounds remain. No CSS/theme/token/application change, extra delay, larger timeout, range relaxation, skipped assertion/case, fixture cleanup, dependency, auth/permission change, database migration, secret, external host, real message, deployment or push. All prior scoped approvals remain limited to their original actions.
+
+**Why approval:** This visual spec was outside the original inventory and Amendments 2/3. AGENTS section 1.4 requires approval before adding it, even though every visual/security requirement is preserved.
+
+**Verification:** Run the unchanged visual workflow with this readiness fix in Chromium desktop/mobile, then a fresh complete 180-case suite across all six projects with no exclusions or retries. Keep earlier failure artifacts. Finish already required lint/types/format/unit/integration/component/build/contrast/private-artifact checks and local preview only after full regression passes. Any distinct unresolved failure is diagnosed rather than waived.
+
+**Rollback:** Restore the prior direct measurement via a reviewed commit if unsuitable. Keep all assertions, evidence and history; no reset/deletion.
+
+- [ ] APPROVED - Amendment 4
+- [ ] APPROVED WITH CHANGES: ____
+- [ ] REJECTED
