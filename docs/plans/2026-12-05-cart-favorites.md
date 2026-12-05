@@ -3,7 +3,7 @@
 **Date:** 2026-12-05 (Asia/Dhaka)
 **Milestone:** M10, with the current-price quote foundation it needs; original M9 promotions/delivery remain incomplete
 **Branch:** feat/cart-favorites, to be created from accepted customer handoff 799b96b after approval
-**Status:** Plan and all four separate scoped actions APPROVED on 2026-12-05; implementation in progress.
+**Status:** Original plan, four scoped actions and Amendment 1 APPROVED. Shopping implementation saved; Amendment 2 below awaits explicit approval before changing the two additional regression specs. No final acceptance or enabled development shopping flag yet.
 
 ## 1. Goal
 
@@ -284,5 +284,41 @@ COMMIT;
 **Verification and rollback:** Apply the second file first to isolated test PostgreSQL, assert malformed combinations are rejected, rerun all unit/integration/lint/types checks and retain records/history. Development receives the two reviewed migrations only after those pass and the existing target/checksum/TLS preflight succeeds. If validation fails, stop and retain the unchanged records; do not bypass, clean up or rewrite history. All remaining original UI/browser/report work and acceptance gates remain required.
 
 - [x] APPROVED - Amendment 1
+- [ ] APPROVED WITH CHANGES: ____
+- [ ] REJECTED
+
+## Plan Amendment 2 - scope publishing assertions to the actual page
+
+**Status:** PROPOSED; STOP and wait for explicit APPROVED. No change to these two specs has been made.
+
+**Evidence and reason:** Approved backend/UI work is saved in `9fb9439` and `5f8df7f`. Latest checks pass: 177 unit cases, 82 isolated DB cases, all 30 new shopping browser cases across six projects, all 12 component cases, strict lint/types/build/format and 37 contrast pairs in each preset. New screenshots show actual isolated fixture media after the worker was configured to use the existing file-backed browser adapter. No merchant seeds or public placeholder content were created.
+
+The attempted full regression run exposed a schema-construction eval probe (fixed before constructing shared shopping schemas, without changing CSP) and existing publishing specs whose global exact-text locators transiently match both the active page and React's hidden streaming transport node. A targeted unchanged 24-case regression run finished 21 passed / 3 failed. After the hydration-safe background update, a 12-case publishing/shopping run finished 11 passed / 1 failed: the homepage's exact published-copy assertion. Trace ancestry confirms one copy beneath `MAIN#main-content` and a temporary copy beneath `BODY/DIV#S:0[hidden]`; later captures contain only the active main copy. Other observed failures use the same unscoped price/editorial-copy pattern. No failure is being waived or counted as a pass.
+
+The original section 3 explicitly left admin publishing/CMS specs unchanged. Adding them now therefore needs the AGENTS section 1.4 amendment gate, even though the proposed semantic scoping preserves their actual UI checks.
+
+**Only additional files to change:**
+
+- `tests/e2e/admin-cms.spec.ts`: scope the affected published/revised editorial and homepage exact-text assertions to the active semantic `main` region.
+- `tests/e2e/admin-publishing.spec.ts`: scope the affected saved-draft/public variant price and related exact-text assertions to the active semantic `main` region.
+
+Use the existing locator text and assertion unchanged, with a unique actual-page region, for example:
+
+```ts
+// Before: searches even React's hidden transport nodes outside the page.
+await expect(publicPage.getByText(expectedCopy, { exact: true })).toBeVisible();
+// Proposed: the same exact copy must be visible in the actual page.
+await expect(publicPage.getByRole("main").getByText(expectedCopy, { exact: true })).toBeVisible();
+```
+
+Verify a single active main region where needed. Preserve strict uniqueness, exact text, visibility, draft-isolation negatives, role denials, CSP/console assertions, real media checks, all browser projects, zero configured retries and existing timeouts. No `.first()`, skipped case, relaxed assertion, fixed sleep, security exception, application workaround or test-run exclusion is authorized. If a remaining failure has another cause, stop and diagnose it rather than broadening this amendment.
+
+**Everything else unchanged:** No schema/migration, business rule, role/auth/CSP policy, dependency, secret, new network host, cleanup, paid resource, live message, deployment or push. Original scoped approvals continue only for their existing purposes. `SHOPPING_ENABLED` remains off in development until final verification; the owner's `next-env.d.ts` dev imports remain unstaged.
+
+**Verification after approval:** Run the affected existing specs first across representative Chromium/Firefox projects, then all 180 browser cases across all six projects with no exclusions. Keep all required lint/type/unit/integration/component/build/format/contrast evidence and final public/secret-artifact review. Only after the regression suite passes, privately enable the already-approved local shopping flag, restart the owned preview, check actual development empty states, finish the planned report/docs and request ACCEPTED. No next milestone.
+
+**Rollback:** If the semantic scoping does not resolve the demonstrated issue, retain failure evidence and stop. Propose a targeted revert commit if needed; no reset, deletion, history rewrite or waiver. Restore the original locator expressions through a reviewed code change rather than weakening expectations.
+
+- [ ] APPROVED - Amendment 2
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED

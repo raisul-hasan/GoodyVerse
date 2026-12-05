@@ -24,7 +24,7 @@ Every page: works at 360px; has loading, empty and error states; has a unique `<
 | `/bestsellers` | Bestsellers (designed) | public |
 | `/search` | Search results (spec only) | public |
 | `/favorites` | Favorites (designed) | public (guest cookie or user) |
-| `/favorites/shared/[token]` | Shared favorites, read-only (spec only) | public |
+| `/favorites/shared#<capability>` | M10 read-only published favorites; fragment cleared before POST read | public capability |
 | `/cart` | Cart (designed) | public |
 | `/checkout` | Checkout (spec only) | public |
 | `/order/[number]/confirmation` | Order confirmation (spec only) | owner of order or guest token |
@@ -131,3 +131,9 @@ Permissions: **admin only** can create, change, publish/archive **products, imag
 
 ## F. Cross-page admin-to-public propagation
 A newly created and **published** book must appear in Shop, its category, relevant search results, collection and selected homepage section, using its uploaded cover and real variant price/stock. Editing and republishing must update these views after cache invalidation without deployment. Drafts, future scheduled items and archived items must never appear on public pages or sitemap. Homepage/category/footer/FAQ edits follow the same approval-safe publishing logic. Public empty states are acceptable when the admin has not added any real products. Test `docs/11-admin-cms-and-media.md` scenarios before accepting M14.
+
+## Current M10 delivery (supersedes future checkout controls above)
+
+`/cart` implements saved item rows, deliberate quantity updates/removal, current server price changes/availability warnings, actual saved-unit count and an **Available items subtotal** summary. It stacks at 360px and uses a desktop right summary. No delivery/discount/promo/final total/checkout or Buy now control is fabricated. Drawer opens after add, supports Escape/focus return and links to full cart; quantity editing is on the full page.
+
+`/favorites` implements persisted guest/account lists, preferred option updates, removal, Add all with eligible/skipped/needs-option feedback, explicit share replacement/copy/revoke and loading/empty/error states. Shared page shows only current publications; recipients can add to their own cart, never edit the shared owner's list. An unavailable link shows a generic error. Header badges use actual server counts; compact mobile Menu provides Favorites/Cart/Account. Admin previews remain read-only. Checkout-dependent wording/features in the original specification are future scope.

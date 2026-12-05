@@ -76,7 +76,7 @@ The updated kit contains **instructions, examples and the 11 original screenshot
 
 ## M1 local application (added 28 November 2026)
 
-Current implementation: guarded administrator/2FA, catalog/media/inventory/collections/CMS and published storefront browsing exist. The owner accepted the charcoal correction. The separately approved M4 delivery adds local customer registration, email verification, sign-in/out, password recovery and a private account landing. Verification/reset messages are encrypted local previews, never delivered externally. Cart, checkout, orders, payments and the full customer dashboard remain unfinished; see `docs/storefront-feature-map.md` and `docs/PROGRESS.md`. This remains a development preview.
+Current implementation: guarded administrator/2FA, catalog/media/inventory/collections/CMS and published storefront browsing exist. The owner accepted the charcoal correction. The separately approved M4 delivery adds local customer registration, email verification, sign-in/out, password recovery and a private account landing. Verification/reset messages are encrypted local previews, never delivered externally. The approved M10 task adds persistent cart/favorites and read-only sharing. Checkout, orders, payments and the full customer dashboard remain unfinished; see `docs/storefront-feature-map.md` and `docs/PROGRESS.md`. This remains a development preview.
 
 For customer testing, run `npm run preview:https -- --port 3000` and open **https://127.0.0.1:3000/sign-in**. Use a separate customer email from your administrator. The administrator must sign in with 2FA before opening **https://127.0.0.1:3000/admin/dev/auth-mail** for verification/reset links. Follow the [customer walkthrough](docs/13-admin-operating-guide.md#customer-accounts-local-development-only). No real email service or Supabase Auth is enabled.
 
@@ -105,3 +105,7 @@ npm run test:e2e
 The browser tests start the built app on `127.0.0.1:3100` and refuse to reuse an existing server. Stop the development server with Ctrl+C. The environment schema accepts `APP_ENV=local|staging|production` and sandbox integration modes only. Non-local configuration requires an HTTPS `NEXT_PUBLIC_BASE_URL`; legacy `SITE_URL` and future provider names in the kit example are not active M1 inputs. Errors identify invalid variable names without exposing values.
 
 The CI workflow runs the same checks after an explicitly approved push; its presence does not imply a successful remote run. See `docs/DEPENDENCIES.md` for package/license/size evidence and the M1 report for actual results. No deploy, provider connection or real message is part of these commands.
+
+### Local cart and favorites
+
+With the approved local shopping configuration, visit **https://127.0.0.1:3000/cart** and **https://127.0.0.1:3000/favorites**. Product controls use only admin-published options; an empty real catalog is intentional. Current server item prices and available-items subtotal do not include delivery/promotions or enable checkout. See the [shopping walkthrough](docs/13-admin-operating-guide.md#cart-and-favorites-local-m10-preview) and task report for verification/sign-off status.

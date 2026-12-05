@@ -50,7 +50,7 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 - Promotion start and end dates: ______
 - First order number: GV-______
 - Low-stock warning threshold (copies): 5 (confirm)
-- Max quantity per item per order: 10 (confirm)
+- M10 cart cap: 10 per variant, subject to current stock; owner approved 2026-12-05. Final order rules await checkout planning.
 - High-value COD threshold requiring prepayment or call: Tk ______
 - Bestsellers include stationery or books only: ______
 - VAT: prices include VAT? yes / no. Show VAT line on invoice? yes / no
@@ -88,3 +88,7 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 - Delivery for this task: encrypted, ignored local preview inbox with current administrator 2FA; no real email/provider/domain setup or messages. Independent signing/envelope keys were generated privately without displaying values.
 - Customer verification/recovery does not grant administrator access. Use separate customer and administrator identities for manual testing.
 - Before external delivery: owner must select sender/provider/domain and bot-service policy in a later M13 plan. No values are invented or demanded for this local task. Guest-order claiming depends on M11.
+
+## 9. Shopping choices (approved 2026-12-05)
+
+Items-only current-price M10 delivery; pre-orders favorite-only; guest 30 days; shared list seven days (bounded by guest expiry); 100 distinct cart variants and 200 favorite products. No delivery/VAT/coupon/gift/COD decision is implied. Local development only, with existing customer verification previews and private database runtime.

@@ -35,10 +35,11 @@ Conventions: `id uuid pk`, `created_at timestamptz`, `updated_at timestamptz` on
 - **collection_products**: collection_id, product_id, sort_order.
 
 ## Customer lists
-- **carts**: user_id (nullable), guest_token (nullable, unique), promo_code (nullable), expires_at.
-- **cart_items**: cart_id, variant_id, quantity (unique with cart_id + variant_id).
-- **wishlists**: user_id (nullable), guest_token (nullable), share_token (unique, nullable).
-- **wishlist_items**: wishlist_id, product_id, variant_id (nullable).
+- **carts** (implemented M10): exactly one unique account user or SHA-256 guest digest; guest expiry, version, consumed timestamp and destination cart. Strict owner-shape checks; no raw capability or promo-code authority.
+- **cart_items** (implemented M10): cart/variant FKs, quantity 1?10, server-observed unit price in poisha; unique `(cart_id, variant_id)`. Only acting-owner item removal is permitted.
+- **wishlists** (implemented M10): account/guest digest ownership, version/expiry/consumption/destination; independent unique share digest and expiry. Raw guest/share capabilities are never stored.
+- **wishlist_items** (implemented M10): unique `(wishlist_id, product_id)` and optional preferred variant with composite `(variant_id, product_id)` FK.
+- **cart_operations** (implemented M10): append-only cart/request receipt with action, request digest, structural outcome and timestamp. Changed-payload replay is rejected; consumed-source receipts prevent duplicate additions across login.
 
 ## Pricing and promotions
 - **sale_campaigns**: name, percent (1-90), starts_at, ends_at, is_active, scope (`products|categories`).
@@ -94,3 +95,7 @@ product slug; category slug; variant sku; order number; orders by (user_id, crea
 - Prevent concurrent admin edits from overwriting each other (version check) and create immutable actor audit entries.
 - Image upload authorization, bucket policies and provider path access enforced server-side, not merely in UI.
 - Inventory adjustments always write movements; order snapshots remain stable after product updates.
+
+## M10 migration verification
+
+Five new private tables bring the exact RLS inventory to 36. Forward migrations `20261205000000_shopping_lists` and approved Amendment 1 `20261205000001_shopping_owner_guards` are applied only to the owned isolated test database and verified Singapore development project. Existing migration files/history and old-table grants remain unchanged. Parent runtime grants are SELECT/INSERT/UPDATE; item grants add DELETE; receipts SELECT/INSERT only, with append-only trigger. PUBLIC/anon/authenticated receive no private access. Owner/token/expiry/foreign-key/destination indexes and the variant composite key support bounded lookups. No parent/history cleanup job runs.

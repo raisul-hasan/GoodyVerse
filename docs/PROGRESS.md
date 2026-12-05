@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** M10 server foundation and UI implementation; plan, four scoped actions and Amendment 1 APPROVED
+**Active task:** M10 shopping implementation saved; final regression pending Amendment 2 approval (two additional publishing specs)
 **Active branch:** feat/cart-favorites
 **Active agent:** Codex
 **Last updated:** 2026-12-05 (Asia/Dhaka)
@@ -20,7 +20,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M6 | Admin product/catalog/media/inventory | Working-app core checkpoint verified, including collections; full milestone not accepted | |
 | M7 | Admin content/CMS and site settings | Scoped CMS forms/public integration verified; full milestone not accepted | |
 | M8 | Catalog read/search/published cache | Scoped published listing/search/filter/pagination and public pages verified; full milestone not accepted | |
-| M9 | Pricing and promotions engine | Catalog-only pricing entry tested; commerce/promotions not started | |
+| M9 | Pricing and promotions engine | Canonical catalog/cart current-price quote tested for M10; full promotions/delivery remain incomplete | |
 | M10 | Cart and favorites | Plan and all four scoped actions approved; implementation in progress | |
 | M11 | Checkout, orders and stock | Not started | |
 | M12 | COD and sandbox payments | Not started | |
@@ -38,6 +38,21 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-05 - M10 shopping saved; stop at proposed Amendment 2
+
+- Backend `9fb9439` and UI/customer hooks `5f8df7f` are committed on feat/cart-favorites. Latest new shopping browser run: **30 passed (1.1m)** across all six projects; unit **177 passed**, integration **82 passed**, components **12 passed**, contrast **37/37 per preset**, lint/types/build/format pass. Public JS privilege-marker scan and changed-path credential-pattern review report zero hits. Actual fixture covers now load in the shared browser test adapter; populated mobile/desktop captures reviewed.
+- Full regression is **not green**. The initial full run was interrupted for diagnosis; a targeted 24-case old-spec run had 21 passes / 3 failures. Latest 12-case hydration check had 11 passes / 1 failure in existing homepage exact-copy visibility. Trace proves the selector also matches React's temporary hidden `S:0` transport outside main. No assertion, timeout, project or security check has been weakened.
+- Proposed Amendment 2 in the shopping plan adds only `tests/e2e/admin-cms.spec.ts` and `tests/e2e/admin-publishing.spec.ts` for active-main scoping of exact-text checks. Those files remain unchanged pending explicit APPROVED; original inventory said to leave them unchanged. After approval: affected regressions, full 180 browser cases and final report/preview. No owner acceptance yet.
+- Development shopping flag remains disabled; `scripts/setup-shopping.ts` has not run. Development migrations are already verified; no new migration, merchant content, package, push/deploy or real message. Preserve the owner's unstaged `next-env.d.ts` imports to `.next/dev/types/`. No new milestone is authorized.
+
+
+### 2026-12-05 - M10 UI and customer hooks under final verification
+
+- Cart/favorites pages, drawer, actual header counts, option controls and limited customer merge/logout hooks are implemented under the original approvals. Local flag remains disabled until final browser checks pass. No merchant content, new package, production target or live message is added.
+- Latest checks: 177 unit tests, 82 real DB tests and 37 contrast pairs in each preset pass; lint/types/build pass. New capacity rollback/live-stock merge tests retain both lists and the inventory ledger.
+- Focused shopping flow initially passed 10/10. Full regression exposed Zod initialization probing eval before client configuration (fixed by configuring the shared schema before construction) and transient duplicate hidden React streaming nodes. Existing publishing/security assertions remain unchanged; hydration-safe background updates and viewer-keyed form/capability state are under verification. Do not claim final browser completion or owner acceptance yet.
+
 
 ### 2026-12-05 - M10 private server foundation verified
 

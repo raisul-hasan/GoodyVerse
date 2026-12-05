@@ -23,7 +23,7 @@ Catalog and taxonomy are **created and managed by admin only** through the admin
 - Book variants: **edition** (Local Premium, Original Imported) x **format** (Paperback, Hardcover). Stationery variants: color and/or size.
 - Each variant has: SKU (unique), price, compare-at price (optional), stock, availability (`in_stock`, `out_of_stock`, `pre_order`), low-stock threshold, weight.
 - Low-stock message ("Only N copies left") shows when stock is at or below the threshold (default **5**, OWNER TO CONFIRM).
-- Maximum quantity per line: the lower of current stock and **10** (OWNER TO CONFIRM).
+- Maximum saved cart quantity per variant: the lower of current stock and **10**, confirmed by the owner in the approved M10 plan on 2026-12-05. Checkout/order policies still require their own approved implementation.
 - Products are drafted, previewed, published, scheduled or archived in admin (`status` is the canonical lifecycle); products with historical orders are archived, never hard-deleted. All public queries exclude unpublished products.
 - All product metadata, variants, photos, alt text and stock opening adjustments are entered via admin forms and persisted; no required seed/CSV. Stock is adjusted through movements, never directly overwritten.
 
@@ -108,3 +108,11 @@ Shop address, phone, email and approved trade/VAT details are entered by the own
 - Product image binaries live in secure media storage; PostgreSQL stores media metadata, references and state. Public data always comes from approved published database records.
 - No required production seed, CSV or manual DB insertion to run the shop; bulk import is optional admin-only and uses the same safety checks.
 - Selling price and stock are server-validated regardless of any values entered through the admin UI. Every content, price and inventory change has a named audit actor.
+
+## 20. Approved M10 shopping policy (2026-12-05)
+
+- Cart uses current published prices through the sole `src/server/pricing` entry. Show **Available items subtotal** in integer poisha; no delivery, campaigns, coupons, gifts, VAT claim or final payable total is implemented. Unavailable/invalid quantities are retained, excluded and explained. A cart reserves no stock.
+- Pre-orders may be favorited but cannot be added to cart. Multi-option products require a deliberate option; one-option products may be added directly. Add all adds one eligible unit per favorite, reports skipped/ambiguous items and preserves favorites.
+- One owner may save at most 100 distinct cart variants and 200 favorite products. Guest authority lasts 30 days. Share links last seven days, bounded by guest expiry; creating a replacement or Stop sharing revokes the old link.
+- Verified customer sign-in merges guest lists once. Duplicate quantities are capped to stock/10 with feedback. Capacity failure rolls back the whole merge, retains both lists and offers review/retry. Old guest authority never grants account access; customer logout starts a separate anonymous view.
+- Sharing is explicit and read-only, showing only current published records without owner identity. No real message is sent. This confirms M10 policy only; unrelated unconfirmed business values above remain pending.

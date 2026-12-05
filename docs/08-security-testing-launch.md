@@ -76,3 +76,9 @@ Weekly: sales, bestsellers, abandoned carts, returns, questions, reviews; confir
 - [ ] Production data is entered/published via admin and contains no sample products, claims or images. Optional CSV is not mandatory.
 
 Official implementation reference: Next.js cache invalidation APIs and versions at https://nextjs.org/docs/app/getting-started/revalidating ; Supabase storage policies at https://supabase.com/docs/guides/storage/security/access-control .
+
+## M10 verification scope
+
+Shopping tests cover forged price/owner/stock fields, origin/proxy spoofing, no-store/no-referrer responses, current customer authority, separate admin/customer realms, hashed/expired/consumed capabilities, share revoke/replace/expiry, append-only receipts, strict DB owner/quantity/composite-FK/RLS/grants, exact integer pricing, changed publication, capacity rollback and concurrent replay/merge. Browser cases exercise actual sign-in/logout merge, option preference, bulk add, private sharing, keyboard drawer and both presets at 360/768/1280px.
+
+New capability-bearing shopping specs use no traces or sensitive screenshots; screenshots contain only isolated public technical products. Existing browser security assertions and the previously approved Windows WebKit SameSite inspection limitation remain. No check is waived for M10. This does not complete the full future pricing/checkout/payment/launch checklist above.

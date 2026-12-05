@@ -12,7 +12,7 @@ This section describes the implemented working-app batch and supersedes older re
 3. Open `/admin/products` ? **Add product** ? choose **Book** or **Stationery** ? **Start draft**. Enter the title/slug/summary/description. Create and publish an author/category inline; select them for the book (stationery has no required author).
 4. In **Variants**, enter unique SKU, edition/format or color/size and price in taka. Set the appropriate availability; low-stock warnings stay off unless you choose a threshold. **Save draft**.
 5. In **Images**, upload your own JPEG/PNG/WebP (up to 10 MB), add alt text and choose a primary image. Add description images if needed, then **Save draft**. In **Inventory**, post opening stock with an explanation; repeat submissions use the same movement identifier.
-6. **Preview saved draft**, return to the editor and open **Publication** ? **Publish product** ? confirm. In a private browser, check `/shop`, `/search`, its `/category/<slug>` and `/product/<slug>`. Prices come from the server; there is no cart/checkout in this batch.
+6. **Preview saved draft**, return to the editor and open **Publication** ? **Publish product** ? confirm. In a private browser, check `/shop`, `/search`, its `/category/<slug>` and `/product/<slug>`. Prices come from the server. The later M10 task adds cart/favorites; checkout remains unavailable.
 7. Open `/admin/collections`, create a draft, choose products and optional image/story, save/preview/publish. Check `/collections` and `/collections/<slug>`. Collection order is preserved, with filters and pagination available.
 8. Open `/admin/content/homepage`. Create a stable section key, choose hero/announcement/selected products/categories/collections/editorial, enter text/image/button and sort order, select any referenced records, then save/preview/publish. Public `/` updates without deployment. Higher order numbers appear later. Create banners using **New announcement or banner**; placement selects header announcement or homepage.
 9. Open `/admin/content/navigation` for separate header/mobile/footer menus. Add internal links; save new links before assigning parents. Inactive ancestors hide descendants. Save/preview/publish. At 360px, **Menu** opens the keyboard-accessible mobile drawer.
@@ -100,7 +100,7 @@ Homepage editor supports Section eyebrow, Button label/destination and Secondary
 
 `/sale` shows only real reductions on published active options. It has no campaign timer, coupon or payment behavior. Categories and collections show actual current published product counts. Enter all real photos, copy, menus and contact details through admin; no sample records are created in the development shop by this correction.
 
-Client theme changes use the approved developer-controlled selector in `src/config/themes.ts`; they are not an admin control. Missing cart/checkout/reviews/newsletter and full customer-dashboard features remain listed in `docs/storefront-feature-map.md`.
+Client theme changes use the approved developer-controlled selector in `src/config/themes.ts`; they are not an admin control. Checkout/reviews/newsletter and full customer-dashboard features remain listed in `docs/storefront-feature-map.md`.
 
 ## Customer accounts (local development only)
 
@@ -113,3 +113,14 @@ Client theme changes use the approved developer-controlled selector in `src/conf
 7. Click the customer **Sign out**. `/account` returns to `/sign-in`, while an independent administrator session remains usable. Unverified customers cannot sign in.
 
 Customer delivery is deliberately disabled outside this owned local preview. Real email delivery/bot services, phone/social login, guest-order claiming and full M15 account pages require later approved work. There is no cleanup or automatic deletion of stored mail/account history.
+
+## Cart and favorites (local M10 preview)
+
+1. Open `https://127.0.0.1:3000/shop`. Only actual admin-published products appear. An empty catalog remains empty; no merchant products are seeded.
+2. Save a product with its heart. On a multi-option product, open its detail page, select the intended option and save it; **Save this option to favorites** updates an existing preference.
+3. Add an in-stock option to cart. The drawer shows the current quote; Escape returns focus. Open **View full cart** or `https://127.0.0.1:3000/cart`, change Quantity and click **Update cart**. Counts represent saved units; unavailable lines are explained/excluded from the available-items subtotal. No checkout/order/stock reservation occurs.
+4. Open `https://127.0.0.1:3000/favorites`. **Add all to cart** reports skipped items and unresolved options. **Share list** produces a private link; copy it only where intended. Test in a separate browser profile. The recipient sees current published products without your identity and can add to their own cart. **Create replacement link** and **Stop sharing** revoke earlier links. Share expiry displays Bangladesh time.
+5. Add guest items, sign in as a verified customer using the existing local account flow, then review the merged list. Capacity problems leave guest items safe with a review/retry message. Signing out clears that browser's account/guest attachment; a copied consumed guest cookie never grants customer-list access.
+6. Admin draft edits remain private. Publish a price/availability change through existing admin forms and refresh the cart; archive a product and its private metadata disappears from cart/shared reads. Use a separate admin identity and customer identity. Real verification email remains unavailable; use the guarded local inbox workflow above.
+
+Shopping is a separately approved local feature flag, not an admin theme/content setting. Disable the shopping flag to roll back UI availability without deleting any saved lists/history. M11 checkout and M9 delivery/promotions need their own plan.

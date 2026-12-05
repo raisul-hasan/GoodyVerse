@@ -119,3 +119,7 @@
 - Owner can complete **Create → Upload → Save Draft → Preview → Publish → Find in Shop** using the UI, with complete audit history.
 - All customer-facing pricing, stock and payment states are recalculated on server; upload permissions enforced server-side.
 - Theme and font modules are central, changeable per client with a new approved plan.
+
+## M10 scoped delivery status (2026-12-05)
+
+Implementation follows `docs/plans/2026-12-05-cart-favorites.md`, all four scoped approvals and approved owner-guard Amendment 1. Current-price/item-subtotal pricing supports cart/favorites without claiming full M9 promotions/delivery. Owner acceptance remains required after the final report. M11/M12/M13/M15 and production readiness are not advanced by this task.
