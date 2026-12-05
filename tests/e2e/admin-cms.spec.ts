@@ -134,6 +134,7 @@ test("homepage image, copy and announcement remain private until publication and
       if (message.type() === "error") errors.push(message.text());
     });
     await publicPage.goto("/");
+    await expect(publicPage.getByRole("main")).toHaveCount(1);
     await expect(
       publicPage.getByRole("heading", { name: title, exact: true }),
     ).toHaveCount(0);
@@ -142,7 +143,9 @@ test("homepage image, copy and announcement remain private until publication and
     await expect(
       publicPage.getByRole("heading", { name: title, exact: true }),
     ).toBeVisible();
-    await expect(publicPage.getByText(eyebrow, { exact: true })).toBeVisible();
+    await expect(
+      publicPage.getByRole("main").getByText(eyebrow, { exact: true }),
+    ).toBeVisible();
     await expect(
       publicPage.getByRole("link", { name: secondary, exact: true }),
     ).toHaveAttribute("href", "/collections");
@@ -180,7 +183,9 @@ test("homepage image, copy and announcement remain private until publication and
     await saveContent(page);
     await publicPage.reload();
     await expect(
-      publicPage.getByText("Published homepage copy " + run, { exact: true }),
+      publicPage
+        .getByRole("main")
+        .getByText("Published homepage copy " + run, { exact: true }),
     ).toBeVisible();
     await expect(
       publicPage.getByText("Private homepage revision " + run, { exact: true }),
@@ -188,7 +193,9 @@ test("homepage image, copy and announcement remain private until publication and
     await publishContent(page);
     await publicPage.reload();
     await expect(
-      publicPage.getByText("Private homepage revision " + run, { exact: true }),
+      publicPage
+        .getByRole("main")
+        .getByText("Private homepage revision " + run, { exact: true }),
     ).toBeVisible();
     await page.goto("/admin/content/homepage?kind=banner");
     const banner = "Browser announcement fixture " + run;
@@ -443,7 +450,13 @@ test("administrator creates, previews, publishes, revises and archives an editor
   await expect(
     preview.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
-  await expect(preview.getByText(copy, { exact: true })).toBeVisible();
+  await expect(
+    preview.getByRole("main").getByText(copy, { exact: true }),
+  ).toBeVisible();
+  await preview
+    .getByRole("main")
+    .getByRole("img", { name: alt, exact: true })
+    .scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
       preview
@@ -490,12 +503,16 @@ test("administrator creates, previews, publishes, revises and archives an editor
     await expect(
       publicPage.getByRole("heading", { name: title, exact: true }),
     ).toBeVisible();
-    await expect(publicPage.getByText(copy, { exact: true })).toBeVisible();
+    await expect(
+      publicPage.getByRole("main").getByText(copy, { exact: true }),
+    ).toBeVisible();
     await expect(publicPage).toHaveTitle(seo);
     await expect(
-      publicPage.getByText("CMS browser fixture image caption.", {
-        exact: true,
-      }),
+      publicPage
+        .getByRole("main")
+        .getByText("CMS browser fixture image caption.", {
+          exact: true,
+        }),
     ).toBeVisible();
     await page
       .getByLabel("Content title", { exact: true })
@@ -524,7 +541,9 @@ test("administrator creates, previews, publishes, revises and archives an editor
     await expect(
       publicPage.getByRole("heading", { name: title, exact: true }),
     ).toBeVisible();
-    await expect(publicPage.getByText(copy, { exact: true })).toBeVisible();
+    await expect(
+      publicPage.getByRole("main").getByText(copy, { exact: true }),
+    ).toBeVisible();
     await expect(publicPage).toHaveTitle(seo);
     await page
       .getByRole("button", { name: "Publish content", exact: true })
@@ -541,9 +560,11 @@ test("administrator creates, previews, publishes, revises and archives an editor
       publicPage.getByRole("heading", { name: title + " edited", exact: true }),
     ).toBeVisible();
     await expect(
-      publicPage.getByText("Private changed CMS paragraph " + run, {
-        exact: true,
-      }),
+      publicPage
+        .getByRole("main")
+        .getByText("Private changed CMS paragraph " + run, {
+          exact: true,
+        }),
     ).toBeVisible();
     await expect(publicPage).toHaveTitle(seo + " edited");
     expect(

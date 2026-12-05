@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** M10 shopping implementation saved; final regression pending Amendment 2 approval (two additional publishing specs)
+**Active task:** M10 final regression; Amendments 2 and 3 APPROVED and implemented in the two publishing specs
 **Active branch:** feat/cart-favorites
 **Active agent:** Codex
 **Last updated:** 2026-12-05 (Asia/Dhaka)
@@ -38,6 +38,26 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-05 - M10 amended publishing checks verified
+
+All 14 affected Chromium-mobile/Firefox-desktop publishing cases pass (2.3m) after the approved semantic scoping and real-image scroll preparation. Strict lint/types/format pass. All original expectations, projects, timeouts and security checks remain. A fresh full 180-case run is in progress; previous failed/interrupted artifacts remain. No local shopping flag or acceptance yet.
+
+
+### 2026-12-05 - M10 Amendment 3 approved
+
+Owner explicitly approved the target-image scroll preparation. Add it before existing preview/gallery byte-load predicates in the same two specs; no assertion/timeout/browser/security change. The earlier full run was interrupted after reproducing the known failure, with artifacts retained. Run affected regressions, then a fresh complete suite before enablement/report.
+
+
+### 2026-12-05 - M10 Amendment 3 proposed; image assertions retained
+
+Amendment 2 text scoping resolved hidden-transport matches. Targeted publishing run: 13 passed/1 failed (Firefox editorial lazy image); the unchanged case passed two isolated repeats, then reproduced in the full regression. Trace shows a lazy image with no image request and retained test menus pushing content below the viewport. Propose scrolling the target image into view before the unchanged loaded-byte predicate, only in the same two specs. No scroll or application/media/security change is made pending APPROVED. Full approved regression continues to collect remaining results; local shopping stays disabled. Draft report explicitly remains incomplete.
+
+
+### 2026-12-05 - M10 Amendment 2 approved
+
+Owner replied `approved` to the concrete two-file regression amendment. Scope exact positive page-text checks to the single actual main region while retaining strict text/visibility, all negative/leak/security checks and all browser projects. Run affected cases and the full suite before local enablement/report. Original four scoped approvals remain valid.
+
 
 ### 2026-12-05 - M10 shopping saved; stop at proposed Amendment 2
 

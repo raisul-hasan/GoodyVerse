@@ -223,12 +223,16 @@ test("administrator creates a two-variant book and publishes its collection enti
   await expect(
     page.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("Tk 239.99 BDT", { exact: true })).toBeVisible();
+  await expect(page.getByRole("main")).toHaveCount(1);
+  await expect(
+    page.getByRole("main").getByText("Tk 239.99 BDT", { exact: true }),
+  ).toBeVisible();
   const gallery = page.getByRole("region", {
     name: "Product gallery",
     exact: true,
   });
   const cover = gallery.getByRole("img", { name: alt, exact: true });
+  await cover.scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
       cover.evaluate(
@@ -260,13 +264,17 @@ test("administrator creates a two-variant book and publishes its collection enti
       .getByRole("radio")
       .nth(1),
   ).toBeChecked();
-  await expect(page.getByText("Tk 499.50 BDT", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Tk 499.50 BDT", { exact: true }),
+  ).toBeVisible();
   await page
     .getByRole("group", { name: "Choose an edition or option", exact: true })
     .getByRole("radio")
     .nth(0)
     .check();
-  await expect(page.getByText("Stock: 3", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Stock: 3", { exact: true }),
+  ).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -329,15 +337,19 @@ test("administrator creates a two-variant book and publishes its collection enti
         publicPage.getByRole("heading", { name: title, exact: true }),
       ).toBeVisible();
       await expect(
-        publicPage.getByText("Tk 239.99 BDT", { exact: true }),
+        publicPage
+          .getByRole("main")
+          .getByText("Tk 239.99 BDT", { exact: true }),
       ).toBeVisible();
       await expect(
-        publicPage.getByText("In stock", { exact: true }),
+        publicPage.getByRole("main").getByText("In stock", { exact: true }),
       ).toBeVisible();
       await expect(
-        publicPage.getByText("Browser fixture body image caption.", {
-          exact: true,
-        }),
+        publicPage
+          .getByRole("main")
+          .getByText("Browser fixture body image caption.", {
+            exact: true,
+          }),
       ).toBeVisible();
       await publicPage
         .getByRole("group", {
@@ -348,15 +360,19 @@ test("administrator creates a two-variant book and publishes its collection enti
         .nth(1)
         .check();
       await expect(
-        publicPage.getByText("Tk 499.50 BDT", { exact: true }),
+        publicPage
+          .getByRole("main")
+          .getByText("Tk 499.50 BDT", { exact: true }),
       ).toBeVisible();
       await expect(
-        publicPage.getByText("Out of stock", { exact: true }),
+        publicPage.getByRole("main").getByText("Out of stock", { exact: true }),
       ).toBeVisible();
       await expect(
-        publicPage.getByText("Online ordering is not available yet.", {
-          exact: true,
-        }),
+        publicPage
+          .getByRole("main")
+          .getByText("Online ordering is not available yet.", {
+            exact: true,
+          }),
       ).toBeVisible();
       expect(
         await publicPage.evaluate(
@@ -420,6 +436,10 @@ test("administrator creates a two-variant book and publishes its collection enti
     await expect(
       page.getByRole("listitem").filter({ hasText: title }),
     ).toBeVisible();
+    await page
+      .getByRole("main")
+      .getByRole("img", { name: alt, exact: true })
+      .scrollIntoViewIfNeeded();
     await expect
       .poll(() =>
         page
@@ -754,7 +774,7 @@ test("administrator publishes stationery color and size variants and archives th
       publicPage.getByRole("heading", { name: "Green · A5", exact: true }),
     ).toBeVisible();
     await expect(
-      publicPage.getByText("Tk 39.50 BDT", { exact: true }),
+      publicPage.getByRole("main").getByText("Tk 39.50 BDT", { exact: true }),
     ).toBeVisible();
     await publicPage
       .getByRole("group", { name: "Choose an edition or option", exact: true })
@@ -765,7 +785,7 @@ test("administrator publishes stationery color and size variants and archives th
       publicPage.getByRole("heading", { name: "Blue · A4", exact: true }),
     ).toBeVisible();
     await expect(
-      publicPage.getByText("Tk 79.99 BDT", { exact: true }),
+      publicPage.getByRole("main").getByText("Tk 79.99 BDT", { exact: true }),
     ).toBeVisible();
     expect(
       await publicPage.evaluate(

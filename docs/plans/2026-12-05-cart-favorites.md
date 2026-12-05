@@ -3,7 +3,7 @@
 **Date:** 2026-12-05 (Asia/Dhaka)
 **Milestone:** M10, with the current-price quote foundation it needs; original M9 promotions/delivery remain incomplete
 **Branch:** feat/cart-favorites, to be created from accepted customer handoff 799b96b after approval
-**Status:** Original plan, four scoped actions and Amendment 1 APPROVED. Shopping implementation saved; Amendment 2 below awaits explicit approval before changing the two additional regression specs. No final acceptance or enabled development shopping flag yet.
+**Status:** Original plan, all four scoped actions and Amendments 1, 2 and 3 APPROVED. Implementation and focused regression fixes saved; fresh full regression in progress. Local enablement/report/owner acceptance remain pending.
 
 ## 1. Goal
 
@@ -289,7 +289,7 @@ COMMIT;
 
 ## Plan Amendment 2 - scope publishing assertions to the actual page
 
-**Status:** PROPOSED; STOP and wait for explicit APPROVED. No change to these two specs has been made.
+**Status:** APPROVED by the owner on 2026-12-05. Execute only the two-file semantic scoping below; no assertion/security waiver.
 
 **Evidence and reason:** Approved backend/UI work is saved in `9fb9439` and `5f8df7f`. Latest checks pass: 177 unit cases, 82 isolated DB cases, all 30 new shopping browser cases across six projects, all 12 component cases, strict lint/types/build/format and 37 contrast pairs in each preset. New screenshots show actual isolated fixture media after the worker was configured to use the existing file-backed browser adapter. No merchant seeds or public placeholder content were created.
 
@@ -319,6 +319,32 @@ Verify a single active main region where needed. Preserve strict uniqueness, exa
 
 **Rollback:** If the semantic scoping does not resolve the demonstrated issue, retain failure evidence and stop. Propose a targeted revert commit if needed; no reset, deletion, history rewrite or waiver. Restore the original locator expressions through a reviewed code change rather than weakening expectations.
 
-- [ ] APPROVED - Amendment 2
+- [x] APPROVED - Amendment 2
+- [ ] APPROVED WITH CHANGES: ____
+- [ ] REJECTED
+
+## Plan Amendment 3 - bring lazy preview images into view before checking bytes
+
+**Status:** APPROVED by the owner on 2026-12-05. Add only the reviewed real-image scroll preparation; retain all assertions and run the full suite.
+
+**Evidence:** Amendment 2 semantic text scoping is implemented. Its 14-case targeted run passed 13 cases; the unchanged Firefox editorial preview image predicate failed. Two isolated unchanged repetitions passed (2 passed, 22.0s), but the full regression reproduced the same image predicate failure. The retained trace has no image network request; its image has `loading="lazy"`, while repeated retained test-menu entries produce a very tall header. No failed assertion is waived. The active-main text correction remains valid and all new shopping cases previously passed across six projects.
+
+**Proposed narrow change:** In the same two already listed files, `tests/e2e/admin-cms.spec.ts` and `tests/e2e/admin-publishing.spec.ts`, explicitly bring each target preview/gallery image into view before its existing load predicate when needed. For the editorial preview:
+
+```ts
+const image = preview.getByRole("main").getByRole("img", { name: alt, exact: true });
+await image.scrollIntoViewIfNeeded();
+// Keep the existing complete && naturalWidth > 0 predicate and .toBe(true).
+```
+
+Use the actual image/region and exact alt text, retain strict uniqueness, loaded-byte assertions, negative access checks and all browser cases/timeouts/retry settings. This is a real browser scroll, not mocking bytes, removing lazy loading, changing permissions, forcing CSS, increasing a timeout or skipping a test. Apply the same preparation only to existing media-load predicates in these two files if needed; keep all current expectations. No additional source/test file, application behavior, dependency, database change, account/resource, business policy, secret, external host, cleanup or deployment.
+
+**Why approval:** Amendment 2 deliberately limited changes to semantic text locators. This additional browser interaction goes beyond that exact description, so AGENTS section 1.4 requires this concrete amendment before editing it. It does not request a weakened security check.
+
+**Verification:** Run both affected specs on representative Chromium and Firefox, then all 180 browser cases across all six projects without exclusion or retries. Retain original failure artifacts and existing unit/database/component/lint/types/build/contrast/format evidence. Privately enable the already-approved local flag and verify the real local preview only after the final regression passes, then finish the report and ask ACCEPTED. Stop for any distinct unresolved cause rather than broaden this permission.
+
+**Rollback:** Restore only the added scroll interaction via a reviewed commit if unsuitable; retain history/artifacts and all original assertions. No reset/deletion/waiver.
+
+- [x] APPROVED - Amendment 3
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
