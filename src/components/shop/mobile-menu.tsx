@@ -46,7 +46,13 @@ export function NavigationList({
     </ul>
   );
 }
-export function MobileMenu({ items }: { items: readonly NavigationLink[] }) {
+export function MobileMenu({
+  items,
+  accountAvailable = false,
+}: {
+  items: readonly NavigationLink[];
+  accountAvailable?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
@@ -62,6 +68,17 @@ export function MobileMenu({ items }: { items: readonly NavigationLink[] }) {
       >
         <nav aria-label="Mobile navigation">
           <NavigationList items={items} onNavigate={() => setOpen(false)} />
+          {accountAvailable && (
+            <Link
+              prefetch={false}
+              href="/account"
+              onClick={() => setOpen(false)}
+              className="button"
+              data-variant="outline"
+            >
+              Your account
+            </Link>
+          )}
         </nav>
       </Drawer>
     </div>

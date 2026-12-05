@@ -2,6 +2,7 @@ import Link from "next/link";
 import { brand } from "@/config/brand";
 import { MobileMenu, NavigationList } from "./mobile-menu";
 import { HeaderSearch } from "../ui/search-input";
+import { customerAccountsEnabled } from "@/server/config/env";
 
 export type NavigationLink = Readonly<{
   id?: string;
@@ -31,7 +32,31 @@ export function Header({
         )}
         <div className="header-tools">
           <HeaderSearch />
-          <MobileMenu items={mobileNavigation} />
+          {customerAccountsEnabled() && (
+            <Link
+              prefetch={false}
+              href="/account"
+              className="button icon-button header-account"
+              data-variant="ghost"
+              aria-label="Your account"
+            >
+              <svg
+                className="ui-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 22v-3a8 8 0 0 1 16 0v3" />
+              </svg>
+            </Link>
+          )}
+          <MobileMenu
+            items={mobileNavigation}
+            accountAvailable={customerAccountsEnabled()}
+          />
         </div>
       </div>
     </header>

@@ -17,7 +17,7 @@ import {
   customerBrowserSessionSeconds,
 } from "../../src/server/customer-auth/policy";
 
-function fixture() {
+function fixture(failDelivery = false) {
   const configuration = parseCustomerConfiguration({
     APP_ENV: "local",
     CUSTOMER_AUTH_ENABLED: "true",
@@ -30,6 +30,7 @@ function fixture() {
   const messages: AuthMail[] = [];
   const email = {
     async send(message: AuthMail) {
+      if (failDelivery) throw new Error("Simulated local delivery failure.");
       messages.push(message);
     },
   };
@@ -111,6 +112,20 @@ describe("customer accounts database and provider boundaries", () => {
     });
     expect(user.role).toBe("customer");
     expect(user.emailVerified).toBe(false);
+    const duplicate = await f.request("register", {
+      ...f.input,
+      email: f.input.email.toUpperCase(),
+      name: "Must not replace the existing customer",
+    });
+    expect(duplicate.status).toBe(200);
+    expect(Object.keys(await duplicate.json())).toEqual(["ok", "message"]);
+    expect(await database.user.count({ where: { email: f.input.email } })).toBe(
+      1,
+    );
+    expect(
+      (await database.user.findUniqueOrThrow({ where: { id: user.id } })).name,
+    ).toBe(f.input.name);
+    expect(f.messages.length).toBe(1);
     expect(
       (
         await f.request("sign-in", {
@@ -292,6 +307,7 @@ describe("customer accounts database and provider boundaries", () => {
     for (const change of [
       { role: "admin" as const },
       { status: "blocked" as const },
+      { status: "deleted" as const },
       { email: `${randomUUID()}@test.invalid` },
       { securityVersion: 7 },
     ]) {
@@ -368,6 +384,159 @@ describe("customer accounts database and provider boundaries", () => {
     });
     expect(user.emailVerified).toBe(false);
     expect(user.securityVersion).toBe(0);
+  });
+  it("does not reset credentials or revoke sessions after identity authority changes", async () => {
+    for (const change of [
+      { role: "admin" as const },
+      { role: "staff" as const },
+      { status: "blocked" as const },
+      { status: "deleted" as const },
+      { email: `${randomUUID()}@test.invalid` },
+      { securityVersion: 9 },
+    ]) {
+      const f = await verifiedFixture();
+      expect(
+        (
+          await f.request("sign-in", {
+            email: f.input.email,
+            password: f.input.password,
+          })
+        ).status,
+      ).toBe(200);
+      await sendCustomerProof(
+        database,
+        f.configuration,
+        f.email,
+        f.input.email,
+        "reset",
+      );
+      const credential = await database.account.findFirstOrThrow({
+        where: { userId: f.user.id, providerId: "credential" },
+      });
+      await database.user.update({ where: { id: f.user.id }, data: change });
+      await expect(
+        consumeCustomerProof(
+          database,
+          f.configuration,
+          "reset",
+          f.token("reset"),
+          randomBytes(24).toString("base64url"),
+        ),
+      ).rejects.toThrow();
+      expect(
+        (
+          await database.account.findUniqueOrThrow({
+            where: { id: credential.id },
+          })
+        ).password === credential.password,
+      ).toBe(true);
+      expect(
+        await database.session.count({ where: { userId: f.user.id } }),
+      ).toBe(1);
+      expect(
+        await database.auditLog.count({
+          where: { actorId: f.user.id, action: "customer.password.reset" },
+        }),
+      ).toBe(0);
+    }
+  });
+  it("rejects malformed or different-user metadata and never verifies through password recovery", async () => {
+    const f = fixture();
+    await f.request("register", f.input);
+    const user = await database.user.findUniqueOrThrow({
+      where: { email: f.input.email },
+    });
+    await sendCustomerProof(
+      database,
+      f.configuration,
+      f.email,
+      f.input.email,
+      "reset",
+    );
+    const identifier = proofIdentifier(
+      "reset",
+      f.token("reset"),
+      f.configuration,
+    );
+    const record = await database.verification.findFirstOrThrow({
+      where: { identifier },
+    });
+    await database.verification.update({
+      where: { id: record.id },
+      data: { value: "invalid metadata" },
+    });
+    await expect(
+      consumeCustomerProof(
+        database,
+        f.configuration,
+        "reset",
+        f.token("reset"),
+        f.input.password,
+      ),
+    ).rejects.toThrow();
+    const other = await verifiedFixture();
+    const metadata = JSON.parse(record.value) as Record<string, unknown>;
+    await database.verification.update({
+      where: { id: record.id },
+      data: { value: JSON.stringify({ ...metadata, userId: other.user.id }) },
+    });
+    await expect(
+      consumeCustomerProof(
+        database,
+        f.configuration,
+        "reset",
+        f.token("reset"),
+        f.input.password,
+      ),
+    ).rejects.toThrow();
+    await database.verification.update({
+      where: { id: record.id },
+      data: { value: record.value },
+    });
+    await consumeCustomerProof(
+      database,
+      f.configuration,
+      "reset",
+      f.token("reset"),
+      f.input.password,
+    );
+    const current = await database.user.findUniqueOrThrow({
+      where: { id: user.id },
+    });
+    expect(current.emailVerified).toBe(false);
+    expect(current.emailVerifiedAt).toBeNull();
+    expect(
+      (
+        await f.request("sign-in", {
+          email: f.input.email,
+          password: f.input.password,
+        })
+      ).status,
+    ).toBe(401);
+  });
+  it("keeps registration generic and unverified when preview delivery fails", async () => {
+    const f = fixture(true);
+    const registered = await f.request("register", f.input);
+    expect(registered.status).toBe(200);
+    expect(Object.keys(await registered.json())).toEqual(["ok", "message"]);
+    expect(registered.headers.has("set-cookie")).toBe(false);
+    const current = await database.user.findUniqueOrThrow({
+      where: { email: f.input.email },
+    });
+    expect(current.emailVerified).toBe(false);
+    expect(current.emailVerifiedAt).toBeNull();
+    expect(f.messages.length).toBe(0);
+    expect(
+      (
+        await f.request("sign-in", {
+          email: f.input.email,
+          password: f.input.password,
+        })
+      ).status,
+    ).toBe(401);
+    expect(
+      await database.session.count({ where: { userId: current.id } }),
+    ).toBe(0);
   });
   it("enforces real origin, limits, honeypot and allowlisted endpoints", async () => {
     const f = fixture();

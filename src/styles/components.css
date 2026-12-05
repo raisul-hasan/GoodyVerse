@@ -266,6 +266,28 @@ textarea.control {
   gap: var(--space-6);
   min-width: 0;
 }
+.customer-auth-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+.customer-form-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.header-account {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .customer-auth-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .header-account {
+    display: inline-flex;
+  }
+}
 .auth-qr {
   margin-inline: auto;
 }

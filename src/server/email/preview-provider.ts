@@ -13,6 +13,16 @@ const ownershipSchema = z.strictObject({
   origin: z.url(),
 });
 export type MailOwnership = z.infer<typeof ownershipSchema>;
+// Private inbox data belongs to the checked local runtime, never the packaged server.
+// This opts only these data paths out of bundler file collection; runtime guards remain mandatory.
+function mailPath(...parts: string[]) {
+  return resolve(
+    /* turbopackIgnore: true */ process.cwd(),
+    ".local",
+    "auth-mail",
+    ...parts,
+  );
+}
 export async function previewOwnership(
   configuration: CustomerConfiguration,
 ): Promise<MailOwnership> {
@@ -30,19 +40,27 @@ export async function previewOwnership(
   )
     throw new Error("Email preview is unavailable.");
   const mode = origin.port === "3100" ? "test" : "development";
-  const markerPath = resolve(".local/auth-mail", mode, "owner.json");
+  for (const part of [
+    resolve(/* turbopackIgnore: true */ process.cwd(), ".local"),
+    mailPath(),
+    mailPath(mode),
+  ]) {
+    const stat = await lstat(part);
+    if (stat.isSymbolicLink() || !stat.isDirectory())
+      throw new Error("Email preview ownership is unverified.");
+  }
+  const markerPath = mailPath(mode, "owner.json");
   if ((await lstat(markerPath)).isSymbolicLink())
     throw new Error("Email preview ownership is unverified.");
   const marker = ownershipSchema.parse(
     JSON.parse(await readFile(markerPath, "utf8")),
   );
-  if (marker.workspace !== resolve(".") || marker.origin !== origin.origin)
+  if (marker.workspace !== process.cwd() || marker.origin !== origin.origin)
     throw new Error("Email preview ownership is unverified.");
   return marker;
 }
 function target(marker: MailOwnership) {
-  return resolve(
-    ".local/auth-mail",
+  return mailPath(
     new URL(marker.origin).port === "3100" ? "test" : "development",
     marker.runId,
   );
@@ -90,6 +108,9 @@ export async function readPreviewMessages(
   const directory = target(marker);
   let names: string[];
   try {
+    const directoryStat = await lstat(directory);
+    if (directoryStat.isSymbolicLink() || !directoryStat.isDirectory())
+      throw new Error("Email preview ownership is unverified.");
     names = await readdir(directory);
   } catch (error) {
     if (

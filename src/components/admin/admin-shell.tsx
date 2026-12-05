@@ -4,9 +4,11 @@ import { SignOutButton } from "./two-factor-form";
 export function AdminShell({
   name,
   children,
+  emailPreview = false,
 }: {
   name: string;
   children: ReactNode;
+  emailPreview?: boolean;
 }) {
   return (
     <div className="container-shell admin-shell">
@@ -29,6 +31,11 @@ export function AdminShell({
         <Link href="/admin/content/navigation">Menus</Link>
         <Link href="/admin/settings">Store settings</Link>
         <Link href="/admin/audit">Activity</Link>
+        {emailPreview && (
+          <Link prefetch={false} href="/admin/dev/auth-mail">
+            Email preview
+          </Link>
+        )}
         <Link href="/">View storefront</Link>
       </nav>
       <div className="admin-content">{children}</div>

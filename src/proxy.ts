@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { customerAccountsEnabled } from "./server/config/env";
+import { getCustomerServices } from "./server/customer-auth/service";
+import { readCustomerSession } from "./server/customer-auth/session";
 import { randomBytes } from "node:crypto";
 import { parseEnvironment } from "./server/config/env-schema";
 import { readPasswordSession } from "./server/auth/admin-session";
@@ -54,6 +57,8 @@ export async function proxy(request: NextRequest) {
   );
   const applicationEntrypoints = new Set([
     "admin",
+    "sign-in",
+    "account",
     "shop",
     "sale",
     "search",
@@ -99,9 +104,35 @@ export async function proxy(request: NextRequest) {
       );
     }
   }
+  const unavailableInbox =
+    request.nextUrl.pathname.startsWith("/admin/dev/auth-mail") &&
+    !customerAccountsEnabled();
+  if (unavailableInbox)
+    response = new NextResponse("Not found.", { status: 404 });
   if (
-    request.nextUrl.pathname === "/admin" ||
-    request.nextUrl.pathname.startsWith("/admin/")
+    request.nextUrl.pathname === "/account" ||
+    request.nextUrl.pathname.startsWith("/account/")
+  ) {
+    try {
+      const session = customerAccountsEnabled()
+        ? await readCustomerSession(
+            request.headers,
+            await getCustomerServices(),
+          )
+        : null;
+      if (!session)
+        response = NextResponse.redirect(new URL("/sign-in", request.url));
+    } catch {
+      response = new NextResponse(
+        "Customer accounts are temporarily unavailable.",
+        { status: 503 },
+      );
+    }
+  }
+  if (
+    !unavailableInbox &&
+    (request.nextUrl.pathname === "/admin" ||
+      request.nextUrl.pathname.startsWith("/admin/"))
   ) {
     try {
       const session = await readPasswordSession(request.headers);
@@ -134,10 +165,13 @@ export async function proxy(request: NextRequest) {
   );
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (
-    /^\/(?:admin|sign-in|api\/auth|api\/admin)/.test(request.nextUrl.pathname)
+    /^\/(?:admin|sign-in|account|api\/auth|api\/admin|api\/customer-auth)/.test(
+      request.nextUrl.pathname,
+    )
   ) {
     response.headers.set("Cache-Control", "private, no-store, max-age=0");
     response.headers.set("Pragma", "no-cache");
+    response.headers.set("Referrer-Policy", "no-referrer");
   }
   return response;
 }

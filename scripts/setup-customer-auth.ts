@@ -20,11 +20,7 @@ if (!existsSync(path) || lstatSync(path).isSymbolicLink())
 const injected = { ...process.env };
 loadEnvFile(path);
 Object.assign(process.env, injected);
-if (
-  process.env.APP_ENV !== "local" ||
-  process.env.BETTER_AUTH_URL !== "https://127.0.0.1:3000" ||
-  process.env.NEXT_PUBLIC_BASE_URL !== process.env.BETTER_AUTH_URL
-)
+if (process.env.APP_ENV !== "local")
   throw new Error("Customer setup requires the approved development preview.");
 parseDatabaseUrl(process.env.DATABASE_URL);
 const keys: Record<string, string> = {};
@@ -33,6 +29,8 @@ for (const name of ["CUSTOMER_AUTH_SECRET", "AUTH_EMAIL_PREVIEW_KEY"])
 const configuration = parseCustomerConfiguration({
   ...process.env,
   ...keys,
+  // The approved TLS wrapper supplies the runtime origin; preserve stored scaffold URL fields.
+  BETTER_AUTH_URL: "https://127.0.0.1:3000",
   CUSTOMER_AUTH_ENABLED: "true",
   AUTH_EMAIL_MODE: "preview",
 });

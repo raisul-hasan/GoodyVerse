@@ -56,7 +56,10 @@ test("privileged and commerce routes are not exposed by scaffolding", async ({
     expect([303, 307].includes(admin.status())).toBe(true);
     expect(admin.headers().location?.endsWith("/sign-in/admin")).toBe(true);
   }
-  for (const route of ["/account", "/checkout", "/dev/components"]) {
+  const account = await request.get("/account", { maxRedirects: 0 });
+  expect([303, 307].includes(account.status())).toBe(true);
+  expect(account.headers().location?.endsWith("/sign-in")).toBe(true);
+  for (const route of ["/checkout", "/dev/components"]) {
     expect((await request.get(route)).status(), route).toBe(404);
   }
 });
