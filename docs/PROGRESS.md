@@ -1,7 +1,7 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Local customer accounts scope ACCEPTED; awaiting owner selection of the next task
-**Active branch:** feat/customer-accounts
+**Active task:** M10 cart and favorites plan APPROVED; awaiting four separate scoped setup approvals
+**Active branch:** feat/cart-favorites
 **Active agent:** Codex
 **Last updated:** 2026-12-05 (Asia/Dhaka)
 
@@ -21,7 +21,7 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M7 | Admin content/CMS and site settings | Scoped CMS forms/public integration verified; full milestone not accepted | |
 | M8 | Catalog read/search/published cache | Scoped published listing/search/filter/pagination and public pages verified; full milestone not accepted | |
 | M9 | Pricing and promotions engine | Catalog-only pricing entry tested; commerce/promotions not started | |
-| M10 | Cart and favorites | Not started | |
+| M10 | Cart and favorites | Plan approved; separate scoped gates pending; implementation not started | |
 | M11 | Checkout, orders and stock | Not started | |
 | M12 | COD and sandbox payments | Not started | |
 | M13 | Email, SMS and social verification | Not started | |
@@ -38,6 +38,13 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-05 - M10 cart/favorites plan approved; sensitive gates pending
+
+- Owner confirmed M10 planning, then replied `approved` to `docs/plans/2026-12-05-cart-favorites.md`. Approval adopts its explicit recommendations: maximum 10 units per variant subject to stock, current-price/item-subtotal M10 delivery, pre-order favorites but no pre-order cart purchase, plus the stated technical defaults. No earlier async answer is fabricated.
+- Created `feat/cart-favorites` from accepted handoff `799b96b`, preserving the owner's unstaged `next-env.d.ts` diff. Only plan/memory documentation is saved at this gate. No application code, schema, private configuration, database connection/migration or service mutation has begun.
+- Request the four separate section 1.7 approvals specified in the plan before their affected work. No package, paid resource, real message, push or deployment is included. The accepted M4 core and its original remaining dependencies stay unchanged.
+
 
 ### 2026-12-05 - Owner accepted local customer accounts
 
