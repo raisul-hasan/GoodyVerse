@@ -315,9 +315,15 @@ function safeLogs() {
           "[private image]",
         );
       // Playwright ignores web-server stdout by default. Preserve only the fixed,
-      // privacy-safe shopping failure category on stderr for diagnosis.
+      // privacy-safe shopping/CMS failure categories on stderr for diagnosis.
       if (
         /^Shopping unavailable \((?:setup|request); (?:P1001|P1002|P1008|P1017|P2024|P2028|unexpected)\)\.$/.test(
+          line,
+        ) ||
+        /^CMS readback unavailable \((?:P1001|P1002|P1008|P1017|P2024|P2028|P2034|unexpected)\)\.$/.test(
+          line,
+        ) ||
+        /^Shopping transaction phase \((?:before-start|after-start|unknown)\)\.$/.test(
           line,
         )
       )

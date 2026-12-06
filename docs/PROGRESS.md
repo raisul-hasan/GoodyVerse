@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core baseline compatibility/diagnosis; Amendment 4 proposed for legacy scaffold copy assertion and fixed CMS readback logging
+**Active task:** Commerce-core Amendment 4 verified; category-count queue starvation reproduced; Amendment 5 proposed, awaiting APPROVED
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-07 (Asia/Dhaka)
@@ -38,6 +38,17 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+
+### 2026-12-07 - Amendment 4 verified; category-count fan-out independently reproduces shopping failure
+
+Owner APPROVED Amendment 4. Applied only its footer literal and CMS post-save readback catch/log/rethrow, plus fixed-only shopping transaction-phase classification in the already-listed service/preview wrapper. Native messages are inspected internally only and never emitted. Build, lint, types and explicit source formatting pass; fresh unit suite 224/20 files passes. Corrected scaffold spec: **24 passed (39.6s)** across all six original projects, zero retries, original security/accessibility/404 assertions retained. Configured-secret/public/server-trace scan remains clean for actual private values/artifacts; synthetic test-image packaging limitation remains.
+
+Focused original CMS/publishing/layout run: **2 passed / 4 failed (2.4m)**; both CMS cases pass, four publishing/layout cases collect shopping GET 503 with P2028. The next one-case run still fails on the same error; its initial meta-only phase classification was unknown. Reading the native message internally (fixed output only) identifies **before-start**. An independent read-only browser probe reports shopping 503 on /category, while Home, Shop and Collections return 200. This is not evidence that the earlier CMS/media failures have been solved.
+
+Exact read-only service reproduction on the owned isolated test database: the category directory launches **1,445** count queries concurrently; they complete in **2,847 ms** while an additional SELECT-1 transaction fails P2028 before-start. Collection directory: 136 counts, 47 ms, concurrent transaction succeeds. The earlier 80-home-section plus one transaction probe succeeds (81/81, 334 ms), so homepage section count alone was not the cause. A proposed static grouped read query matches **all 1,445 category results with zero mismatches**, completes with its concurrent transaction in **56 ms**, and does not modify data. This proves category count fan-out can starve the shared five-connection queue without justifying larger pools/timeouts or fixture deletion.
+
+Proposed Amendment 5 adds only the public catalog read service, category directory and existing catalog-publication integration spec for a single grouped published-category count read and regression cases. No application fix in those files has been made. Preserve every record/history and all failed artifacts; no cleanup/reset, transaction/pool/security change, dependency, new merchant input, network destination, push or deployment. Earlier approvals stay valid. Local checkout remains unactivated, development/test preview stopped, isolated PostgreSQL retained. Owner next-env development imports restored and excluded from commits. Continue only after APPROVED for this precise amendment; final batch acceptance still pending.
 
 ### 2026-12-07 - Original baseline failures retained; disabled checkout route corrected; Amendment 4 pending
 

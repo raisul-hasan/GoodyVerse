@@ -15,7 +15,7 @@ test("storefront works with keyboard, mobile and reduced motion", async ({
     page.getByRole("main").getByRole("heading", { level: 1 }),
   ).toBeVisible();
   await expect(page.getByRole("contentinfo")).toContainText(
-    "Catalog preview. Ordering will open later.",
+    "New orders are currently unavailable.",
   );
   await page.keyboard.press("Tab");
   await expect(

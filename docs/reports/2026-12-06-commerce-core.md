@@ -1,9 +1,9 @@
 # Report: Local COD commerce core
 
-**Plan:** [Commerce core](../plans/2026-12-06-commerce-core.md), including approved Amendments 1–3 and all four separate sensitive scopes.
+**Plan:** [Commerce core](../plans/2026-12-06-commerce-core.md), including approved Amendments 1-4 and all four separate sensitive scopes.
 **Branch:** feat/commerce-core
 **Date:** 2026-12-06–2026-12-07 (Asia/Dhaka)
-**Status:** Draft; original baseline failures remain, and proposed Amendment 4 awaits approval. No owner acceptance is requested by this draft. Local checkout has not been activated.
+**Status:** Draft; Amendment 4 is verified, original baseline failures remain and proposed Amendment 5 awaits approval. No owner acceptance is requested by this draft. Local checkout has not been activated.
 
 ## 1. What was done
 
@@ -46,6 +46,8 @@ Contrast: charcoal 37/37; paper-pine 37/37.
 Original browser regression: 162 passed / 18 failed (12.2m); not green.
 Disabled-checkout 404 correction: 6 passed (11.9s), unchanged original route cases.
 Components: 12 passed (27.5s).
+Amendment 4 scaffold regression: 24 passed (39.6s), all six projects.
+Fresh Amendment 4 unit suite: 224 passed / 20 files; build/lint/types/source-format pass.
 Final local activation/manual preview: pending.
 ```
 
@@ -81,7 +83,7 @@ Full click-by-click instructions are in [the operating guide](../13-admin-operat
 
 ## 7. Proposed next step
 
-Approve the concrete Amendment 4, synchronize the one stale footer-copy expectation and obtain fixed-code CMS/shopping diagnostics. Resolve the actual regressions without weakened tests, then finish the original baseline/final scans/local activation and issue the one final batch acceptance request. Six original failures involve intermittent shopping/CMS errors; no root cause is claimed. After ACCEPTED, the owner chooses the next roadmap slice; this batch does not approve it.
+Amendment 4 is implemented and the complete 24-case scaffold spec passes. Category-count fan-out independently reproduces the shopping failure: 1,445 queued count reads, P2028 before-start on a concurrent transaction; one grouped read matches all results with zero differences in 56 ms and the transaction succeeds. Approve the concrete Amendment 5 before modifying its three additional files. Resolve and verify the actual regressions without weakened tests, then finish the original baseline/final scans/local activation and issue one final batch acceptance request. The earlier CMS readback and media failure are not yet proven resolved. After ACCEPTED, the owner chooses the next roadmap slice; this batch does not approve it.
 
 ## 8. Docs updated
 

@@ -130,7 +130,29 @@ export async function searchCollectionProductsAction(search: unknown) {
 export async function saveCmsAction(input: unknown) {
   return perform(async (sessionId) => {
     const saved = await saveCmsDraft(sessionId, input);
-    return getCmsDraft(sessionId, { id: saved.id, kind: saved.kind });
+    try {
+      return await getCmsDraft(sessionId, { id: saved.id, kind: saved.kind });
+    } catch (error) {
+      const code =
+        error !== null && typeof error === "object" && "code" in error
+          ? error.code
+          : null;
+      const category =
+        typeof code === "string" &&
+        [
+          "P1001",
+          "P1002",
+          "P1008",
+          "P1017",
+          "P2024",
+          "P2028",
+          "P2034",
+        ].includes(code)
+          ? code
+          : "unexpected";
+      console.error(`CMS readback unavailable (${category}).`);
+      throw error;
+    }
   });
 }
 export async function publishCmsAction(input: unknown) {

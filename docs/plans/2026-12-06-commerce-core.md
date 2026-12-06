@@ -165,6 +165,7 @@ During planning change only this plan, PROGRESS and DECISIONS. These are the bou
 - src/server/shopping/cookies.ts
 - src/server/shopping/client.ts
 - src/server/cms/schemas.ts
+- src/server/admin/actions.ts (approved Amendment 4 fixed-code CMS readback diagnostic only)
 - src/proxy.ts
 - src/components/admin/admin-shell.tsx
 - src/components/admin/content-editor.tsx (approved Amendment 2 preview prop only)
@@ -198,6 +199,7 @@ During planning change only this plan, PROGRESS and DECISIONS. These are the bou
 - tests/integration/shopping.test.ts
 - tests/integration/shopping-security.test.ts
 - tests/e2e/storefront-design.spec.ts
+- tests/e2e/scaffold.spec.ts (approved Amendment 4 footer copy literal only)
 - tests/e2e/admin-cms.spec.ts (approved Amendment 1 fixture preparation only)
 - tests/e2e/customer-auth.spec.ts
 - tests/e2e/shopping.spec.ts
@@ -474,7 +476,7 @@ The saved content, collection preview and live product load when deliberately op
 
 ## Plan Amendment 4 — synchronize the legacy footer assertion and diagnose CMS readback
 
-**Date/status:** 2026-12-07 (Asia/Dhaka); proposed, awaiting APPROVED. Earlier plan, all four sensitive scopes and Amendments 1–3 remain approved. This is not owner acceptance of the batch.
+**Date/status:** 2026-12-07 (Asia/Dhaka); APPROVED by the owner. Earlier plan, all four sensitive scopes and Amendments 1–3 remain approved. This is not owner acceptance of the batch.
 
 **Observed facts:** The original complete baseline finished 162 passed / 18 failed (12.2m). Twelve failures are two scaffold expectations in all six projects: disabled `/checkout` returned 200 instead of 404, and the old footer assertion still requires “Catalog preview. Ordering will open later.” The latter directly conflicts with the already-approved Amendment 3 unavailable wording. Six other cases need investigation: five browser-error collections include intermittent 503 shopping reads (one also includes retained synthetic media 404s), and one CMS save reports a generic error after its new draft record was committed. Two inspected 503 traces are `/api/shopping/state` at approximately two seconds; their generic bodies contain no diagnostic category. A read-only DB observation confirmed that the failed CMS draft exists. No cause is yet claimed for those intermittent failures.
 
@@ -497,7 +499,88 @@ In the already-listed `scripts/serve-preview.ts`, also forward that exact fixed 
 
 **Handoff:** Feature checkpoint committed 5ed5636; disabled-route correction is verified and will be saved separately. New commerce 24/24 plus extended customer checkout 6/6; unit 224/20, integration 104/17, components 12/12 (27.5s), contrast 37/37 each preset, build/types/lint/format and configured-secret scan pass at recorded points. Original baseline remains failing as described, so no activation, final acceptance or deployment claim. Development preview stopped; isolated PG retained. Restore owner next-env development imports after framework commands and never stage them. Finish the batch under its existing single final acceptance gate after approval and resolved regressions.
 
-- [ ] APPROVED — Amendment 4
+- [x] APPROVED — Amendment 4
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
 
+
+## Plan Amendment 5 - prevent category counts from starving shopping transactions
+
+**Date:** 2026-12-07 (Asia/Dhaka)
+**Milestone/branch:** Existing commerce-core final verification, feat/commerce-core
+**Status:** DRAFT - awaiting owner APPROVED. All original approvals and Amendments 1-4 remain valid. No change to the three files below has been implemented.
+
+### 1. Goal and evidence
+
+Keep the exact category-directory counts while replacing its unbounded queue of one count query per category with one grouped published-data read, so ordinary browsing does not prevent shopping transactions from starting.
+
+Amendment 4 scaffold verification passes 24/24 (39.6s), all six projects; current build/lint/types/source formatting and 224 units pass. Focused original CMS/publishing/layout: 2 passed / 4 failed (2.4m), both CMS cases pass, four shopping GET 503s have P2028. A further case reproduces the error. Safe internal message classification subsequently confirms before-start. An independent read-only browser probe reproduces the 503 while opening /category. No raw error/SQL/input/session value is logged.
+
+The exact current category-directory query pattern launches 1,445 product counts concurrently against five connections. It takes 2,847 ms and an independent concurrent SELECT-1 transaction fails P2028 before-start. The corresponding collections probe (136 counts, 47 ms) succeeds, as does the homepage-only 81-job probe (334 ms). A read-only grouped category-count query matches all 1,445 current results with zero mismatches; grouped query plus concurrent transaction succeeds in 56 ms. These are separate evidence-based probes, not an unchanged browser retry until green. No row/history/image was removed or altered by these probes. Earlier CMS readback/media failures remain independently unproven; retain diagnostics and original checks.
+
+### 2. Scope
+
+**In scope:** Add a typed server-only grouped category-count service and use it in the existing /category directory. Read current product published-snapshot membership and snapshot product type, published status/time/schema, and existence of an active variant, matching getPublishedProductCount. Aggregate once by category membership and snapshot type, using DISTINCT product IDs so duplicated memberships or multiple active variants never inflate counts. Preserve zero counts, book/stationery/untyped category behavior, all links, markup, tokens and layout. Do not read draft/historical membership as current publication. Validate returned fixed result shape/counts on the server.
+
+Use one static, tagged parameterized Prisma $queryRaw SELECT through the existing runtime client (no concatenated SQL, raw-unsafe calls, direct browser DB access or data writes). PostgreSQL expands the current snapshot categoryIds array with a guarded JSON-array expression, joins the product's current publication pointer and groups membership/type. Count published products once regardless of variant count. Missing/non-array membership contributes no category count. No new pricing/stock calculation is introduced. Build the in-memory lookup once; do not rescan all grouped rows separately for every category. Empty category directories retain their existing empty state.
+
+**Out of scope:** Home/collection redesign, pagination/features, caching/invalidation policy, pool sizes, transaction options/timeouts/retries, rate limits, auth/roles/security, merchant data, schema/index/migration changes, fixture cleanup/reset/archival, dependency changes, external services, deployment/push. Do not alter any original browser test/assertion, zero-error check, timeout, project or retry setting. CMS readback diagnostic is not permission for a speculative functional CMS change.
+
+### 3. Exact files
+
+After approval add only these three files to section 3's bounded implementation inventory:
+
+- src/server/catalog/public.ts - add the typed grouped category-count read; retain existing individual product-count/listing/detail services and their behavior.
+- src/app/category/page.tsx - replace only the per-category Promise.all count fan-out with the new grouped service/lookup; preserve all presentation and navigation.
+- tests/integration/catalog-publication.test.ts - add regression coverage; retain every existing test and assertion.
+
+Update only already-listed plan/PROGRESS/DECISIONS/report and architecture documentation as needed to record this read behavior and actual results. Existing approved diagnostic service/wrapper paths may receive routine safe refinements within their existing boundaries. No other application/test/config file is authorized by this amendment. No deletion.
+
+### 4-8. Database, dependencies, commands, private configuration and services
+
+Database changes: none; single read-only query with existing runtime privileges/RLS. Test additions create only isolated technical fixtures under the existing exact local test database guard and existing guarded publication helpers. No development merchant fixture, staging/production operation or history change.
+
+Dependencies: none (no install, upgrade, removal or download).
+
+Commands after approval: explicit-file Prettier; npm run lint; npm run typecheck; npm run build (existing approved Google font hosts only); focused catalog-publication integration spec, then npm run test:unit and npm run test:integration; the original affected browser workflows, complete npm run test:e2e (180 original cases, workers 2, six projects, retries 0), npm run test:commerce, npm run test:components and npm run check:contrast, sequential browser/DB fixture writers with separate retained result directories. Repeat read-only category count equivalence/concurrent transaction probes, current approved private artifact scan and diff/checksum checks. Stop on unexplained failures, diagnose rather than rerun blindly. Commit working steps on feat/commerce-core. Only after actual successful final-batch exits perform the already-approved local activation/preview/report steps; no new intermediate acceptance gate.
+
+Environment/secrets: no new variables/values. Existing approved narrow private configuration/test-artifact handling remains; do not print native errors, SQL inputs, connection URLs, credentials, cookies or identity values. Preserve owner next-env development imports and never stage them.
+
+External services: none new. Reuse the owned isolated local PostgreSQL and loopback preview. Existing documented font downloads for build remain authorized. No live provider/messages, paid resource, deployment or push.
+
+### 9. Risks
+
+Count semantics could accidentally include drafts, future/archived publications, stale category relations, inactive products, duplicate memberships or duplicate variants. Compare against the existing individual service, use current publication pointers and snapshot type, and cover the negative/boundary cases in integration tests. Keep the SQL static and ORM-tagged. Return bounded aggregate rows instead of all product documents, and build the lookup once. Do not use query duration thresholds as flaky CI assertions or hide exceptions/503s. A concurrent transaction must succeed with the retained directory data after implementation, without larger pool/timeouts or fixture deletion. Earlier CMS/media issues must still pass their unchanged original workflows before claiming completion.
+
+### 10. Test plan
+
+- Unit: existing full suite, no new pure helper test that only mirrors implementation.
+- Integration: grouped-versus-existing count equivalence for book/stationery/untyped and empty categories; published snapshot membership versus edited draft/historical relation; draft/archive/future products, absent current publication, no active variant, multiple active variants and repeated category membership. Use exact guarded isolated DB and preserve every existing assertion/history.
+- Load diagnosis: repeat the owned read-only retained-directory grouped query plus concurrent transaction probe and verify zero count differences. Verify constant grouped query use in the directory; no per-category count calls. Record actual results without a hard-coded timing pass threshold.
+- End-to-end: unchanged affected publishing/CMS/layout workflows, all 180 original cases and all new commerce cases across six projects, original zero-console/page-error/CSP/ownership/security checks and timeouts/retries intact. Components, both theme contrasts and private-value scan remain required.
+- Manual: /category on the actual loopback preview at 360px and desktop, category counts/links/keyboard, cart state without 503; preserve empty/unavailable development states when no real owner content exists.
+
+### 11. Acceptance criteria
+
+- [ ] One grouped category count query replaces the unbounded per-category fan-out.
+- [ ] Counts match the existing published-data contract, including the tested negative cases.
+- [ ] Concurrent shopping transaction starts successfully with retained directory data; no timeout/pool/security/test weakening or cleanup.
+- [ ] Required full suites/build/lint/types/format/scans pass and original CMS/media failures are independently verified.
+- [ ] Existing checkout activation/manual preview/report steps complete only after those successful exits.
+- [ ] Final combined batch owner ACCEPTED (not requested by this proposal).
+
+### 12-13. Rollback, questions and assumptions
+
+Review/revert only the grouped helper and directory call if unsuitable, retaining all regression tests/evidence and all rows/history. No down migration, deletion/reset/force operation, vendor patch or production action. The owned retained fixture data demonstrates a real unbounded query problem; preserving it is useful regression coverage. No owner business amount/input or other new requirement is assumed. No open owner question beyond approval of these exact extra-file changes. Earlier acceptance and scoped approvals remain intact.
+
+### 14. Owner decision and approval reason
+
+AGENTS.md section 1.4: "If you must deviate, stop, write a short Plan Amendment in the plan file, summarize it in chat, and wait for APPROVED again." These three existing paths are outside the approved commerce inventory. This is a precise required-file gate, not a request to repeat any prior approval. No sensitive action newly requiring a separate section 1.7 permission is proposed.
+
+- [ ] APPROVED - Amendment 5
+- [ ] APPROVED WITH CHANGES: ____
+- [ ] REJECTED
+
+### 15. Admin-first content and visual impact
+
+Read-only category-directory calculation; no admin creation/draft/preview/publication/revalidation workflow changes. Existing exact administrator permissions, 2FA/audit and draft/media privacy remain covered and untouched. No media storage operation, design token/font/layout/motion change. Real category/product data continues to be entered and published exclusively through guarded admin forms; no SQL/CSV/content workaround is required from the owner.

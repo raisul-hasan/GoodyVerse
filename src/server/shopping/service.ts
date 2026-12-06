@@ -47,6 +47,31 @@ function reportUnavailable(stage: "setup" | "request", error: unknown) {
       ? code
       : "unexpected";
   console.error(`Shopping unavailable (${stage}; ${category}).`);
+  if (code === "P2028") {
+    const meta =
+      error !== null && typeof error === "object" && "meta" in error
+        ? error.meta
+        : null;
+    const detail =
+      meta !== null &&
+      typeof meta === "object" &&
+      "error" in meta &&
+      typeof meta.error === "string"
+        ? meta.error
+        : "";
+    const message = error instanceof Error ? error.message : "";
+    // Inspect locally; only the fixed classification below may leave this function.
+    const diagnostic = `${detail}\n${message}`;
+    const phase =
+      /Unable to start a transaction|start.*transaction.*timed out|transaction.*start.*timeout/i.test(
+        diagnostic,
+      )
+        ? "before-start"
+        : /expired|already closed/i.test(diagnostic)
+          ? "after-start"
+          : "unknown";
+    console.error(`Shopping transaction phase (${phase}).`);
+  }
 }
 function reply(
   data: z.input<typeof shoppingReplySchema>,
