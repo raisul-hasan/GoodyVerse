@@ -35,6 +35,19 @@ const actionSchema = z.enum([
   "shared-read",
   "merge",
 ]);
+function reportUnavailable(stage: "setup" | "request", error: unknown) {
+  // Fixed categories only: native messages/causes may contain private values.
+  const code =
+    error !== null && typeof error === "object" && "code" in error
+      ? error.code
+      : null;
+  const category =
+    typeof code === "string" &&
+    ["P1001", "P1002", "P1008", "P1017", "P2024", "P2028"].includes(code)
+      ? code
+      : "unexpected";
+  console.error(`Shopping unavailable (${stage}; ${category}).`);
+}
 function reply(
   data: z.input<typeof shoppingReplySchema>,
   status = 200,
@@ -225,6 +238,7 @@ export function createShoppingServices(
           ["P2034", "P2002"].includes(String(error.code))
         )
           return reply({ ok: false, error: conflictMessage }, 409);
+        reportUnavailable("request", error);
         return reply(
           {
             ok: false,
@@ -237,5 +251,10 @@ export function createShoppingServices(
   };
 }
 export function getShoppingServices() {
-  return createShoppingServices(getDatabase(), getShoppingConfiguration());
+  try {
+    return createShoppingServices(getDatabase(), getShoppingConfiguration());
+  } catch (error) {
+    reportUnavailable("setup", error);
+    throw error;
+  }
 }

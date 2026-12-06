@@ -193,6 +193,23 @@ test("cart and favorites stay private, keyboard accessible and fit both themes a
   }
   await page.setViewportSize({ width: 360, height: 800 });
   await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const menu = page.getByRole("dialog", {
+    name: "Shop menu",
+    exact: true,
+    includeHidden: true,
+  });
+  // Native close visibility precedes its queued close event. Observe that event
+  // before handing keyboard focus to a different trigger.
+  await menu.evaluate((dialog) => {
+    dialog.addEventListener(
+      "close",
+      () =>
+        queueMicrotask(() => {
+          dialog.setAttribute("data-close-observed", "true");
+        }),
+      { once: true },
+    );
+  });
   await page
     .getByRole("dialog", { name: "Shop menu", exact: true })
     .getByRole("link", { name: "Your favorites", exact: true })
@@ -200,7 +217,14 @@ test("cart and favorites stay private, keyboard accessible and fit both themes a
   await expect(
     page.getByRole("dialog", { name: "Shop menu", exact: true }),
   ).not.toBeVisible();
+  await expect(menu).toHaveAttribute("data-close-observed", "true");
+  await expect(
+    page.getByRole("button", { name: "Menu", exact: true }),
+  ).toBeFocused();
   await page.getByRole("button", { name: "Your cart", exact: true }).focus();
+  await expect(
+    page.getByRole("button", { name: "Your cart", exact: true }),
+  ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(
     page.getByRole("dialog", { name: "Your cart", exact: true }),
