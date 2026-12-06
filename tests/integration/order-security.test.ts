@@ -11,8 +11,107 @@ import {
   getCommerceEditor,
   saveCommercePolicy,
 } from "../../src/server/commerce/settings";
+import { shoppingCustomerFixture } from "../helpers/shopping";
+import {
+  guestClaimCandidates,
+  claimGuestOrder,
+} from "../../src/server/orders/claim";
+import { transitionOrder } from "../../src/server/orders/transition";
 
 describe("private order authority and immutable history", () => {
+  it("claims only with both the active guest capability and matching currently verified customer email", async () => {
+    const f = await commerceCheckoutFixture(database),
+      customer = await shoppingCustomerFixture(database),
+      other = await shoppingCustomerFixture(database),
+      user = await database.user.findUniqueOrThrow({
+        where: { id: customer.userId },
+      });
+    const input = {
+        ...f.input,
+        contact: { ...f.input.contact, email: user.email! },
+      },
+      quote = await quoteCheckout(database, f.owner, input, f.pepper);
+    const placed = await createCodOrder(
+      database,
+      f.owner,
+      {
+        ...input,
+        requestId: randomUUID(),
+        quoteDigest: quote.quoteDigest,
+        quoteIssuedAt: quote.quoteIssuedAt,
+      },
+      f.pepper,
+      null,
+    );
+    const guest = await resolveOrderAuthority(
+        new Headers({ cookie: orderCookie(placed.guest!.token).split(";")[0] }),
+        database,
+      ),
+      account = { kind: "customer" as const, owner: customer };
+    await expect(
+      readOrder(account, { id: placed.orderId }, database),
+    ).rejects.toThrow("unavailable");
+    expect(await guestClaimCandidates(customer, null, database)).toEqual([]);
+    expect(
+      await guestClaimCandidates(other, placed.guest!.token, database),
+    ).toEqual([]);
+    expect(
+      (await guestClaimCandidates(customer, placed.guest!.token, database)).map(
+        (row) => row.id,
+      ),
+    ).toEqual([placed.orderId]);
+    const claim = { id: placed.orderId, version: 0, requestId: randomUUID() };
+    await expect(
+      claimGuestOrder(customer, null, claim, database),
+    ).rejects.toThrow("unavailable");
+    await expect(
+      claimGuestOrder(other, placed.guest!.token, claim, database),
+    ).rejects.toThrow("unavailable");
+    await database.user.update({
+      where: { id: customer.userId },
+      data: { emailVerified: false },
+    });
+    await expect(
+      claimGuestOrder(customer, placed.guest!.token, claim, database),
+    ).rejects.toThrow("Sign in again");
+    await database.user.update({
+      where: { id: customer.userId },
+      data: { emailVerified: true },
+    });
+    expect(
+      (await claimGuestOrder(customer, placed.guest!.token, claim, database))
+        .duplicate,
+    ).toBe(false);
+    expect(
+      (await claimGuestOrder(customer, placed.guest!.token, claim, database))
+        .duplicate,
+    ).toBe(true);
+    expect(
+      (await readOrder(account, { id: placed.orderId }, database)).id,
+    ).toBe(placed.orderId);
+    await expect(
+      readOrder(guest, { id: placed.orderId }, database),
+    ).rejects.toThrow("unavailable");
+    await transitionOrder(
+      account,
+      {
+        id: placed.orderId,
+        version: 1,
+        requestId: randomUUID(),
+        status: "cancelled",
+      },
+      database,
+    );
+    expect(
+      await database.inventoryMovement.findFirst({
+        where: { orderId: placed.orderId, reason: "cancel" },
+      }),
+    ).toMatchObject({
+      actorKind: "customer",
+      actorId: customer.userId,
+      guestSessionId: null,
+    });
+  });
   it("requires the current independent guest capability; a reference and phone never authorize another session", async () => {
     const f = await commerceCheckoutFixture(database),
       quote = await quoteCheckout(database, f.owner, f.input, f.pepper);

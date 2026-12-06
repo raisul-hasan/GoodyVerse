@@ -132,7 +132,7 @@ export async function calculateCheckout(
   }
   const high =
     policy.data.codHighValueThresholdPoisha !== null &&
-    totals.totalPoisha >= policy.data.codHighValueThresholdPoisha;
+    totals.totalPoisha > policy.data.codHighValueThresholdPoisha;
   if (high && policy.data.codHighValueRule === "decline")
     throw new CommerceError(
       "Cash on delivery is unavailable for this order value. Contact the shop before ordering.",

@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core checkout checkpoint verified; checkpoint 4 order operations, accounts and addresses underway
+**Active task:** Commerce-core implementation verified; original 180-case baseline/components/final local activation and report pending
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-06 (Asia/Dhaka)
@@ -20,14 +20,14 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M6 | Admin product/catalog/media/inventory | Working-app core checkpoint verified, including collections; full milestone not accepted | |
 | M7 | Admin content/CMS and site settings | Scoped CMS forms/public integration verified; full milestone not accepted | |
 | M8 | Catalog read/search/published cache | Scoped published listing/search/filter/pagination and public pages verified; full milestone not accepted | |
-| M9 | Pricing and promotions engine | Canonical catalog/cart current-price quote tested for M10; full promotions/delivery remain incomplete | |
-| M10 | Cart and favorites | Plan and all four scoped actions approved; implementation in progress | |
-| M11 | Checkout, orders and stock | Not started | |
-| M12 | COD and sandbox payments | Not started | |
+| M9 | Pricing and promotions engine | Canonical catalog/cart/checkout VAT/delivery implemented in approved commerce batch; full promotions remain incomplete | |
+| M10 | Cart and favorites | Verified commerce checkpoint; final batch acceptance pending | |
+| M11 | Checkout, orders and stock | Scoped atomic COD placement/access/cancellation implemented and tested; final batch sign-off pending | |
+| M12 | COD and sandbox payments | COD accounting implemented/tested in commerce batch; online sandbox payments not implemented | |
 | M13 | Email, SMS and social verification | Not started | |
 | M14 | Database-driven storefront pages | Core storefront pages implemented in working-app batch; full milestone not accepted | |
-| M15 | Customer account area | Not started | |
-| M16 | Admin orders and returns | Not started | |
+| M15 | Customer account area | Counts/orders/addresses/explicit browser guest claim implemented/tested; remaining profile/returns/etc. excluded and full milestone not accepted | |
+| M16 | Admin orders and returns | Admin fulfilment/manual tracking/COD collection implemented/tested; staff delegation/returns/invoices/etc. remain | |
 | M17 | Admin marketing, moderation, reports, optional import | Not started | |
 | M18 | Courier and fake-order protection | Not started | |
 | M19 | Purposeful motion and visual polish | Not started | |
@@ -38,6 +38,22 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-06 - Footer amendment and full commerce verification passed
+
+Amendment 3 approved and implemented: Footer's typed optional orderingOpen is driven by the local switch plus published commerceReadiness, with accurate available/unavailable copy. Complete new commerce suite 24 passed (1.9m), all six projects. Additional customer saved-address -> checkout -> customer-owned COD confirmation -> address archive preserves the order snapshot, 6 passed (59.4s), all six projects. Unit 224/20 files and fresh DB 104/17 files pass; build/types/lint/format pass. Existing 37/37 contrast evidence retained for both unchanged presets. No source beyond the approved Footer addition; no sensitive gates reopened.
+
+The first added generic /shop footer inspection encountered 404s from retained DB-only synthetic image fixtures. Fixed-category diagnostics identify only media/404. Footer readiness checks now use public /track-order, which exercises the shared root/footer without a catalog-image dependency; zero console/page-error assertions remain, and every original catalog/media/publishing assertion still must pass in the full baseline. The new test reopens only its own archived technical zone through the guarded publisher to remain independent of prior data. No record/image/history deleted or merchant content entered.
+
+Private scan: 57 built public files, 65 server traces, 418 tracked/untracked source files; configured-secret matches in public/source are zero; credential artifact traces zero; sensitive commerce traces zero. The tracer references synthetic local test images in 15 trace groups; these are generated fixture WebPs, not secrets. Initial broad classification was corrected to distinguish those exact known image paths from credential/mail/TLS/test-DB artifacts, not to suppress a secret match. This remains a development packaging limitation to address before any later deployment; no production package/deploy is authorized. Actual local runtime/checkout activation remains pending the old baseline and components. Owner next-env imports must be restored after final framework commands and excluded from commits.
+
+### 2026-12-06 - Account and fulfilment implemented; complete commerce suite 24/24; Footer amendment pending
+
+Built account sidebar/reference composition and actual counts/history/detail, owned saved addresses (add/edit/default/archive and checkout copy), explicit verified-email-plus-guest-capability claim, buyer cancellation and admin list/filter/detail/confirm/pack/manual ship/deliver/cancel/COD cash forms. Guarded services preserve immutable order facts and audit/events, exact permission/current 2FA, stock reversal once, unique default/max-20 addresses, unique/idempotent delivered cash references and unsent outbox. Logout clears guest order capability. Full unit 224/20 and DB 103/17 pass; new VAT/above-threshold boundary case subsequently passes all 6 checkout DB cases. Build/types/lint/format/37 contrast pairs per theme pass. CI/setup helper and VAT disclosure are prepared; no remote CI/activation has run.
+
+Complete new commerce suite: 24 passed (1.7m), all six projects, zero retries. Actual scoped admin and customer flows pass. Earlier new-test failures were precise locator scope (Next route announcer/combined address text), unordered raw event query, then WebKit entering a new field before native modal close. A name-based dialog wait was insufficient because its title changes first. The new test now observes actual native close plus the completed focus-handler microtask, retaining all assertions and adding entered-value checks. Fixed-only DOM/event/count diagnostic was removed; failed evidence remains. No application security option, test timeout/assertion or production record was weakened/removed. Reviewed actual checkout charcoal, delivery mobile and masked account alternate captures against reference 10.
+
+Visual review found the pre-existing Footer still unconditionally says ordering will open later. That extra component is outside the bounded approved inventory. Proposed commerce Plan Amendment 3 adds only that source file and a typed status prop driven by existing server readiness; implementation stopped before touching it. All earlier approvals remain valid. Final old 180-case baseline, consolidated post-boundary DB run, components, scans, local activation/preview, checkpoint/final commits and final report remain pending. Current branch feat/commerce-core; committed through 076c9c6, further approved work is saved uncommitted. Shopping true; checkout not activated; owned development preview stopped; isolated PG remains owned and populated. Restore/preserve owner next-env imports and never stage them. Continue after Amendment 3 approval without asking intermediate ACCEPTED.
 
 ### 2026-12-06 - Atomic checkout and protected confirmation verified
 

@@ -92,3 +92,9 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 ## 9. Shopping choices (approved 2026-12-05)
 
 Items-only current-price M10 delivery; pre-orders favorite-only; guest 30 days; shared list seven days (bounded by guest expiry); 100 distinct cart variants and 200 favorite products. No delivery/VAT/coupon/gift/COD decision is implied. Local development only, with existing customer verification previews and private database runtime.
+
+## 10. Commerce choices and required merchant entry (approved 2026-12-06)
+
+The owner approved the commerce-core batch and all four scoped actions. COD checkout uses current published admin-entered rules; no example fee/VAT/base/limit below has become a merchant fact. In `/admin/commerce`, enter first order number, VAT mode/rate/delivery VAT, open COD limit, high-value rule/threshold, human confirmation readiness and already-published terms/returns. In `/admin/delivery`, enter real division/district/area, fee, expected days and COD availability. Save, preview, then publish deliberately. The first order base locks after an order exists. No development order/config fixture was entered by the agent; test values live only in the isolated test database.
+
+Approved technical boundaries: 10 per variant subject to stock; COD only; human phone confirmation for first-time or configured high-value calls; independent 30-day guest browser capability; explicit claim requires both that capability and a currently verified matching customer email; up to 20 active saved addresses. Real OTP/email/SMS, online payment, courier booking, returns/refunds, additional account/profile functions and deployment await later approved work. Do not paste private values or provider keys into this document or chat.

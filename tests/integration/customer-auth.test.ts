@@ -6,6 +6,7 @@ import {
   shoppingApiFixture,
 } from "../helpers/shopping";
 import { shoppingCookieName } from "../../src/server/shopping/policy";
+import { orderGuestCookieName } from "../../src/server/commerce/policy";
 import { parseCustomerConfiguration } from "../../src/server/config/env-schema";
 import { createCustomerServices } from "../../src/server/customer-auth/service";
 import { readCustomerSession } from "../../src/server/customer-auth/session";
@@ -143,6 +144,15 @@ describe("customer accounts database and provider boundaries", () => {
     ).toBe(true);
     const logout = await f.request("sign-out", {}, cookies(response));
     expect(logout.status).toBe(200);
+    expect(
+      logout.headers
+        .getSetCookie()
+        .some(
+          (value) =>
+            value.startsWith(orderGuestCookieName + "=;") &&
+            value.includes("Max-Age=0"),
+        ),
+    ).toBe(true);
     expect(
       logout.headers
         .getSetCookie()

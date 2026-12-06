@@ -12,6 +12,7 @@ export function Footer({
   email,
   hours,
   socialLinks = [],
+  orderingOpen = false,
 }: {
   navigation?: readonly NavigationLink[];
   address?: string;
@@ -21,6 +22,7 @@ export function Footer({
   email?: string;
   hours?: string;
   socialLinks?: readonly { label: string; href: string }[];
+  orderingOpen?: boolean;
 }) {
   const items = navigation ?? [
     { label: "Home", href: "/" },
@@ -91,7 +93,9 @@ export function Footer({
         </div>
         <div className="footer-bottom">
           <p className="form-hint">
-            Catalog preview. Ordering will open later.
+            {orderingOpen
+              ? "Cash on delivery is available for eligible delivery areas."
+              : "New orders are currently unavailable."}
           </p>
           <p className="form-hint">{businessName}</p>
         </div>

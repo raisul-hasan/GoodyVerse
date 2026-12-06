@@ -74,10 +74,13 @@ jobs:
           NODE
       - name: Apply reviewed migrations to the isolated test database
         run: npx --no-install prisma migrate deploy --config prisma7.config.ts
+      - name: Verify reviewed commerce migrations and runtime grants
+        run: node --import tsx scripts/migrate-commerce.ts --target test
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test:unit
+      - run: npm run check:contrast
       - run: npm run test:integration
       - run: npm run build
       - run: npx --no-install playwright install --with-deps chromium firefox webkit
@@ -88,3 +91,5 @@ jobs:
           mkdir -p .local/tls
           openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -noenc -days 30 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:::1' -addext 'basicConstraints=critical,CA:FALSE' -addext 'extendedKeyUsage=serverAuth' -keyout .local/tls/localhost.key -out .local/tls/localhost.crt
       - run: npm run test:e2e
+      - run: npm run test:commerce
+      - run: npm run test:components

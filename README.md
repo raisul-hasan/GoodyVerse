@@ -76,7 +76,7 @@ The updated kit contains **instructions, examples and the 11 original screenshot
 
 ## M1 local application (added 28 November 2026)
 
-Current implementation: guarded administrator/2FA, catalog/media/inventory/collections/CMS and published storefront browsing exist. The owner accepted the charcoal correction. The separately approved M4 delivery adds local customer registration, email verification, sign-in/out, password recovery and a private account landing. Verification/reset messages are encrypted local previews, never delivered externally. The approved M10 task adds persistent cart/favorites and read-only sharing. Checkout, orders, payments and the full customer dashboard remain unfinished; see `docs/storefront-feature-map.md` and `docs/PROGRESS.md`. This remains a development preview.
+Current implementation: guarded administrator/2FA, catalog/media/inventory/collections/CMS, published browsing, local customer authentication, persistent cart/favorites/sharing and the scoped commerce-core batch. Commerce adds admin-published rules/delivery, COD checkout, protected confirmation/tracking, customer order/address pages and explicit guest claims, plus admin fulfilment and recorded COD cash. Verification/reset messages remain encrypted local previews. Online payment, promotions, real messaging/courier, returns/refunds and the rest of the full roadmap remain unfinished. See `docs/storefront-feature-map.md` and `docs/PROGRESS.md` for actual batch verification/acceptance. This remains a local development app.
 
 For customer testing, run `npm run preview:https -- --port 3000` and open **https://127.0.0.1:3000/sign-in**. Use a separate customer email from your administrator. The administrator must sign in with 2FA before opening **https://127.0.0.1:3000/admin/dev/auth-mail** for verification/reset links. Follow the [customer walkthrough](docs/13-admin-operating-guide.md#customer-accounts-local-development-only). No real email service or Supabase Auth is enabled.
 
@@ -108,4 +108,17 @@ The CI workflow runs the same checks after an explicitly approved push; its pres
 
 ### Local cart and favorites
 
-With the approved local shopping configuration, visit **https://127.0.0.1:3000/cart** and **https://127.0.0.1:3000/favorites**. Product controls use only admin-published options; an empty real catalog is intentional. Current server item prices and available-items subtotal do not include delivery/promotions or enable checkout. See the [shopping walkthrough](docs/13-admin-operating-guide.md#cart-and-favorites-local-m10-preview) and task report for verification/sign-off status.
+With the approved local shopping configuration, visit **https://127.0.0.1:3000/cart** and **https://127.0.0.1:3000/favorites**. Product controls use only admin-published options; an empty real catalog is intentional. Cart shows current available-items subtotal. Enabled checkout calculates delivery and explicitly published VAT in its final review; promotions remain excluded. See the [operating guide](docs/13-admin-operating-guide.md) and current commerce report.
+
+### Current development preview
+
+Dependencies and private development connection/TLS were already configured under prior approval. From PowerShell:
+
+```powershell
+Set-Location G:\GoodyVerse
+npm run dev:https
+```
+
+Open **https://127.0.0.1:3000**. Admin: **/sign-in/admin**, then **/admin** with the owner's private authenticator. Customer: **/sign-in**, **/account**, **/account/orders**, **/account/addresses**. Shopping: **/cart**, **/favorites**, **/checkout**, **/track-order**. Admin commerce: **/admin/commerce**, **/admin/delivery**, **/admin/orders**. Ctrl+C stops the owned preview. Do not reset/re-bootstrap identities or paste private values.
+
+The local checkout switch defaults off. Only the approved activation helper, run after batch verification, changes that one private switch. New orders additionally require published complete shop policy, legal pages and a COD delivery area; real catalog/configuration are entered by the owner through admin. No merchant fixtures are seeded. Existing order reads/cancellation/fulfilment remain usable if new checkout is switched off. No production environment is enabled.

@@ -32,6 +32,12 @@ import {
 import { reserveRateLimit, RateLimitError } from "../security/rate-limit";
 import { shoppingPrivateHeaders } from "../shopping/service";
 import { ShoppingError } from "../shopping/policy";
+import { transitionOrder } from "./transition";
+import { guestClaimCandidates, claimGuestOrder } from "./claim";
+import { readOrderToken } from "../checkout/cookies";
+import { assertOwner, type CustomerOwner } from "../shopping/owner";
+import { shoppingView } from "../shopping/cart";
+import { listAddresses } from "../addresses/service";
 const detailInclude = {
   items: { orderBy: { id: "asc" as const } },
   events: { orderBy: [{ createdAt: "asc" as const }, { id: "asc" as const }] },
@@ -221,7 +227,19 @@ export async function readAdminOrder(
       include: detailInclude,
     });
     if (!row) throw new CommerceError("Order not found.", 404);
-    return orderDetailDto(row);
+    const payment = await tx.payment.findUnique({
+      where: { orderId: row.id },
+      select: { settlementReference: true, settledAt: true },
+    });
+    return {
+      ...orderDetailDto(row),
+      settlement: payment?.settlementReference
+        ? {
+            reference: payment.settlementReference,
+            recordedAt: payment.settledAt!.toISOString(),
+          }
+        : null,
+    };
   });
 }
 
@@ -239,7 +257,9 @@ export function getOrderServices() {
         !url.pathname.startsWith("/api/orders/") ||
         url.search ||
         request.method !== "POST" ||
-        !["read", "lookup", "list"].includes(action)
+        !["read", "lookup", "list", "cancel", "claim", "claimable"].includes(
+          action,
+        )
       )
         return response({ ok: false, error: "Not found." }, 404);
       let address: string;
@@ -271,6 +291,64 @@ export function getOrderServices() {
             database,
           ),
           body = await readBoundedJson(request, 4096);
+        if (["claim", "claimable"].includes(action)) {
+          if (authority.kind !== "customer")
+            throw new CommerceError("Sign in to claim a guest order.", 401);
+          if (action === "claimable") {
+            parseCommerce(z.strictObject({}), body);
+            return response({
+              ok: true,
+              claims: await guestClaimCandidates(
+                authority.owner,
+                readOrderToken(request.headers),
+                database,
+              ),
+            });
+          }
+          const result = await claimGuestOrder(
+            authority.owner,
+            readOrderToken(request.headers),
+            body,
+            database,
+          );
+          return response({
+            ok: true,
+            order: await readOrder(authority, { id: result.id }, database),
+          });
+        }
+        if (action === "cancel") {
+          const parsed = parseCommerce(
+            orderIdentitySchema.extend({
+              version: z.number().int().nonnegative(),
+              requestId: z.uuid(),
+            }),
+            body,
+          );
+          await reserveRateLimit(
+            database,
+            {
+              scope: "order-cancel-owner",
+              identifier:
+                authority.kind === "customer"
+                  ? authority.owner.userId
+                  : authority.kind === "guest"
+                    ? authority.tokenDigest
+                    : "none",
+              limit: 20,
+              windowMs: 900000,
+            },
+            pepper,
+          );
+          await transitionOrder(
+            authority,
+            { ...parsed, status: "cancelled" },
+            database,
+          );
+          return response({
+            ok: true,
+            order: await readOrder(authority, { id: parsed.id }, database),
+          });
+        }
         if (action === "list")
           return response({
             ok: true,
@@ -300,5 +378,39 @@ export function getOrderServices() {
         );
       }
     },
+  };
+}
+
+export async function readAccountIdentity(
+  owner: CustomerOwner,
+  database: DatabaseClient = getDatabase(),
+) {
+  return commerceTransaction(database, async (tx) => {
+    await assertOwner(tx, owner);
+    const user = await tx.user.findUniqueOrThrow({
+      where: { id: owner.userId },
+      select: { name: true, email: true, createdAt: true },
+    });
+    return { ...user, createdAt: user.createdAt.toISOString() };
+  });
+}
+export async function readAccountOverview(
+  owner: CustomerOwner,
+  database: DatabaseClient = getDatabase(),
+) {
+  const authority = { kind: "customer" as const, owner };
+  const [identity, orders, shopping, addresses] = await Promise.all([
+    readAccountIdentity(owner, database),
+    listCustomerOrders(authority, {}, database),
+    shoppingView(database, owner),
+    listAddresses(owner, database),
+  ]);
+  return {
+    identity,
+    totalOrders: orders.count,
+    favoriteCount: shopping.favorites.length,
+    cartUnits: shopping.units,
+    recentOrders: orders.rows.slice(0, 5),
+    defaultAddress: addresses.find((address) => address.isDefault) ?? null,
   };
 }

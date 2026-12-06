@@ -84,7 +84,13 @@ export function OrderLookup() {
           {error}
         </p>
       )}
-      {order && <OrderDetailView order={order} />}
+      {order && (
+        <OrderDetailView
+          key={`${order.id}:${order.version}`}
+          order={order}
+          allowCancel
+        />
+      )}
     </div>
   );
 }

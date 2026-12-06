@@ -1,4 +1,6 @@
+"use client";
 import { formatMoney } from "@/lib/money";
+import { useShopping } from "./shopping-provider";
 export function Price({
   effectivePricePoisha,
   originalPricePoisha,
@@ -8,6 +10,7 @@ export function Price({
   originalPricePoisha: number | null;
   discountPercent?: number;
 }) {
+  const shopping = useShopping();
   return (
     <span className="price-display">
       <span className="current-price">
@@ -18,6 +21,9 @@ export function Price({
       )}
       {discountPercent > 0 && (
         <span className="price-badge">{discountPercent}% off</span>
+      )}
+      {shopping?.vatNotice && (
+        <span className="form-hint price-tax-note">{shopping.vatNotice}</span>
       )}
     </span>
   );

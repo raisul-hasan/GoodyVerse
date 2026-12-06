@@ -9,6 +9,7 @@ import {
 import { commerceLegalFixture } from "../helpers/commerce";
 import { readPublishedPolicy } from "../../src/server/commerce/settings";
 import { readPublishedDeliveryArea } from "../../src/server/delivery/public";
+import { publishDeliveryZone } from "../../src/server/delivery/admin";
 
 test("administrator drafts, previews and publishes actual checkout policy and delivery areas through guarded forms", async ({
   page,
@@ -26,6 +27,25 @@ test("administrator drafts, previews and publishes actual checkout policy and de
   });
   const legal = await commerceLegalFixture(database, session.id);
   const errors: string[] = [];
+  const storefront = await page.context().newPage();
+  storefront.on("pageerror", () => errors.push("Public page runtime error"));
+  storefront.on("console", (message) => {
+    if (message.type() === "error") {
+      let route = "other";
+      try {
+        const path = new URL(message.location().url).pathname;
+        route = path.startsWith("/api/media/")
+          ? "media"
+          : path.startsWith("/api/shopping/")
+            ? "shopping"
+            : "other";
+      } catch {}
+      const status =
+        /\b(400|401|403|404|429|500|503)\b/.exec(message.text())?.[1] ??
+        "unknown";
+      errors.push(`Public browser console error (${route}; ${status})`);
+    }
+  });
   page.on("pageerror", () => errors.push("Page runtime error"));
   page.on("console", (message) => {
     if (message.type() === "error") errors.push("Browser console error");
@@ -167,6 +187,11 @@ test("administrator drafts, previews and publishes actual checkout policy and de
     expect(
       (await readPublishedDeliveryArea(published.id, database)).data.feePoisha,
     ).toBe(6525);
+    // Exercise shared public footer readiness without depending on retained DB-only catalog image fixtures.
+    await storefront.goto("/track-order");
+    await expect(storefront.getByRole("contentinfo")).toContainText(
+      "Cash on delivery is available for eligible delivery areas.",
+    );
     for (const width of [360, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       for (const theme of ["charcoal", "paper-pine"]) {
@@ -223,8 +248,76 @@ test("administrator drafts, previews and publishes actual checkout policy and de
       .getByRole("button", { name: "New delivery zone", exact: true })
       .click();
     await expect(page.getByLabel("Zone name", { exact: true })).toHaveValue("");
+    // Reopen only this technical fixture through its guard, so footer checks also work on an empty CI database.
+    const archivedVersion = await database.deliveryZone.findUniqueOrThrow({
+      where: { id },
+      select: { version: true },
+    });
+    await publishDeliveryZone(
+      session.id,
+      { id, version: archivedVersion.version, operation: "publish" },
+      database,
+    );
+    await page.goto("/admin/commerce");
+    await page
+      .getByRole("button", { name: "Unpublish checkout policy", exact: true })
+      .click();
+    await page
+      .getByRole("dialog", { name: "Unpublish checkout policy?", exact: true })
+      .getByRole("button", { name: "Confirm unpublish", exact: true })
+      .click();
+    await expect(
+      page.getByText(
+        "Checkout policy unpublished. New orders are unavailable until it is published again.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await storefront.reload();
+    await expect(storefront.getByRole("contentinfo")).toContainText(
+      "New orders are currently unavailable.",
+    );
+    await page
+      .getByRole("button", { name: "Publish checkout policy", exact: true })
+      .click();
+    await page
+      .getByRole("dialog", {
+        name: "Publish this saved checkout policy?",
+        exact: true,
+      })
+      .getByRole("button", { name: "Confirm publish", exact: true })
+      .click();
+    await expect(
+      page.getByText("Checkout policy published.", { exact: true }),
+    ).toBeVisible();
+    await storefront.reload();
+    await expect(storefront.getByRole("contentinfo")).toContainText(
+      "Cash on delivery is available for eligible delivery areas.",
+    );
+    for (const theme of ["charcoal", "paper-pine"]) {
+      await storefront.setViewportSize({
+        width: theme === "charcoal" ? 360 : 1280,
+        height: 900,
+      });
+      await storefront
+        .locator("html")
+        .evaluate(
+          (node, value) => node.setAttribute("data-theme", value),
+          theme,
+        );
+      expect(
+        await storefront.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      if (browserName === "chromium")
+        await storefront.screenshot({
+          path: `.local/visual/commerce-footer-${theme}-${run}.png`,
+          fullPage: true,
+        });
+    }
     expect(errors).toEqual([]);
   } finally {
+    await storefront.close();
     await page.goto("about:blank").catch(() => undefined);
   }
 });

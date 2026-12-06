@@ -173,6 +173,7 @@ During planning change only this plan, PROGRESS and DECISIONS. These are the bou
 - src/app/layout.tsx
 - src/components/shop/shopping-provider.tsx
 - src/components/shop/product-card.tsx
+- src/components/shop/footer.tsx (approved Amendment 3 ordering status only)
 - src/components/shop/price.tsx
 - src/components/shop/cart-view.tsx
 - src/components/shop/cart-drawer.tsx
@@ -446,6 +447,28 @@ The saved content, collection preview and live product load when deliberately op
 **Rollback:** Review/revert only these added prefetch props if unsuitable. Preserve all existing links, assertions, diagnostics and database/history. No deletion/reset/down migration/push/deployment.
 
 - [x] APPROVED - Amendment 2
+- [ ] APPROVED WITH CHANGES: ____
+- [ ] REJECTED
+
+## Plan Amendment 3 — accurate footer ordering status
+
+**Date/status:** 2026-12-06; APPROVED by the owner. All original scope/four sensitive approvals and Amendments 1/2 remain valid. This does not reopen their gates or accept a milestone.
+
+**Observed problem:** The completed commerce suite passes all 24 cases / six projects (1.7m), and actual visual review shows that `src/components/shop/footer.tsx` still unconditionally renders “Catalog preview. Ordering will open later.” That statement contradicts an enabled, fully configured COD checkout. The existing Footer does not expose a status/copy prop, and this source file was omitted from section 3's bounded inventory. Do not hide the text with CSS or work around that inventory.
+
+**Exact scope:** Add only `src/components/shop/footer.tsx` to the source change inventory. Give Footer one optional typed `orderingOpen` boolean, default false. In the already-listed root layout, derive it on the server from the local checkout switch AND the existing `commerceReadiness().ready` published-prerequisite service. Show “Cash on delivery is available for eligible delivery areas.” when true, and “New orders are currently unavailable.” otherwise. Keep the current business name, published menus/contact/social content, layout, token classes and all navigation. No new configuration, merchant value, schema, dependency, service, role/auth/business-rule/token change or external destination.
+
+**Tests/files:** In already-listed new commerce browser specs, assert the footer's available wording after complete policy/zone publication, and its unavailable wording while the only test COD zone is archived or the policy is deliberately unpublished; use the real guarded publication services and preserve all records/history. If singleton fixtures already contain other active zones, use guarded policy unpublication/republication to exercise unavailable status rather than assuming a database reset. Retain every current assertion, native-close readiness check, browser, default timeout and zero retries. Update only existing plan/progress/decision/report/operating documentation as needed. No extra test/source file beyond the one Footer component.
+
+**Commands/verification:** Explicit-file formatting, strict types/lint/build and the existing complete baseline, separate commerce suite, components/contrast and privacy scans already required by section 10. Inspect actual charcoal and alternate captures. No package installation, push or deployment. Only after successful final-batch exits run the already-approved narrow local checkout activation and public preview checks. No new sensitive-action approval is required for this copy/prop correction.
+
+**Rollback:** Revert the optional footer prop, conditional text and root-layout argument; retain all schema/migrations/history/merchant content, existing tests and original approvals. No deletion/reset/release.
+
+**Why approval is required:** AGENTS.md §1.4 says, “If you must deviate, stop, write a short Plan Amendment in the plan file, summarize it in chat, and wait for APPROVED again.” The additional source file requires that bounded amendment even though the correction is small. No implementation of this amendment has begun.
+
+**Handoff:** Checkpoints 1–3 committed through 076c9c6. Account/address/claim/fulfilment/COD UI/services are built and the complete commerce suite passes 24/24. Fresh full unit suite 224/20 files and full DB suite 103/17 files pass; the subsequently added exact VAT/threshold case passes with all six checkout DB cases. Build/types/lint/format/37 contrast pairs per preset pass at their recorded points. Final original 180-case regression, fresh consolidated DB count, component run, scans, local checkout activation and final report remain pending. Keep existing failed evidence. Native browser process access is required on this Windows host; no browser security option was altered. Local shopping remains enabled; checkout remains default-off/unactivated, and development preview is stopped. Never modify applied SQL/checksums or stage owner next-env imports.
+
+- [x] APPROVED — Amendment 3
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
 

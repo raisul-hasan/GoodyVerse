@@ -78,12 +78,23 @@ export function createCheckoutServices(
             ok: true,
             choices: await readDeliveryChoices(body, database),
           });
-        if (action === "state")
+        if (action === "state") {
+          const owner = await resolveOwner(request.headers, database, resolver);
+          const user =
+            owner.kind === "customer"
+              ? await database.user.findUnique({
+                  where: { id: owner.userId },
+                  select: { email: true },
+                })
+              : null;
           return response({
             ok: true,
             ready: enabled && (await commerceReadiness(database)).ready,
             choices: await readDeliveryChoices({}, database),
+            customer: owner.kind === "customer",
+            email: user?.email ?? null,
           });
+        }
         const owner = await resolveOwner(request.headers, database, resolver);
         await reserveRateLimit(
           database,

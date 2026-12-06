@@ -204,6 +204,9 @@ function CartContents({ compact }: { compact: boolean }) {
             aria-label="Cart subtotal"
           >
             <h2>Cart summary</h2>
+            {shopping.vatNotice && (
+              <p className="form-hint">{shopping.vatNotice}</p>
+            )}
             <dl className="product-specifications">
               <div>
                 <dt>Available items subtotal</dt>

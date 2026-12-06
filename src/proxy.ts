@@ -116,9 +116,10 @@ export async function proxy(request: NextRequest) {
   const unavailableInbox =
     request.nextUrl.pathname.startsWith("/admin/dev/auth-mail") &&
     !customerAccountsEnabled();
-  const confirmation = /^\/order-confirmation\/([^/]+)\/?$/.exec(
-    request.nextUrl.pathname,
-  );
+  const confirmation =
+    /^\/(?:order-confirmation|account\/orders)\/([^/]+)\/?$/.exec(
+      request.nextUrl.pathname,
+    );
   if (confirmation && (request.method === "GET" || request.method === "HEAD")) {
     try {
       const authority = await resolveOrderAuthority(

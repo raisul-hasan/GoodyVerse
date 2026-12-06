@@ -15,7 +15,7 @@ export function OrderConfirmation({ order }: { order: OrderDetail }) {
           this development app.
         </p>
       </header>
-      <OrderDetailView order={order} />
+      <OrderDetailView order={order} allowCancel />
       <div className="button-row">
         <Link href="/track-order" prefetch={false}>
           Track an order

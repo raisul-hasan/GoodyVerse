@@ -560,6 +560,9 @@ textarea.control {
   align-items: baseline;
   gap: var(--space-3);
 }
+.price-tax-note {
+  flex-basis: 100%;
+}
 .current-price {
   font-weight: var(--weight-strong);
   font-size: var(--type-lead);
@@ -606,6 +609,84 @@ fieldset.editor-card legend {
   );
   gap: var(--space-6);
   min-width: 0;
+}
+.account-page-heading {
+  padding-block-end: var(--space-8);
+}
+.account-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+.account-content {
+  min-width: 0;
+}
+.account-sidebar,
+.account-section {
+  background: var(--color-bg-section);
+  padding: var(--space-6);
+}
+.account-sidebar header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.account-initial {
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  height: var(--space-12);
+  flex-shrink: 0;
+  border: var(--border-width) solid var(--color-text-muted);
+  border-radius: var(--radius-pill);
+}
+.account-sidebar nav ul {
+  list-style: none;
+  padding: 0;
+  margin-block: var(--space-6);
+  display: grid;
+  gap: var(--space-2);
+}
+.account-sidebar nav a {
+  display: block;
+  padding: var(--space-3);
+  border-inline-start: var(--border-width) solid transparent;
+}
+.account-sidebar nav a[aria-current="page"] {
+  background: var(--color-surface);
+  border-inline-start-color: var(--color-text);
+}
+.account-statistics {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--catalog-sidebar)), 1fr)
+  );
+}
+.account-statistics > div {
+  background: var(--color-button-bg);
+  color: var(--color-button-text);
+  padding: var(--space-6);
+}
+.account-statistics dd {
+  margin: 0;
+  font-size: var(--type-storefront-section);
+  font-family: var(--font-display);
+}
+.section-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+@media (min-width: 64rem) {
+  .account-layout {
+    grid-template-columns: var(--catalog-sidebar) minmax(0, 1fr);
+  }
 }
 .button-row {
   display: flex;

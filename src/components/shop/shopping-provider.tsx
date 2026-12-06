@@ -22,6 +22,7 @@ type Reply = Awaited<ReturnType<typeof requestShopping>>;
 type ShoppingContext = {
   enabled: boolean;
   checkoutEnabled: boolean;
+  vatNotice: string | null;
   viewerVersion: number;
   state: ShoppingState | null;
   pending: boolean;
@@ -43,10 +44,12 @@ export const useShopping = () => useContext(Context);
 export function ShoppingProvider({
   enabled,
   checkoutEnabled = false,
+  vatNotice = null,
   children,
 }: {
   enabled: boolean;
   checkoutEnabled?: boolean;
+  vatNotice?: string | null;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -258,6 +261,7 @@ export function ShoppingProvider({
       value={{
         enabled: active,
         checkoutEnabled,
+        vatNotice: active ? vatNotice : null,
         viewerVersion,
         state,
         pending,

@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { database } from "./setup";
-import { commerceCheckoutFixture } from "../helpers/commerce";
+import {
+  commerceCheckoutFixture,
+  commercePolicyFixture,
+} from "../helpers/commerce";
 import { quoteCheckout, createCodOrder } from "../../src/server/orders/create";
 import { shoppingView, mutateCart } from "../../src/server/shopping/cart";
 import { tokenHash } from "../../src/server/shopping/cookies";
@@ -11,6 +14,68 @@ import { saveProductDraft } from "../../src/server/catalog/admin";
 import { publishProduct } from "../../src/server/catalog/publication";
 
 describe("atomic COD placement", () => {
+  it("persists the same final VAT calculation and applies high-value rules only above their configured threshold", async () => {
+    const f = await commerceCheckoutFixture(database, {
+      policy: {
+        vatMode: "exclusive",
+        vatRateBps: 500,
+        deliveryVatMode: "inclusive",
+        codHighValueRule: "decline",
+        codHighValueThresholdPoisha: 31199,
+      },
+    });
+    const quote = await quoteCheckout(database, f.owner, f.input, f.pepper);
+    expect(quote.totals).toMatchObject({
+      subtotalPoisha: 23999,
+      deliveryPoisha: 6000,
+      vatPoisha: 1486,
+      addedVatPoisha: 1200,
+      totalPoisha: 31199,
+    });
+    await commercePolicyFixture(database, f.product.session.id, {
+      vatMode: "exclusive",
+      vatRateBps: 500,
+      deliveryVatMode: "inclusive",
+      codHighValueRule: "decline",
+      codHighValueThresholdPoisha: 31198,
+    });
+    await expect(
+      quoteCheckout(database, f.owner, f.input, f.pepper),
+    ).rejects.toThrow("unavailable for this order value");
+    await commercePolicyFixture(database, f.product.session.id, {
+      vatMode: "exclusive",
+      vatRateBps: 500,
+      deliveryVatMode: "inclusive",
+      codHighValueRule: "decline",
+      codHighValueThresholdPoisha: 31199,
+    });
+    const current = await quoteCheckout(database, f.owner, f.input, f.pepper),
+      created = await createCodOrder(
+        database,
+        f.owner,
+        {
+          ...f.input,
+          requestId: randomUUID(),
+          quoteDigest: current.quoteDigest,
+          quoteIssuedAt: current.quoteIssuedAt,
+        },
+        f.pepper,
+        null,
+      );
+    const stored = await database.order.findUniqueOrThrow({
+      where: { id: created.orderId },
+      include: { items: true },
+    });
+    expect(stored).toMatchObject({
+      vatPoisha: 1486,
+      addedVatPoisha: 1200,
+      totalPoisha: 31199,
+    });
+    expect(stored.items[0]).toMatchObject({
+      vatPoisha: 1200,
+      totalPoisha: 25199,
+    });
+  });
   it("commits integer snapshots, stock ledger, receipt, unpaid COD and unsent outbox together; replay preserves one order", async () => {
     const f = await commerceCheckoutFixture(database, { quantity: 2 });
     const quoted = await quoteCheckout(database, f.owner, f.input, f.pepper);

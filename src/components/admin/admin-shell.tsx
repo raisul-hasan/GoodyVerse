@@ -44,6 +44,9 @@ export function AdminShell({
         <Link prefetch={false} href="/admin/delivery">
           Delivery zones
         </Link>
+        <Link prefetch={false} href="/admin/orders">
+          Orders
+        </Link>
         <Link prefetch={false} href="/admin/content/homepage">
           Homepage
         </Link>

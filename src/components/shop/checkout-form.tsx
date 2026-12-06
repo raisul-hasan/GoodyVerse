@@ -7,6 +7,8 @@ import { Button } from "../ui/button";
 import { FormField } from "../ui/form-field";
 import { Input, Select, Textarea, Checkbox, Radio } from "../ui/form-controls";
 import { CheckoutSummary } from "./checkout-summary";
+import { requestAddresses } from "@/server/addresses/client";
+import type { SavedAddress } from "@/server/addresses/schemas";
 import {
   commerceRequest,
   CommerceClientError,
@@ -33,6 +35,15 @@ function CheckoutContents() {
     [divisions, setDivisions] = useState<string[]>([]),
     [districts, setDistricts] = useState<string[]>([]),
     [areas, setAreas] = useState<{ id: string; name: string }[]>([]);
+  const [customer, setCustomer] = useState(false),
+    [customerEmail, setCustomerEmail] = useState(""),
+    [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [contact, setContact] = useState({
+    name: "",
+    phone: "",
+    addressLine: "",
+    postalCode: "",
+  });
   const [division, setDivision] = useState(""),
     [district, setDistrict] = useState(""),
     [areaId, setAreaId] = useState("");
@@ -54,6 +65,10 @@ function CheckoutContents() {
       );
       setReady(reply.ready);
       setDivisions(reply.choices.divisions);
+      setCustomer(reply.customer);
+      setCustomerEmail(reply.email ?? "");
+      if (reply.customer)
+        setSavedAddresses((await requestAddresses("list")).addresses);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Please retry.");
     }
@@ -69,6 +84,19 @@ function CheckoutContents() {
         if (active) {
           setReady(reply.ready);
           setDivisions(reply.choices.divisions);
+          setCustomer(reply.customer);
+          setCustomerEmail(reply.email ?? "");
+          if (reply.customer)
+            void requestAddresses("list")
+              .then((result) => {
+                if (active) setSavedAddresses(result.addresses);
+              })
+              .catch(() => {
+                if (active)
+                  setError(
+                    "Saved addresses could not load. You can enter your delivery details manually.",
+                  );
+              });
         }
       })
       .catch(() => {
@@ -261,12 +289,53 @@ function CheckoutContents() {
         }}
         aria-label="Checkout details"
       >
+        {customer && savedAddresses.length > 0 && (
+          <FormField id={`${id}-saved`} label="Use a saved address">
+            <Select
+              id={`${id}-saved`}
+              disabled={pending || uncertain}
+              defaultValue=""
+              onChange={(event) => {
+                invalidate();
+                const saved = savedAddresses.find(
+                  (address) => address.id === event.target.value,
+                );
+                if (!saved) return;
+                setDivision(saved.division);
+                setDistrict(saved.district);
+                setAreaId(saved.areaId);
+                setDistricts([saved.district]);
+                setAreas([{ id: saved.areaId, name: saved.area }]);
+                setContact({
+                  name: saved.recipientName,
+                  phone: saved.phone,
+                  addressLine: saved.addressLine,
+                  postalCode: saved.postalCode,
+                });
+              }}
+            >
+              <option value="">Enter an address manually</option>
+              {savedAddresses
+                .filter((address) => address.available)
+                .map((address) => (
+                  <option key={address.id} value={address.id}>
+                    {address.label}
+                    {address.isDefault ? " · Default" : ""}
+                  </option>
+                ))}
+            </Select>
+          </FormField>
+        )}
         <fieldset className="panel form-stack" disabled={pending || uncertain}>
           <legend>Contact and delivery</legend>
           <FormField id={`${id}-name`} label="Full name">
             <Input
               id={`${id}-name`}
               name="name"
+              value={contact.name}
+              onChange={(event) =>
+                setContact((value) => ({ ...value, name: event.target.value }))
+              }
               autoComplete="name"
               required
               maxLength={120}
@@ -276,6 +345,10 @@ function CheckoutContents() {
             <Input
               id={`${id}-phone`}
               name="phone"
+              value={contact.phone}
+              onChange={(event) =>
+                setContact((value) => ({ ...value, phone: event.target.value }))
+              }
               type="tel"
               autoComplete="tel"
               required
@@ -286,6 +359,8 @@ function CheckoutContents() {
             <Input
               id={`${id}-email`}
               name="email"
+              defaultValue={customerEmail}
+              readOnly={customer}
               type="email"
               autoComplete="email"
               maxLength={254}
@@ -338,6 +413,13 @@ function CheckoutContents() {
             <Textarea
               id={`${id}-address`}
               name="addressLine"
+              value={contact.addressLine}
+              onChange={(event) =>
+                setContact((value) => ({
+                  ...value,
+                  addressLine: event.target.value,
+                }))
+              }
               autoComplete="street-address"
               required
               maxLength={500}
@@ -347,6 +429,13 @@ function CheckoutContents() {
             <Input
               id={`${id}-postal`}
               name="postalCode"
+              value={contact.postalCode}
+              onChange={(event) =>
+                setContact((value) => ({
+                  ...value,
+                  postalCode: event.target.value,
+                }))
+              }
               inputMode="numeric"
               autoComplete="postal-code"
               pattern="[0-9]{4}"

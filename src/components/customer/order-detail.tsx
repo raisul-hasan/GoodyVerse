@@ -1,10 +1,82 @@
+"use client";
+import { useRef, useState } from "react";
+import { Button } from "../ui/button";
+import { Dialog } from "../ui/dialog";
+import { commerceRequest } from "@/server/checkout/client";
+import { orderReplySchema } from "@/server/orders/schemas";
 import { formatMoney } from "@/lib/money";
 import { formatDhakaDateTime } from "@/lib/dates";
 import type { readOrder } from "@/server/orders/read";
 export type OrderDetail = Awaited<ReturnType<typeof readOrder>>;
-export function OrderDetailView({ order }: { order: OrderDetail }) {
+export function OrderDetailView({
+  order: initial,
+  allowCancel = false,
+}: {
+  order: OrderDetail;
+  allowCancel?: boolean;
+}) {
+  const [order, setOrder] = useState(initial),
+    [open, setOpen] = useState(false),
+    [pending, setPending] = useState(false),
+    [error, setError] = useState("");
+  const trigger = useRef<HTMLButtonElement>(null),
+    request = useRef<{ id: string; version: number; requestId: string } | null>(
+      null,
+    );
+  async function cancel() {
+    setPending(true);
+    setError("");
+    request.current ??= {
+      id: order.id,
+      version: order.version,
+      requestId: crypto.randomUUID(),
+    };
+    try {
+      const reply = await commerceRequest(
+        "/api/orders/cancel",
+        request.current,
+        orderReplySchema,
+      );
+      setOrder(reply.order);
+      setOpen(false);
+    } catch (failure) {
+      setError(
+        failure instanceof Error ? failure.message : "Please try again.",
+      );
+    } finally {
+      setPending(false);
+    }
+  }
   return (
     <div className="form-stack">
+      {allowCancel && ["pending", "confirmed"].includes(order.status) && (
+        <div>
+          <Button ref={trigger} variant="outline" onClick={() => setOpen(true)}>
+            Cancel order
+          </Button>
+        </div>
+      )}
+      <Dialog
+        open={open}
+        onOpenChange={(value) => {
+          if (!pending) setOpen(value);
+        }}
+        title="Cancel this order?"
+        returnFocusRef={trigger}
+      >
+        <p>
+          The order will be cancelled and its reserved stock returned. This
+          cannot be undone.
+        </p>
+        {error && <p role="alert">{error}</p>}
+        <Button
+          loading={pending}
+          variant="destructive"
+          onClick={() => void cancel()}
+        >
+          Confirm cancellation
+        </Button>
+      </Dialog>
       <header>
         <p className="eyebrow">Order {order.number}</p>
         <h2>Your order details</h2>

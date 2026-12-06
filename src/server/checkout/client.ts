@@ -69,6 +69,8 @@ export const deliveryChoicesReplySchema = z.object({
 });
 export const checkoutStateReplySchema = deliveryChoicesReplySchema.extend({
   ready: z.boolean(),
+  customer: z.boolean(),
+  email: z.email().nullable(),
 });
 const lineSchema = z.strictObject({
   variantId: z.uuid(),

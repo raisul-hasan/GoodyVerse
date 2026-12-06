@@ -116,6 +116,8 @@ Customer delivery is deliberately disabled outside this owned local preview. Rea
 
 ## Cart and favorites (local M10 preview)
 
+**Current commerce addition, 2026-12-06:** The item subtotal is followed by the enabled checkout path described below. M10's historical item-only notes apply to its original checkpoint. No promotion, online payment or live message is implied.
+
 1. Open `https://127.0.0.1:3000/shop`. Only actual admin-published products appear. An empty catalog remains empty; no merchant products are seeded.
 2. Save a product with its heart. On a multi-option product, open its detail page, select the intended option and save it; **Save this option to favorites** updates an existing preference.
 3. Add an in-stock option to cart. The drawer shows the current quote; Escape returns focus. Open **View full cart** or `https://127.0.0.1:3000/cart`, change Quantity and click **Update cart**. Counts represent saved units; unavailable lines are explained/excluded from the available-items subtotal. No checkout/order/stock reservation occurs.
@@ -123,4 +125,28 @@ Customer delivery is deliberately disabled outside this owned local preview. Rea
 5. Add guest items, sign in as a verified customer using the existing local account flow, then review the merged list. Capacity problems leave guest items safe with a review/retry message. Signing out clears that browser's account/guest attachment; a copied consumed guest cookie never grants customer-list access.
 6. Admin draft edits remain private. Publish a price/availability change through existing admin forms and refresh the cart; archive a product and its private metadata disappears from cart/shared reads. Use a separate admin identity and customer identity. Real verification email remains unavailable; use the guarded local inbox workflow above.
 
-Shopping is a separately approved local feature flag, not an admin theme/content setting. Disable the shopping flag to roll back UI availability without deleting any saved lists/history. M11 checkout and M9 delivery/promotions need their own plan.
+Shopping is a separately approved local feature flag, not an admin theme/content setting. The approved commerce-core batch now adds delivery/final pricing and COD checkout. Promotions remain future scope.
+
+## Checkout policy and delivery administration
+
+1. Start the configured local app with `npm run dev:https`. Open `https://127.0.0.1:3000/sign-in/admin`, sign in with the existing owner identity and complete private authenticator 2FA. Do not re-bootstrap it.
+2. In **Pages**, create the actual terms and returns pages. Save, preview and publish both. The agent does not write merchant legal promises or seed sample content.
+3. Open **Checkout policy** (`/admin/commerce`). Enter the actual first order number, product VAT treatment/rate, delivery VAT treatment, maximum open COD orders per phone, high-value rule/threshold and human-confirmation readiness. Select the published legal pages. **Save checkout draft**, expand its preview, then **Publish checkout policy** and confirm. Draft saves do not change public rules; changing a linked legal publication requires reviewing/resaving the policy. The starting number cannot change after an order exists.
+4. Open **Delivery zones** (`/admin/delivery`). Enter the actual zone name, fee, minimum/maximum days and COD availability. Add each division/district/area. Save the draft, inspect the saved preview, publish and confirm. One active normalized area cannot belong to two published zones. Archive an obsolete zone; historical order details remain unchanged.
+5. The checkout page opens only when the local switch and all published prerequisites are ready. Missing merchant data produces an honest unavailable/empty state. Do not use SQL, CSV or fixtures to bypass these forms.
+
+## Buying and managing an order locally
+
+1. Publish a real in-stock item through Products and its opening movement through Inventory. Use a separate customer browser/profile from the administrator.
+2. Add the desired option to cart, open `/cart`, then **Continue to checkout**. Enter contact/address and choose Division, District and Delivery area. Verified customers can copy an available saved address. Review the terms/returns and **Review final total**.
+3. Check the server's exact item/delivery/VAT/COD total. Check the final-review agreement and **Place COD order**. A changed or expired quote requires another review. If the response is interrupted, keep the page open and retry the same request; it returns the existing order rather than duplicating it.
+4. The private confirmation shows the real reference, immutable ordered facts and timeline. A guest must retain this browser session. `/track-order` matches reference/phone only inside the authorized current session; it cannot recover orders from another device using those two strings alone.
+5. Sign in to `/account` for actual counts, newest-first orders and `/account/addresses`. Add/edit/default/archive addresses; past orders retain their old addresses. A matching verified account may explicitly add an unclaimed guest order only while the original guest capability remains in this browser. Sign-out clears that guest cookie. Pending/confirmed orders offer a confirmed cancellation, which restores reserved stock once; later buyer cancellation is unavailable.
+
+## Administrator fulfilment and COD cash
+
+1. Open `/admin/orders`, filter by status and open the actual order. Read its immutable items, address, total and timeline.
+2. For a first-time or configured high-value call order, make the actual manual confirmation call and check **I completed the phone confirmation with the buyer** before **Confirm order**. No call, SMS or OTP is sent by this app.
+3. Confirm each deliberate action: **Mark packed**, then enter actual Carrier/Tracking reference and **Mark shipped**, then **Mark delivered**. No courier is booked. Admin cancellation is available only before shipping and returns stock once.
+4. Only after delivery and actual cash receipt, enter **Amount received (Tk)** and a unique **Cash collection reference**, then **Record COD cash** and confirm. The exact amount must match; duplicate/replayed settlement cannot collect twice. The app displays the recorded reference/time and `cash_collected`; it never marks an online gateway payment paid.
+5. Every admin write requires current exact permission and completed 2FA and has audit/event history. The notification queue is unsent. Online payment/refunds, real messages, courier integration, returns and production remain later work.

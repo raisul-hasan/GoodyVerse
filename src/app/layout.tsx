@@ -19,6 +19,9 @@ import {
 import Link from "next/link";
 import { ShoppingProvider } from "@/components/shop/shopping-provider";
 import { CartDrawer } from "@/components/shop/cart-drawer";
+import { readPublishedPolicy } from "@/server/commerce/settings";
+import { percentInput } from "@/server/commerce/client";
+import { commerceReadiness } from "@/server/commerce/readiness";
 
 export const metadata: Metadata = {
   title: "Goody Verse — Books & stationery",
@@ -31,13 +34,23 @@ export default async function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   getEnvironment();
   await headers(); // Nonces require per-request rendering, including public pages.
-  const [header, mobile, footer, store, banners] = await Promise.all([
-    getPublishedNavigation("header"),
-    getPublishedNavigation("mobile"),
-    getPublishedNavigation("footer"),
-    getPublishedStoreSettings(),
-    getPublishedContent("banner"),
-  ]);
+  const [header, mobile, footer, store, banners, policy, readiness] =
+    await Promise.all([
+      getPublishedNavigation("header"),
+      getPublishedNavigation("mobile"),
+      getPublishedNavigation("footer"),
+      getPublishedStoreSettings(),
+      getPublishedContent("banner"),
+      shoppingEnabled() ? readPublishedPolicy() : null,
+      checkoutEnabled() ? commerceReadiness() : null,
+    ]);
+  const vatNotice = !policy
+    ? null
+    : policy.data.vatMode === "exclusive"
+      ? `VAT excluded · ${percentInput(policy.data.vatRateBps)}% added at checkout`
+      : policy.data.vatMode === "inclusive"
+        ? `VAT included (${percentInput(policy.data.vatRateBps)}%)`
+        : "No VAT added under the published checkout policy";
   const fallback = [
     { label: "Home", href: "/" },
     { label: "Shop", href: "/shop" },
@@ -55,6 +68,7 @@ export default async function RootLayout({
         <ShoppingProvider
           enabled={shoppingEnabled()}
           checkoutEnabled={checkoutEnabled()}
+          vatNotice={vatNotice}
         >
           <a href="#main-content" tabIndex={0} className="skip-link">
             Skip to main content
@@ -93,6 +107,7 @@ export default async function RootLayout({
             {children}
           </main>
           <Footer
+            orderingOpen={checkoutEnabled() && Boolean(readiness?.ready)}
             navigation={footer?.items}
             businessName={store?.businessName}
             tagline={store?.tagline}
