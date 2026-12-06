@@ -45,6 +45,7 @@ export default defineConfig({
       PAYMENT_MODE: "sandbox",
       SMS_MODE: "sandbox",
       COURIER_MODE: "sandbox",
+      CHECKOUT_ENABLED: "false",
     },
   },
 });

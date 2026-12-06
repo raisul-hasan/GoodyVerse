@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core checkpoint 2; persistence/services verified, admin commerce/delivery forms built; browser verification in progress
+**Active task:** Commerce-core checkpoint 2 verified; checkpoint 3 pricing, shared inventory and checkout/order services in progress
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-06 (Asia/Dhaka)
@@ -38,6 +38,12 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-06 - Admin policy/delivery checkpoint verified; checkout foundation underway
+
+The new real-form workflow passes all six browser projects (6 passed, 43.0s), including saved-draft isolation, publication/archive, both presets, reduced motion, 360/768/1280 and zero browser errors. A sandboxed run passed Chromium/WebKit but Firefox crashed during page creation before any app action. A standalone about:blank control reproduced it inside confinement and passed with native process access; the unchanged full six-project suite then passed outside confinement. Preserve failed evidence; no browser option/assertion/timeout/retry changed. Inspected actual charcoal mobile delivery screenshot. Backend committed a296cce; UI checkpoint commit follows. No intermediate owner acceptance gate.
+
+Checkpoint 3 adds canonical checkout VAT/delivery calculation and a shared transaction-taking stock writer. Unit suite now 220 tests / 18 files, inventory integration 7/7 and strict types pass. Guest order capability and input/authority services are under construction, not verified checkout functionality. Final batch report/acceptance and full original milestone coverage remain outstanding.
 
 ### 2026-12-06 - Commerce persistence and guarded configuration services verified
 

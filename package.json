@@ -39,6 +39,7 @@
     "test:unit": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "node --conditions react-server node_modules/@playwright/test/cli.js test",
+    "test:commerce": "node --conditions react-server node_modules/@playwright/test/cli.js test --config playwright.commerce.config.ts",
     "test:components": "playwright test --config playwright.components.config.ts"
   },
   "dependencies": {
