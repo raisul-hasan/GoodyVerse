@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core implementation; plan and all four scoped actions APPROVED; checkpoint 1 M10 completion
+**Active task:** Commerce-core checkpoint 1; plan/four scopes approved; narrow Amendment 1 pending for bounded singleton CMS fixtures
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-06 (Asia/Dhaka)
@@ -38,6 +38,12 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-06 - Checkpoint 1 paused at concrete singleton-fixture amendment
+
+Saved visual/navigation fixes as bc77d05 on feat/commerce-core. Sequential full baseline: 179 passed / 1 failed (11.8m), Firefox-desktop CMS menu archive status. Trace proves backend ok=true/archived HTTP 200 in 132.979ms while the client remains pending beyond the existing five-second assertion. Owned test menus each retain 84 items and 84 draft links; the existing 100 limit is unchanged. Proposed Amendment 1 adds only tests/e2e/admin-cms.spec.ts for guarded, audited, fixture-only draft membership supersession before the existing full UI workflow, with assertions preserving every item/revision/published pointer and all current test checks. No source/fixture implementation of this proposal before APPROVED.
+
+Codex prematurely ran local setup/preview before checking the failed run's exit status. Immediately restored only SHOPPING_ENABLED to its prior false value, preserved all other private values, stopped the owned preview and verified ports 3000/3001 no longer listening. Restored owner next-env development imports; leave unstaged. No commerce schema, merchant fixture or order exists. All plan/four scoped approvals persist; do not re-ask those. Remaining work stays checkpoint 1 verification/local activation, then all commerce checkpoints. No whole milestone or batch is accepted. The owned test database remains running; no browser/build suite is active.
 
 ### 2026-12-06 - All four commerce-core scoped actions approved
 

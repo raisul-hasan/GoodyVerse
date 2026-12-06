@@ -384,3 +384,27 @@ Published VAT policy must also provide an accurate price disclosure on product/c
 
 Owner can configure and run the complete scoped COD purchase/fulfilment flow through UI without SQL/CSV/deployment. Full application/production readiness remains later delivery.
 
+## Plan Amendment 1 - bound isolated singleton menu fixtures without deleting history
+
+**Status:** PROPOSED; explicit owner APPROVED pending. No fixture or additional test-source change has been made.
+
+**Evidence:** Checkpoint 1's sequential complete baseline finished 179 passed / 1 failed (11.8m). Firefox desktop's existing singleton menu workflow did not display its "Content archived." message within the existing five-second assertion. Its trace records the final archive action returning HTTP 200, ok=true and archived state in 132.979ms, while the failure snapshot still shows the prior published message and disabled pending controls. The source renders each menu's parent options against every saved link, so retained fixture growth magnifies the client work. A read-only owned-test inspection found 84 saved links and 84 retained item rows in each header/mobile/footer menu, approaching the unchanged 100-link schema limit. Repeating the old append-only fixture setup eventually exhausts that limit even when application behavior is correct.
+
+**Proposed bounded change:** Add only tests/e2e/admin-cms.spec.ts to this plan's change inventory. In its existing advisory-locked singleton workflow, after verifying the owned isolated test database and the existing menu's technical @test.invalid creator, use the current assured fixture administrator and real guarded getCmsDraft/saveCmsDraft services to save an empty replacement draft membership before navigating to that menu's existing form. Existing navigation-item rows are marked inactive through the existing CMS save behavior, never deleted; all revision/publication/audit history remains. Do not change published pointers, archive merchant records, manipulate SQL directly, or run this preparation in development. Then execute the original Add link -> Save -> unpublished check -> Publish -> public check -> Archive workflow through the browser unchanged.
+
+Add assertions that every prior item and revision identity still exists, the new draft revision/audit is appended, and the previously published pointer remains unchanged during preparation. Preserve all original positive/negative publication, image, role, CSP, zero-error, geometry and keyboard assertions, all six projects, current timeouts and zero retries. This does not raise the 100-link limit or remove support for merchant menus.
+
+**Why approval:** This exact existing test file is outside the commerce-core plan's bounded implementation inventory. AGENTS section 1.4 says, "If you must deviate, stop, write a short Plan Amendment in the plan file, summarize it in chat, and wait for APPROVED again." This amendment also explicitly scopes the audited isolated fixture-draft supersession; no old data/history is removed. All original plan and four scoped approvals remain valid for their existing scope.
+
+**Files:** Change this plan, PROGRESS, DECISIONS and the existing draft M10 report for proposal/verification records; after approval, change only the added test file for this correction. No additional application component/service, package, schema, environment value, external destination or deployment change.
+
+**Verification:** Run the affected existing singleton workflow in Firefox desktop/mobile and then a complete baseline across all six projects, sequentially with separate ignored artifact paths. Retain all failed-run evidence. Do not increase timeouts, retries or weaken assertions, run unrelated suites concurrently, or retry unchanged failures until green. Recheck lint/types/format and owner generated imports. Only after successful checkpoint verification enable the already-approved local shopping flag, review the public loopback preview, commit and continue checkpoint 2 under the existing combined-batch approval.
+
+**Local-state correction:** After the 179/180 run Codex mistakenly launched local activation before branching on the exit status. The narrow setup flag was immediately restored to its prior false value, other private values preserved, and the owned development preview stopped. Ports 3000/3001 are no longer listening. No commerce schema, development merchant fixture or order was created.
+
+**Rollback:** Use a reviewed source revert if unsuitable. Preserve all item/revision/audit rows and prior diagnostics. The additive fixture draft revision remains history; never reset/delete/restore SQL or alter published data behind the guarded CMS.
+
+- [ ] APPROVED - Amendment 1
+- [ ] APPROVED WITH CHANGES: ____
+- [ ] REJECTED
+
