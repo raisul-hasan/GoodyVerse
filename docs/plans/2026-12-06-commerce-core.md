@@ -472,3 +472,32 @@ The saved content, collection preview and live product load when deliberately op
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
 
+## Plan Amendment 4 — synchronize the legacy footer assertion and diagnose CMS readback
+
+**Date/status:** 2026-12-07 (Asia/Dhaka); proposed, awaiting APPROVED. Earlier plan, all four sensitive scopes and Amendments 1–3 remain approved. This is not owner acceptance of the batch.
+
+**Observed facts:** The original complete baseline finished 162 passed / 18 failed (12.2m). Twelve failures are two scaffold expectations in all six projects: disabled `/checkout` returned 200 instead of 404, and the old footer assertion still requires “Catalog preview. Ordering will open later.” The latter directly conflicts with the already-approved Amendment 3 unavailable wording. Six other cases need investigation: five browser-error collections include intermittent 503 shopping reads (one also includes retained synthetic media 404s), and one CMS save reports a generic error after its new draft record was committed. Two inspected 503 traces are `/api/shopping/state` at approximately two seconds; their generic bodies contain no diagnostic category. A read-only DB observation confirmed that the failed CMS draft exists. No cause is yet claimed for those intermittent failures.
+
+**Already authorized correction:** The listed proxy and checkout page now return an actual 404 while the local checkout switch is off. Existing order confirmation/reads/cancellation/fulfilment remain available to their authorized owners. The unchanged original route-contract test passes all six projects (6 passed, 11.9s). Build/types/lint/format pass. The listed preview wrapper now forwards only the existing allowlisted shopping error category to stderr; Playwright previously discarded its stdout. No arbitrary message, body, SQL, token or personal value is forwarded. These fixes remain within the original inventory and do not change a test expectation.
+
+**Two precise inventory additions after approval:**
+
+1. `tests/e2e/scaffold.spec.ts`: replace only the old footer `toContainText` literal with the approved “New orders are currently unavailable.” Keep that assertion and every HTTP 404, admin/account redirect, keyboard/focus, geometry, reduced-motion, title, robots, zero-error check, project, timeout and zero retry. This synchronizes factual copy; it does not remove or relax a behavioral/security assertion.
+2. `src/server/admin/actions.ts`: in the existing `saveCmsAction` only, wrap its post-save `getCmsDraft` readback in a catch that logs `CMS readback unavailable (<category>).` and rethrows unchanged. Category is only an allowlisted database code (`P1001`, `P1002`, `P1008`, `P1017`, `P2024`, `P2028`, `P2034`) or fixed `unexpected`. Never log `.message`, `.cause`, SQL, input, actor/session IDs, headers, cookies or values. Keep current same-origin, session, exact service permission/2FA, transaction, audit, response and revalidation behavior. This is diagnosis, not a speculative retry or claimed fix.
+
+In the already-listed `scripts/serve-preview.ts`, also forward that exact fixed CMS category line to stderr, alongside the existing shopping allowlist. No arbitrary output promotion. Update existing plan/progress/decision/report docs with actual evidence. No other source/test file is added by this amendment.
+
+**Verification and stop boundary:** Format, strict types/lint/build; run the unchanged affected CMS/publishing/shopping workflows with fixed-category capture, the corrected scaffold spec, then the original complete baseline, commerce suite/components/contrast/scans as required after any real source correction. Preserve every failed result and all data/history. Do not rerun unchanged failures merely until green, raise timeouts/retries, suppress 503s, delete fixtures, or change pool/transaction/security settings speculatively. Any required fix outside the approved inventory needs a concrete further amendment after diagnosis. Existing planned source files can receive routine proven fixes within their current scope.
+
+**No scope expansion:** No package, schema, new destination, external provider, merchant input, design token, role/permission or business rule change. No cleanup/reset/applied SQL edit, paid resource, production/staging action, push or deployment. The local checkout flag remains unactivated until all batch checks actually pass. Earlier approvals are not requested again.
+
+**Rollback:** Review/revert these exact copy-test/diagnostic changes together with any corresponding approved footer rollback; preserve every test and all records/artifacts. No destructive command.
+
+**Why this gate:** AGENTS.md §1.4 requires a concrete amendment and APPROVED before using extra source files. Codex omitted the legacy scaffold test from Amendment 3's inventory; neither new file has been changed. §1.7 is not interpreted as permission to weaken a test: the sole changed expectation remains the exact approved unavailable message, with every behavioral/security assertion retained.
+
+**Handoff:** Feature checkpoint committed 5ed5636; disabled-route correction is verified and will be saved separately. New commerce 24/24 plus extended customer checkout 6/6; unit 224/20, integration 104/17, components 12/12 (27.5s), contrast 37/37 each preset, build/types/lint/format and configured-secret scan pass at recorded points. Original baseline remains failing as described, so no activation, final acceptance or deployment claim. Development preview stopped; isolated PG retained. Restore owner next-env development imports after framework commands and never stage them. Finish the batch under its existing single final acceptance gate after approval and resolved regressions.
+
+- [ ] APPROVED — Amendment 4
+- [ ] APPROVED WITH CHANGES: ____
+- [ ] REJECTED
+

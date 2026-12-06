@@ -2,6 +2,7 @@
 
 | Date | Decision | Why | Decided by |
 |---|---|---|---|
+| 2026-12-07 | Propose commerce Amendment 4: exact legacy footer copy assertion and fixed-code CMS readback diagnosis | Original baseline is 162/180; disabled checkout 404 fixed and six unchanged security-route cases pass. Old footer assertion needs the already-approved copy; intermittent shopping/CMS failures remain unexplained. No test weakening, speculative retry/pool change or activation | Codex concrete proposal; owner APPROVED pending |
 | 2026-12-06 | Footer readiness and complete commerce flows verified | A3 accurate copy passes publish/unpublish/republication without redeploy. New suite 24/24 plus actual saved-address customer purchase 6/6 across all browser projects; no weakened assertions. Root footer checks use public tracking to avoid unrelated retained DB-only synthetic catalog images | Codex verification under approved A3 |
 | 2026-12-06 | Commerce Amendment 3 APPROVED | Add only the Footer status prop/copy driven by existing server readiness; preserve all other approved scope and checks. Continue final batch verification without another intermediate acceptance gate | Owner: approved |
 | 2026-12-06 | Propose commerce Amendment 3 for one omitted Footer source file | Visual inspection proves its fixed ordering-closed copy contradicts ready COD checkout. Add a typed server-readiness prop and accurate open/unavailable wording; no source change until explicit APPROVED under AGENTS §1.4 | Concrete proposal; owner approval pending |

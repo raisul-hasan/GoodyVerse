@@ -314,7 +314,15 @@ function safeLogs() {
           /data:image\/[a-z]+;base64,[a-zA-Z0-9+/=]+/g,
           "[private image]",
         );
-      process.stdout.write(`${line}\n`);
+      // Playwright ignores web-server stdout by default. Preserve only the fixed,
+      // privacy-safe shopping failure category on stderr for diagnosis.
+      if (
+        /^Shopping unavailable \((?:setup|request); (?:P1001|P1002|P1008|P1017|P2024|P2028|unexpected)\)\.$/.test(
+          line,
+        )
+      )
+        process.stderr.write(`${line}\n`);
+      else process.stdout.write(`${line}\n`);
     }
   };
 }

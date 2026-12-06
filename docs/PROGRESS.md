@@ -1,9 +1,9 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core implementation verified; original 180-case baseline/components/final local activation and report pending
+**Active task:** Commerce-core baseline compatibility/diagnosis; Amendment 4 proposed for legacy scaffold copy assertion and fixed CMS readback logging
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
-**Last updated:** 2026-12-06 (Asia/Dhaka)
+**Last updated:** 2026-12-07 (Asia/Dhaka)
 
 The milestone table preserves earlier M0 history and the owner's M1 acceptance on 2026-11-28. The owner explicitly approved the combined working-app plan and separately approved all four setup permissions in section 14. It has four tested checkpoints and one final batch sign-off; original milestone coverage remains partial until verified. Verify the zero-cost cloud quote, organization selection and private setup inputs before their affected operations.
 
@@ -38,6 +38,14 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-07 - Original baseline failures retained; disabled checkout route corrected; Amendment 4 pending
+
+Full original baseline completed 162 passed / 18 failed (12.2m), all 180 cases run, zero retries. Twelve failures are the old footer-copy and disabled /checkout 404 expectations across six projects. The actual disabled-route bug is fixed within approved proxy/checkout files; the unchanged original route-contract case now passes all six (6 passed, 11.9s), build/types/lint/format pass. Components 12 passed (27.5s); fresh contrast 37/37 in each preset. No checkout activation after the failing baseline. New commerce 24/24 and extended saved-address customer purchase 6/6 remain verified.
+
+Six other original failures remain: four publishing/layout cases collect shopping-state 503s, one homepage case includes media 404s plus a 503, and one CMS page save returns a generic failure despite its draft record existing. Two inspected traces prove GET /api/shopping/state 503 around two seconds; a read-only test-DB check proves the committed CMS draft. Do not claim a timeout/pool/root cause or rerun blindly. The existing safe shopping category was hidden because Playwright ignores web-server stdout; the already-listed preview wrapper now promotes only that exact allowlisted category to stderr for subsequent diagnosis. No values/native errors are emitted.
+
+Proposed Amendment 4 adds only tests/e2e/scaffold.spec.ts for the exact approved footer-copy expectation and src/server/admin/actions.ts for fixed-code post-save CMS readback logging/rethrow. No implementation of those extra-file changes. The scaffold omission in A3 was Codex's scope-planning oversight. All prior approvals remain valid; wait for APPROVED on this amendment before continuing. Current commit 5ed5636 plus saved disabled-route/diagnostic work and draft report; no final acceptance. Development preview stopped, isolated PostgreSQL retained. Keep applied SQL/history and failed artifacts; no package/push/deployment. Owner next-env imports restored at handoff and excluded from commits.
 
 ### 2026-12-06 - Footer amendment and full commerce verification passed
 

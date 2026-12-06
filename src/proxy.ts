@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { customerAccountsEnabled } from "./server/config/env";
+import { customerAccountsEnabled, checkoutEnabled } from "./server/config/env";
 import { getCustomerServices } from "./server/customer-auth/service";
 import { readCustomerSession } from "./server/customer-auth/session";
 import { randomBytes } from "node:crypto";
@@ -116,6 +116,11 @@ export async function proxy(request: NextRequest) {
   const unavailableInbox =
     request.nextUrl.pathname.startsWith("/admin/dev/auth-mail") &&
     !customerAccountsEnabled();
+  if (
+    request.nextUrl.pathname.replace(/\/$/, "") === "/checkout" &&
+    !checkoutEnabled()
+  )
+    response = new NextResponse("Not found.", { status: 404 });
   const confirmation =
     /^\/(?:order-confirmation|account\/orders)\/([^/]+)\/?$/.exec(
       request.nextUrl.pathname,
