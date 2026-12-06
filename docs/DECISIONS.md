@@ -2,6 +2,7 @@
 
 | Date | Decision | Why | Decided by |
 |---|---|---|---|
+| 2026-12-07 | Commerce Amendment 5 APPROVED | Implement one grouped category-count read in the three specified service/page/integration paths, preserving count semantics and every existing check. No pool/timeout/security/schema or retained-fixture cleanup change | Owner: Approved |
 | 2026-12-07 | Propose commerce Amendment 5 for one grouped category-count read | Exact directory pattern queues 1,445 counts and reproduces P2028 before-start; grouped read matches every result with zero differences in 56 ms and concurrent transaction succeeds. Add only catalog public service, category directory and existing catalog-publication integration spec; no pool/timeout/security or fixture cleanup change | Codex concrete evidence; owner APPROVED pending |
 | 2026-12-07 | Commerce Amendment 4 APPROVED | Synchronize the single legacy footer literal and add only fixed-code CMS readback logging/rethrow plus exact preview forwarding. All safety, permission, timeout, retry and other assertions remain | Owner: APPROVED |
 | 2026-12-07 | Propose commerce Amendment 4: exact legacy footer copy assertion and fixed-code CMS readback diagnosis | Original baseline is 162/180; disabled checkout 404 fixed and six unchanged security-route cases pass. Old footer assertion needs the already-approved copy; intermittent shopping/CMS failures remain unexplained. No test weakening, speculative retry/pool change or activation | Codex concrete proposal; owner APPROVED pending |

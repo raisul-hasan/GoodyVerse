@@ -1,27 +1,16 @@
 import Link from "next/link";
 import {
   getPublishedCategories,
-  getPublishedProductCount,
+  getPublishedCategoryCounts,
 } from "@/server/catalog/public";
 import { EmptyState } from "@/components/ui/feedback";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 export const metadata = { title: "Categories — Goody Verse" };
 export default async function CategoriesPage() {
-  const categories = await getPublishedCategories();
-  const counts = new Map(
-    await Promise.all(
-      categories.map(
-        async (category) =>
-          [
-            category.id,
-            await getPublishedProductCount({
-              categoryId: category.id,
-              ...(category.type ? { type: category.type } : {}),
-            }),
-          ] as const,
-      ),
-    ),
-  );
+  const [categories, counts] = await Promise.all([
+    getPublishedCategories(),
+    getPublishedCategoryCounts(),
+  ]);
   return (
     <div className="container-shell storefront-shell content-section form-stack">
       <header>
@@ -79,7 +68,9 @@ export default async function CategoriesPage() {
                           </Link>
                         </h3>
                         <p className="muted">
-                          {counts.get(category.id) ?? 0} published products
+                          {counts.get(category.id)?.[category.type ?? "all"] ??
+                            0}{" "}
+                          published products
                         </p>
                       </article>
                     );

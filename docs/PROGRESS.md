@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core Amendment 4 verified; category-count queue starvation reproduced; Amendment 5 proposed, awaiting APPROVED
+**Active task:** Commerce-core Amendment 5 APPROVED; grouped category-count correction and final regression verification in progress
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-07 (Asia/Dhaka)
@@ -38,6 +38,13 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+
+### 2026-12-07 - Amendment 5 implemented; focused original workflows 6/6; complete baseline running
+
+Owner APPROVED Amendment 5. Added the one static tagged Prisma grouped category-count read, output validation and one-pass lookup; /category replaces only its per-category count fan-out. Existing markup/navigation/tokens and individual count service remain. Added three integration regressions for type/empty counts, multiple variants, draft/privacy/activation/future/archive transitions and duplicate/missing/non-array snapshot membership. Default book fixture behavior and every existing assertion remain. First focused integration run caught the new empty category fixture using forbidden null type; corrected it to the existing book type without changing application rules or assertions. Focused catalog suite 19 passed (7.42s), full DB **107 passed / 17 files (51.58s)**, unit **224 passed / 20 files**, build/lint/types/source-format and **37/37 contrast pairs in each preset** pass.
+
+Implemented read-only service probe matches all **1,474** retained category counts with **zero differences**; grouped read plus concurrent transaction succeeds in **44 ms**. All six previously affected original Chromium desktop/mobile editorial CMS, two-variant publishing and authored-layout workflows now pass, zero retries; original tests unchanged. Complete original 180-case baseline is now running in a separate retained artifact directory, with original two workers and all six projects. No blind unchanged retry, fixture cleanup, pool/timeout/security change or migration edit. Private scan: 57 public files, 65 server traces, 419 source files, zero configured-private-value matches/credential traces/sensitive commerce traces; 15 synthetic-image trace groups remain the documented development packaging limitation. No activation or final acceptance yet; checkout remains off pending actual full-suite exits. Earlier failed evidence remains.
 
 
 ### 2026-12-07 - Amendment 4 verified; category-count fan-out independently reproduces shopping failure

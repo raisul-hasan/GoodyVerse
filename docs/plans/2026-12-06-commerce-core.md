@@ -55,6 +55,8 @@ After this batch is accepted and another task confirmed: (A) offers plus online 
 
 During planning change only this plan, PROGRESS and DECISIONS. These are the bounded implementation paths; extra source/schema/dependency requirements need an amendment.
 
+**Amendment 5 approved additions:** src/server/catalog/public.ts (grouped category counts only); src/app/category/page.tsx (grouped count lookup only); tests/integration/catalog-publication.test.ts (added count regressions; all existing checks retained).
+
 **Create:**
 
 - docs/plans/2026-12-06-commerce-core.md
@@ -508,7 +510,7 @@ In the already-listed `scripts/serve-preview.ts`, also forward that exact fixed 
 
 **Date:** 2026-12-07 (Asia/Dhaka)
 **Milestone/branch:** Existing commerce-core final verification, feat/commerce-core
-**Status:** DRAFT - awaiting owner APPROVED. All original approvals and Amendments 1-4 remain valid. No change to the three files below has been implemented.
+**Status:** APPROVED by the owner on 2026-12-07. All original approvals and Amendments 1-4 remain valid. Implement only this bounded correction.
 
 ### 1. Goal and evidence
 
@@ -562,9 +564,9 @@ Count semantics could accidentally include drafts, future/archived publications,
 
 ### 11. Acceptance criteria
 
-- [ ] One grouped category count query replaces the unbounded per-category fan-out.
-- [ ] Counts match the existing published-data contract, including the tested negative cases.
-- [ ] Concurrent shopping transaction starts successfully with retained directory data; no timeout/pool/security/test weakening or cleanup.
+- [x] One grouped category count query replaces the unbounded per-category fan-out.
+- [x] Counts match the existing published-data contract, including the tested negative cases.
+- [x] Concurrent shopping transaction starts successfully with retained directory data; no timeout/pool/security/test weakening or cleanup.
 - [ ] Required full suites/build/lint/types/format/scans pass and original CMS/media failures are independently verified.
 - [ ] Existing checkout activation/manual preview/report steps complete only after those successful exits.
 - [ ] Final combined batch owner ACCEPTED (not requested by this proposal).
@@ -577,7 +579,7 @@ Review/revert only the grouped helper and directory call if unsuitable, retainin
 
 AGENTS.md section 1.4: "If you must deviate, stop, write a short Plan Amendment in the plan file, summarize it in chat, and wait for APPROVED again." These three existing paths are outside the approved commerce inventory. This is a precise required-file gate, not a request to repeat any prior approval. No sensitive action newly requiring a separate section 1.7 permission is proposed.
 
-- [ ] APPROVED - Amendment 5
+- [x] APPROVED - Amendment 5
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
 

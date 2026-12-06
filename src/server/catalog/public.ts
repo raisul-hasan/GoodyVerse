@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import { getDatabase, type DatabaseClient, type Prisma } from "../db/client";
 import {
   productSnapshotSchema,
@@ -356,6 +357,56 @@ export async function getPublishedProductCount(
     and.push(snapshotCondition({ path: ["type"], equals: parsed.type }));
   if (parsed.ids) and.push({ id: { in: parsed.ids } });
   return database.product.count({ where: { ...publishedState(), AND: and } });
+}
+
+const categoryCountRowsSchema = z.array(
+  z.object({
+    category_id: z.string(),
+    type: z.string().nullable(),
+    count: z.number().int().nonnegative(),
+  }),
+);
+/** One grouped read keeps directory size from monopolizing the connection queue. */
+export async function getPublishedCategoryCounts(
+  database: DatabaseClient = getDatabase(),
+) {
+  const rows = categoryCountRowsSchema.parse(
+    await database.$queryRaw`
+    SELECT membership.category_id, snapshot.data->>'type' AS type,
+           count(DISTINCT product.id)::integer AS count
+    FROM goody_verse.products AS product
+    JOIN goody_verse.publication_snapshots AS snapshot
+      ON snapshot.id = product.published_snapshot_id
+    CROSS JOIN LATERAL jsonb_array_elements_text(
+      CASE WHEN jsonb_typeof(snapshot.data->'categoryIds') = 'array'
+        THEN snapshot.data->'categoryIds' ELSE '[]'::jsonb END
+    ) AS membership(category_id)
+    WHERE product.status = 'published'
+      AND product.published_at <= ${new Date()}
+      AND snapshot.data->'schema' = '1'::jsonb
+      AND EXISTS (
+        SELECT 1 FROM goody_verse.variants AS variant
+        WHERE variant.product_id = product.id AND variant.is_active
+      )
+    GROUP BY membership.category_id, snapshot.data->>'type'
+  `,
+  );
+  const counts = new Map<
+    string,
+    { all: number; book: number; stationery: number }
+  >();
+  for (const row of rows) {
+    const count = counts.get(row.category_id) ?? {
+      all: 0,
+      book: 0,
+      stationery: 0,
+    };
+    count.all += row.count;
+    if (row.type === "book" || row.type === "stationery")
+      count[row.type] += row.count;
+    counts.set(row.category_id, count);
+  }
+  return counts;
 }
 
 export async function getPublishedVariantOptions(

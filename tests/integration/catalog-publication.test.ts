@@ -19,6 +19,7 @@ import {
   getPublishedCollectionSnapshot,
   getPublishedCollections,
   getPublishedProductCount,
+  getPublishedCategoryCounts,
 } from "../../src/server/catalog/public";
 import {
   saveCollectionDraft,
@@ -190,7 +191,7 @@ describe("publication database integrity", () => {
 });
 
 describe("guarded draft and publication services", () => {
-  async function completeDraft() {
+  async function completeDraft(type: "book" | "stationery" = "book") {
     const fixture = await createAssuredFixture();
     const sessionId = fixture.session.id;
     const createTaxonomy = async (kind: "author" | "category") => {
@@ -202,7 +203,7 @@ describe("guarded draft and publication services", () => {
           name: "Service fixture " + kind,
           slug: kind + "-" + randomUUID(),
           description: [],
-          type: kind === "category" ? "book" : null,
+          type: kind === "category" ? type : null,
           parentId: null,
           imageMediaId: null,
           sortOrder: 0,
@@ -233,11 +234,7 @@ describe("guarded draft and publication services", () => {
         uploadedById: fixture.actor.id,
       },
     });
-    const created = await createProductDraft(
-      sessionId,
-      { type: "book" },
-      database,
-    );
+    const created = await createProductDraft(sessionId, { type }, database);
     const initial = await getProductDraft(sessionId, created.id, database);
     const { schema: _schema, media: _media, ...fields } = initial.draft;
     void _schema;
@@ -278,6 +275,172 @@ describe("guarded draft and publication services", () => {
     const saved = await saveProductDraft(sessionId, input, database);
     return { ...fixture, sessionId, input, saved, categoryId, mediaId };
   }
+  it("groups category counts by published type without counting active variants twice", async () => {
+    const book = await completeDraft();
+    const stationery = await completeDraft("stationery");
+    const preview = await getProductDraft(
+      book.sessionId,
+      book.saved.id,
+      database,
+    );
+    const saved = await saveProductDraft(
+      book.sessionId,
+      {
+        ...book.input,
+        version: book.saved.version,
+        variants: [
+          { ...book.input.variants[0], id: preview.draft.variants[0].id },
+          { ...book.input.variants[0], sku: "COUNT-" + randomUUID() },
+        ],
+      },
+      database,
+    );
+    await publishProduct(book.sessionId, saved, database);
+    await publishProduct(stationery.sessionId, stationery.saved, database);
+    const empty = await saveTaxonomyDraft(
+      book.sessionId,
+      {
+        kind: "category",
+        version: 0,
+        name: "Empty count fixture",
+        slug: "count-empty-" + randomUUID(),
+        description: [],
+        type: "book",
+        parentId: null,
+        imageMediaId: null,
+        sortOrder: 0,
+      },
+      database,
+    );
+    await setTaxonomyPublication(
+      book.sessionId,
+      { kind: "category", ...empty, operation: "publish" },
+      database,
+    );
+    const counts = await getPublishedCategoryCounts(database);
+    expect(counts.get(book.categoryId)).toEqual({
+      all: 1,
+      book: 1,
+      stationery: 0,
+    });
+    expect(counts.get(stationery.categoryId)).toEqual({
+      all: 1,
+      book: 0,
+      stationery: 1,
+    });
+    expect(counts.get(empty.id)).toBeUndefined();
+    for (const categoryId of [
+      book.categoryId,
+      stationery.categoryId,
+      empty.id,
+    ]) {
+      for (const type of [null, "book", "stationery"] as const)
+        expect(counts.get(categoryId)?.[type ?? "all"] ?? 0).toBe(
+          await getPublishedProductCount(
+            { categoryId, ...(type ? { type } : {}) },
+            database,
+          ),
+        );
+    }
+  });
+  it("keeps grouped counts on current publications across draft edits, activation, scheduling and archive", async () => {
+    const fixture = await completeDraft();
+    const { sessionId, categoryId } = fixture;
+    const assertCount = async (expected: number) => {
+      const counts = await getPublishedCategoryCounts(database);
+      expect(counts.get(categoryId)?.all ?? 0).toBe(expected);
+      expect(counts.get(categoryId)?.book ?? 0).toBe(
+        await getPublishedProductCount({ categoryId, type: "book" }, database),
+      );
+    };
+    await assertCount(0); // A complete draft has no current publication pointer.
+    const published = await publishProduct(sessionId, fixture.saved, database);
+    await assertCount(1);
+    const preview = await getProductDraft(
+      sessionId,
+      fixture.saved.id,
+      database,
+    );
+    const edited = await saveProductDraft(
+      sessionId,
+      {
+        ...fixture.input,
+        version: published.version,
+        categoryIds: [],
+        variants: [
+          { ...fixture.input.variants[0], id: preview.draft.variants[0].id },
+        ],
+      },
+      database,
+    );
+    await assertCount(1); // Mutable category relations no longer contain membership.
+    await database.variant.updateMany({
+      where: { productId: fixture.saved.id },
+      data: { isActive: false },
+    });
+    await assertCount(0);
+    await database.variant.updateMany({
+      where: { productId: fixture.saved.id },
+      data: { isActive: true },
+    });
+    const publication = await database.product.findUniqueOrThrow({
+      where: { id: fixture.saved.id },
+    });
+    await database.product.update({
+      where: { id: fixture.saved.id },
+      data: { publishedAt: new Date(Date.now() + 86_400_000) },
+    });
+    await assertCount(0);
+    await database.product.update({
+      where: { id: fixture.saved.id },
+      data: { publishedAt: publication.publishedAt },
+    });
+    await assertCount(1);
+    await archiveProduct(sessionId, edited, database);
+    await assertCount(0); // Retained publication snapshots are historical after archive.
+  });
+  it("deduplicates retained snapshot membership and safely ignores absent or non-array membership", async () => {
+    // Domain-integrity fixtures intentionally exercise malformed immutable snapshots.
+    // The existing setup verifies isolated database ownership before any write.
+    const categoryId = randomUUID();
+    for (const membership of [
+      [categoryId, categoryId],
+      null,
+      "invalid",
+      undefined,
+    ]) {
+      const fixture = await createFixture();
+      const slug = "count-shape-" + fixture.run;
+      const snapshot = await database.publicationSnapshot.create({
+        data: {
+          productId: fixture.product.id,
+          createdById: fixture.actor.id,
+          revision: 1,
+          data: {
+            schema: 1,
+            type: "book",
+            title: "Count integrity fixture",
+            slug,
+            ...(membership === undefined ? {} : { categoryIds: membership }),
+          },
+        },
+      });
+      await database.product.update({
+        where: { id: fixture.product.id },
+        data: {
+          status: "published",
+          publishedSlug: slug,
+          publishedAt: new Date(),
+          publishedSnapshotId: snapshot.id,
+        },
+      });
+    }
+    const counts = await getPublishedCategoryCounts(database);
+    expect(counts.get(categoryId)).toEqual({ all: 1, book: 1, stationery: 0 });
+    expect(counts.get(categoryId)?.all).toBe(
+      await getPublishedProductCount({ categoryId }, database),
+    );
+  });
   it("keeps saved draft price/title/URL/selection private until deliberate republication, then archives", async () => {
     const fixture = await completeDraft();
     const { sessionId, saved, input } = fixture;

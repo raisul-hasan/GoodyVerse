@@ -1,9 +1,9 @@
 # Report: Local COD commerce core
 
-**Plan:** [Commerce core](../plans/2026-12-06-commerce-core.md), including approved Amendments 1-4 and all four separate sensitive scopes.
+**Plan:** [Commerce core](../plans/2026-12-06-commerce-core.md), including approved Amendments 1-5 and all four separate sensitive scopes.
 **Branch:** feat/commerce-core
 **Date:** 2026-12-06–2026-12-07 (Asia/Dhaka)
-**Status:** Draft; Amendment 4 is verified, original baseline failures remain and proposed Amendment 5 awaits approval. No owner acceptance is requested by this draft. Local checkout has not been activated.
+**Status:** Draft; Amendment 5 is approved and implemented. Final original/browser verification remains in progress; no owner acceptance is requested yet. Local checkout has not been activated.
 
 ## 1. What was done
 
@@ -25,7 +25,7 @@
 
 ## 3. Deviations from the plan
 
-All source-inventory additions were approved first: Amendment 1 bounds retained singleton test-menu draft membership without deletion/history loss; Amendment 2 makes three admin preview/live links load on demand; Amendment 3 adds only the Footer status prop/copy.
+All source-inventory additions were approved first: Amendment 1 bounds retained singleton test-menu draft membership without deletion/history loss; Amendment 2 makes three admin preview/live links load on demand; Amendment 3 adds only the Footer status prop/copy; Amendment 4 synchronizes one legacy footer literal and adds fixed-only CMS readback diagnosis; Amendment 5 replaces the category directory count fan-out in its three explicitly approved files.
 
 Routine fixes within listed files retained all original assertions. New order tests scope the actual dialog/address panel, request chronological raw event reads and observe native dialog close/focus completion before entering the next fields. A name-based wait returned early when the title changed; no timeout/retry/security option changed. Footer readiness is checked on public tracking to avoid unrelated retained DB-only synthetic image fixtures in a generic Shop visit. Original media/catalog/publishing cases remain enabled.
 
@@ -35,7 +35,7 @@ Actual retained summaries at the current implementation:
 
 ```text
 Unit: Test Files 20 passed (20); Tests 224 passed (224).
-Integration: Test Files 17 passed (17); Tests 104 passed (104), 54.33s.
+Integration: Test Files 17 passed (17); Tests 107 passed (107), 51.58s.
 Commerce browser suite: 24 passed (1.9m), all six projects, zero retries.
 Extended saved-address customer checkout: 6 passed (59.4s), all six projects.
 Build: completed successfully.
@@ -83,7 +83,7 @@ Full click-by-click instructions are in [the operating guide](../13-admin-operat
 
 ## 7. Proposed next step
 
-Amendment 4 is implemented and the complete 24-case scaffold spec passes. Category-count fan-out independently reproduces the shopping failure: 1,445 queued count reads, P2028 before-start on a concurrent transaction; one grouped read matches all results with zero differences in 56 ms and the transaction succeeds. Approve the concrete Amendment 5 before modifying its three additional files. Resolve and verify the actual regressions without weakened tests, then finish the original baseline/final scans/local activation and issue one final batch acceptance request. The earlier CMS readback and media failure are not yet proven resolved. After ACCEPTED, the owner chooses the next roadmap slice; this batch does not approve it.
+Amendment 4 is implemented and the complete 24-case scaffold spec passes. Category-count fan-out independently reproduces the shopping failure: 1,445 queued count reads, P2028 before-start on a concurrent transaction; one grouped read matches all results with zero differences in 56 ms and the transaction succeeds. Amendment 5 is approved and implemented: 1,474 retained category counts match with zero differences, the concurrent transaction succeeds in 44 ms, and all 107 integration tests pass. Resolve and verify the actual regressions without weakened tests, then finish the original baseline/final scans/local activation and issue one final batch acceptance request. The earlier CMS readback and media failure are not yet proven resolved. After ACCEPTED, the owner chooses the next roadmap slice; this batch does not approve it.
 
 ## 8. Docs updated
 
