@@ -1,5 +1,9 @@
 # 02. Business rules
 
+**Approved commerce-core scope, 2026-12-06:** Mandatory merchant values (VAT mode/rate/delivery treatment, first order base, delivery geography/fees/days/COD, phone open-order cap and high-value rules) are entered in guarded admin drafts and deliberately published. No suggested value below is a runtime default. The first number base locks once any order exists; sequence gaps are permitted. Current checkout implements COD only, maximum 10 per option subject to stock, with no pre-orders, coupons, gifts or online-payment claims. VAT rounds half up once per item line and delivery line in the canonical pricing function. Inclusive VAT is disclosed without being added again; exclusive VAT is added to the listed amounts.
+
+Checkout rechecks current published facts inside the order/ledger transaction. A fresh server-signed review is required; changed facts require a new review. An owner-bound request receipt makes retries return the original order. COD starts unpaid, with a recorded human confirmation required for first-time phone orders or the published high-value call rule. No OTP/message/provider is pretended. Guest access requires the independent 30-day secure browser capability in addition to any order lookup reference/phone; cross-device lookup and phone verification remain later work. The approved explicit same-browser claim will require both that capability and a currently verified matching customer email; an email alone never grants access. These boundaries supersede the broader historical guest suggestions below for this development batch.
+
 Anything marked **OWNER TO CONFIRM** is a proposed default. Do not build on it silently: ask the owner to confirm in chat, then record the answer in `docs/DECISIONS.md` and update this file.
 
 ## 1. Money

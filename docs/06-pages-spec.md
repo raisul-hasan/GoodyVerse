@@ -1,5 +1,7 @@
 # 06. Pages and screens specification
 
+**Commerce-core checkpoint, 2026-12-06:** `/admin/commerce` and `/admin/delivery` now provide guarded saved drafts/previews/publication for checkout policy and delivery geography. `/checkout` provides contact/address, published dependent area choices, COD, final server review and deliberate placement. It has loading, empty, unavailable and retry states, including retry of the same interrupted request. No coupon/online payment or fake confirmation message is shown. `/order-confirmation/[id]` requires current ownership or an independent guest capability before streaming; `/track-order` additionally matches reference and phone only within that authorized scope. Responses are private/no-store/no-referrer. These verified pages supersede their historical spec-only descriptions below. Account/fulfilment additions are still being built in the approved combined batch.
+
 **Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
 
 

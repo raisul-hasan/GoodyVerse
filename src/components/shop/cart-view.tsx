@@ -213,9 +213,22 @@ function CartContents({ compact }: { compact: boolean }) {
               </div>
             </dl>
             <p className="form-hint">
-              Checkout is not available yet. This subtotal excludes delivery and
-              promotions.
+              {shopping.checkoutEnabled
+                ? "Delivery and any applicable VAT are calculated in the final checkout review."
+                : "Checkout is not available yet. This subtotal excludes delivery and promotions."}
             </p>
+            {shopping.checkoutEnabled &&
+              !state.cart.some((line) => line.issue) && (
+                <Link
+                  className="button"
+                  data-variant="primary"
+                  href="/checkout"
+                  prefetch={false}
+                  onClick={() => shopping.setDrawerOpen(false)}
+                >
+                  Continue to checkout
+                </Link>
+              )}
             {state.cart.some((line) => line.issue) && (
               <p>
                 Unavailable or invalid quantities are excluded. Review the

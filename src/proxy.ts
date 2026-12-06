@@ -7,6 +7,10 @@ import { parseEnvironment } from "./server/config/env-schema";
 import { readPasswordSession } from "./server/auth/admin-session";
 import { canPerformAdminAction } from "./server/auth/permissions";
 import { getPublishedPage } from "./server/cms/public";
+import { resolveOrderAuthority } from "./server/orders/access";
+import { readOrder } from "./server/orders/read";
+import { getDatabase } from "./server/db/client";
+import { CommerceError } from "./server/commerce/policy";
 import {
   getPublishedProductBySlug,
   getPublishedCategoryBySlug,
@@ -61,6 +65,9 @@ export async function proxy(request: NextRequest) {
     "account",
     "cart",
     "favorites",
+    "checkout",
+    "track-order",
+    "order-confirmation",
     "shop",
     "sale",
     "search",
@@ -109,6 +116,23 @@ export async function proxy(request: NextRequest) {
   const unavailableInbox =
     request.nextUrl.pathname.startsWith("/admin/dev/auth-mail") &&
     !customerAccountsEnabled();
+  const confirmation = /^\/order-confirmation\/([^/]+)\/?$/.exec(
+    request.nextUrl.pathname,
+  );
+  if (confirmation && (request.method === "GET" || request.method === "HEAD")) {
+    try {
+      const authority = await resolveOrderAuthority(
+        request.headers,
+        getDatabase(),
+      );
+      await readOrder(authority, { id: confirmation[1] });
+    } catch (error) {
+      response = new NextResponse("Order unavailable.", {
+        status:
+          error instanceof CommerceError && error.status < 500 ? 404 : 503,
+      });
+    }
+  }
   if (unavailableInbox)
     response = new NextResponse("Not found.", { status: 404 });
   if (
@@ -167,7 +191,7 @@ export async function proxy(request: NextRequest) {
   );
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (
-    /^\/(?:admin|sign-in|account|cart|favorites|api\/shopping|api\/auth|api\/admin|api\/customer-auth)/.test(
+    /^\/(?:admin|sign-in|account|cart|favorites|checkout|track-order|order-confirmation|api\/checkout|api\/orders|api\/addresses|api\/shopping|api\/auth|api\/admin|api\/customer-auth)/.test(
       request.nextUrl.pathname,
     )
   ) {

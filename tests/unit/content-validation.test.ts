@@ -192,6 +192,9 @@ describe("shopping application slugs", () => {
   it("keeps cart and favorites out of merchant editorial URLs", () => {
     expect(isEditorialSlug("cart")).toBe(false);
     expect(isEditorialSlug("favorites")).toBe(false);
+    expect(isEditorialSlug("checkout")).toBe(false);
+    expect(isEditorialSlug("track-order")).toBe(false);
+    expect(isEditorialSlug("order-confirmation")).toBe(false);
     expect(isEditorialSlug("reading-notes")).toBe(true);
   });
 });

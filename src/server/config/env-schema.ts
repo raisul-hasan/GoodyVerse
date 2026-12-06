@@ -13,6 +13,7 @@ const environmentSchema = z
     COURIER_MODE: z.literal("sandbox").default("sandbox"),
     CUSTOMER_AUTH_ENABLED: z.enum(["true", "false"]).default("false"),
     SHOPPING_ENABLED: z.enum(["true", "false"]).default("false"),
+    CHECKOUT_ENABLED: z.enum(["true", "false"]).default("false"),
     AUTH_EMAIL_MODE: z.enum(["disabled", "preview"]).default("disabled"),
   })
   .superRefine((environment, context) => {

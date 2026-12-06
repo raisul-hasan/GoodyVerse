@@ -20,7 +20,17 @@ describe("application configuration", () => {
       PAYMENT_MODE: "sandbox",
       SMS_MODE: "sandbox",
       COURIER_MODE: "sandbox",
+      CHECKOUT_ENABLED: "false",
     });
+  });
+
+  it("requires an explicit checkout switch without accepting truthy strings", () => {
+    expect(
+      parseEnvironment({ CHECKOUT_ENABLED: "true" }).CHECKOUT_ENABLED,
+    ).toBe("true");
+    expect(() => parseEnvironment({ CHECKOUT_ENABLED: "yes" })).toThrow(
+      "CHECKOUT_ENABLED",
+    );
   });
 
   it.each(["local", "staging", "production"])(

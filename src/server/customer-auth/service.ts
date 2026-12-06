@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getDatabase, type DatabaseClient } from "../db/client";
 import { getCustomerConfiguration, shoppingEnabled } from "../config/env";
 import { readGuestToken, shoppingCookie } from "../shopping/cookies";
+import { orderCookie } from "../checkout/cookies";
 import { mergeGuestShopping } from "../shopping/merge";
 import type { CustomerConfiguration } from "../config/env-schema";
 import type { EmailProvider } from "../email/types";
@@ -303,6 +304,7 @@ export function createCustomerServices(
           `${customerCookieName}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`,
           "__Secure-goody-verse-customer.dont_remember=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax",
           ...(withShopping ? [shoppingCookie(null)] : []),
+          orderCookie(null),
         ]);
       }
       const input =

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { getEnvironment, shoppingEnabled } from "@/server/config/env";
+import {
+  getEnvironment,
+  shoppingEnabled,
+  checkoutEnabled,
+} from "@/server/config/env";
 import { bodyFont, displayFont } from "@/config/fonts";
 import { siteTheme } from "@/config/themes";
 import { Header } from "@/components/shop/header";
@@ -48,7 +52,10 @@ export default async function RootLayout({
       className={`${bodyFont.variable} ${displayFont.variable}`}
     >
       <body>
-        <ShoppingProvider enabled={shoppingEnabled()}>
+        <ShoppingProvider
+          enabled={shoppingEnabled()}
+          checkoutEnabled={checkoutEnabled()}
+        >
           <a href="#main-content" tabIndex={0} className="skip-link">
             Skip to main content
           </a>

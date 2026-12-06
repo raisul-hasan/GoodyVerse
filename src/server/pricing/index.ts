@@ -50,13 +50,95 @@ type CartPrice = {
   }[];
 };
 
+const checkoutSchema = z.strictObject({
+  kind: z.literal("checkout"),
+  lines: z.array(cartLineSchema).min(1).max(100),
+  deliveryPoisha: z.number().int().min(0).max(MAX_POISHA),
+  vatMode: z.enum(["none", "inclusive", "exclusive"]),
+  deliveryVatMode: z.enum(["none", "inclusive", "exclusive"]),
+  vatRateBps: z.number().int().min(0).max(10000),
+});
+type CheckoutInput = z.infer<typeof checkoutSchema>;
+export type CheckoutPrice = {
+  subtotalPoisha: number;
+  deliveryPoisha: number;
+  vatPoisha: number;
+  addedVatPoisha: number;
+  totalPoisha: number;
+  units: number;
+  lines: {
+    variantId: string;
+    quantity: number;
+    unitPricePoisha: number;
+    subtotalPoisha: number;
+    vatPoisha: number;
+    addedVatPoisha: number;
+    totalPoisha: number;
+  }[];
+};
+
 /** The sole price calculation entry: all callers supply server-resolved current publications. */
 export function price(input: CatalogInput): CatalogPrice;
 export function price(input: CartInput): CartPrice;
-export function price(input: unknown): CatalogPrice | CartPrice {
+export function price(input: CheckoutInput): CheckoutPrice;
+export function price(
+  input: unknown,
+): CatalogPrice | CartPrice | CheckoutPrice {
   const kind = z
-    .object({ kind: z.enum(["catalog", "cart"]) })
+    .object({ kind: z.enum(["catalog", "cart", "checkout"]) })
     .parse(input).kind;
+  if (kind === "checkout") {
+    const checkout = checkoutSchema.parse(input);
+    const cart = price({ kind: "cart", lines: checkout.lines });
+    if (cart.lines.some((line) => line.issue !== null))
+      throw new RangeError(
+        "Review unavailable items or quantities in your cart.",
+      );
+    const bounded = (amount: bigint) => {
+      if (amount < 0n || amount > BigInt(MAX_POISHA))
+        throw new RangeError("Order amount exceeds the supported limit.");
+      return Number(amount);
+    };
+    // Half up once per complete line, including the delivery line.
+    const tax = (amount: number, mode: CheckoutInput["vatMode"]) => {
+      if (mode === "none") return 0;
+      const denominator =
+        mode === "inclusive" ? 10000n + BigInt(checkout.vatRateBps) : 10000n;
+      return bounded(
+        (BigInt(amount) * BigInt(checkout.vatRateBps) * 2n + denominator) /
+          (2n * denominator),
+      );
+    };
+    let vat = BigInt(tax(checkout.deliveryPoisha, checkout.deliveryVatMode));
+    let added = checkout.deliveryVatMode === "exclusive" ? vat : 0n;
+    const lines = cart.lines.map((line, index) => {
+      const subtotalPoisha = line.lineTotalPoisha!;
+      const vatPoisha = tax(subtotalPoisha, checkout.vatMode);
+      const addedVatPoisha = checkout.vatMode === "exclusive" ? vatPoisha : 0;
+      vat += BigInt(vatPoisha);
+      added += BigInt(addedVatPoisha);
+      return {
+        variantId: line.variantId,
+        quantity: checkout.lines[index].quantity,
+        unitPricePoisha: line.unitPricePoisha!,
+        subtotalPoisha,
+        vatPoisha,
+        addedVatPoisha,
+        totalPoisha: bounded(BigInt(subtotalPoisha) + BigInt(addedVatPoisha)),
+      };
+    });
+    return {
+      lines,
+      units: cart.units,
+      subtotalPoisha: cart.subtotalPoisha,
+      deliveryPoisha: checkout.deliveryPoisha,
+      vatPoisha: bounded(vat),
+      addedVatPoisha: bounded(added),
+      totalPoisha: bounded(
+        BigInt(cart.subtotalPoisha) + BigInt(checkout.deliveryPoisha) + added,
+      ),
+    };
+  }
   if (kind === "cart") {
     const cart = z
       .strictObject({

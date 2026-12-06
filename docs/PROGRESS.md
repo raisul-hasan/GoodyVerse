@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core checkpoint 2 verified; checkpoint 3 pricing, shared inventory and checkout/order services in progress
+**Active task:** Commerce-core checkout checkpoint verified; checkpoint 4 order operations, accounts and addresses underway
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-06 (Asia/Dhaka)
@@ -38,6 +38,12 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-06 - Atomic checkout and protected confirmation verified
+
+Actual product -> add -> cart -> checkout review -> COD placement -> reload protected confirmation passes all six browser projects (6 passed, 41.3s). Another clean browser receives 404 even with the real technical order reference/phone; cross-origin placement receives 403; private no-store/no-referrer and independent Secure/httpOnly guest cookie verified. All records are isolated technical test fixtures; no development order or merchant configuration entered. Production build, strict types/lint, 222 units / 19 files and 23 targeted DB tests / 4 files passed. An initial new assertion expected different wording for the number-base rejection; corrected it to the actual deliberate lock message and retained the rejection.
+
+Checkpoint 3 includes the canonical integer VAT/delivery calculation, shared ledger writer, fresh server-signed quotes, transactionally reserved orders/items/receipt/payment/event/unsent outbox, same-request recovery after an interrupted response, current-customer or independent guest-only confirmation and protected lookup services/page. Local CHECKOUT_ENABLED still defaults false; activation waits for the final batch gate. Customer logout clears guest order authority. Final VAT disclosure across catalog/cart and final readiness/operating docs remain checkpoint 5 work. Checkpoint 4 transition/COD services and tests are now under construction, not reported complete. The batch continues without intermediate ACCEPTED.
 
 ### 2026-12-06 - Admin policy/delivery checkpoint verified; checkout foundation underway
 

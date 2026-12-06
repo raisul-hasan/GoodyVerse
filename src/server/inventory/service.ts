@@ -2,9 +2,9 @@ import "server-only";
 import { getDatabase, type DatabaseClient } from "../db/client";
 import { assertTransactionAdmin } from "../auth/admin-session";
 import { appendAudit } from "../audit/service";
-import { MAX_POISHA } from "../../lib/money";
-import { CatalogError, parseCatalogInput } from "../catalog/schemas";
+import { parseCatalogInput } from "../catalog/schemas";
 import { inventoryInputSchema } from "./schemas";
+import { postInventoryMovement } from "./transactions";
 
 export async function adjustInventory(
   sessionId: string,
@@ -19,39 +19,14 @@ export async function adjustInventory(
         sessionId,
         "inventory.adjust",
       );
-      const existing = await transaction.inventoryMovement.findUnique({
-        where: { submissionKey: parsed.submissionKey },
+      const movement = await postInventoryMovement(transaction, {
+        ...parsed,
+        actorId: actor.user.id,
+        actorKind: "admin",
+        orderId: null,
+        guestSessionId: null,
       });
-      if (existing) {
-        if (
-          existing.actorId !== actor.user.id ||
-          existing.variantId !== parsed.variantId ||
-          existing.delta !== parsed.delta ||
-          existing.reason !== parsed.reason ||
-          existing.note !== parsed.note
-        )
-          throw new CatalogError(
-            "This submission identifier belongs to a different stock change. Reload the form.",
-          );
-        return { id: existing.id, duplicate: true };
-      }
-      const changed = await transaction.variant.updateMany({
-        where: {
-          id: parsed.variantId,
-          stock:
-            parsed.delta < 0
-              ? { gte: -parsed.delta }
-              : { lte: MAX_POISHA - parsed.delta },
-        },
-        data: { stock: { increment: parsed.delta } },
-      });
-      if (changed.count !== 1)
-        throw new CatalogError(
-          "This stock change cannot be posted. Check the current quantity and variant.",
-        );
-      const movement = await transaction.inventoryMovement.create({
-        data: { ...parsed, actorId: actor.user.id },
-      });
+      if (movement.duplicate) return movement;
       const variant = await transaction.variant.findUniqueOrThrow({
         where: { id: parsed.variantId },
         select: { stock: true },

@@ -174,6 +174,8 @@ const reservedSlugs = new Set([
   "cart",
   "favorites",
   "checkout",
+  "track-order",
+  "order-confirmation",
   "account",
   "sign-in",
   "dev",

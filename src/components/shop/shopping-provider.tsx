@@ -21,6 +21,7 @@ import type { ShoppingState } from "@/server/shopping/schemas";
 type Reply = Awaited<ReturnType<typeof requestShopping>>;
 type ShoppingContext = {
   enabled: boolean;
+  checkoutEnabled: boolean;
   viewerVersion: number;
   state: ShoppingState | null;
   pending: boolean;
@@ -41,9 +42,11 @@ const Context = createContext<ShoppingContext | null>(null);
 export const useShopping = () => useContext(Context);
 export function ShoppingProvider({
   enabled,
+  checkoutEnabled = false,
   children,
 }: {
   enabled: boolean;
+  checkoutEnabled?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -254,6 +257,7 @@ export function ShoppingProvider({
     <Context.Provider
       value={{
         enabled: active,
+        checkoutEnabled,
         viewerVersion,
         state,
         pending,

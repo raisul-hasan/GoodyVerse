@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomBytes, randomInt } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { DatabaseClient } from "../../src/server/db/client";
@@ -18,6 +18,11 @@ import {
   publishDeliveryZone,
 } from "../../src/server/delivery/admin";
 import type { DeliveryZoneData } from "../../src/server/delivery/schemas";
+import { shoppingProductFixture } from "./shopping";
+import { mutateCart } from "../../src/server/shopping/cart";
+import { tokenHash } from "../../src/server/shopping/cookies";
+import type { ShoppingOwner } from "../../src/server/shopping/owner";
+import type { CheckoutInput } from "../../src/server/checkout/schemas";
 export async function assertCommerceTestDatabase(database: DatabaseClient) {
   if (
     process.env.APP_ENV !== "local" ||
@@ -153,4 +158,55 @@ export async function commerceZoneFixture(
     database,
   );
   return { data, ...saved };
+}
+
+export async function commerceCheckoutFixture(
+  database: DatabaseClient,
+  options: {
+    stock?: number;
+    quantity?: number;
+    owner?: ShoppingOwner;
+    phone?: string;
+    policy?: Partial<CommercePolicyData>;
+  } = {},
+) {
+  await assertCommerceTestDatabase(database);
+  const product = await shoppingProductFixture(database, {
+    stock: options.stock ?? 10,
+  });
+  await commercePolicyFixture(database, product.session.id, options.policy);
+  const zone = await commerceZoneFixture(database, product.session.id);
+  const area = await database.deliveryArea.findFirstOrThrow({
+    where: { zoneId: zone.id, isActive: true },
+  });
+  const token = randomBytes(32).toString("base64url");
+  const owner: ShoppingOwner = options.owner ?? {
+    kind: "guest",
+    token,
+    hash: tokenHash("guest", token),
+    fresh: false,
+  };
+  await mutateCart(database, owner, "add", {
+    requestId: randomUUID(),
+    expectedVersion: 0,
+    variantId: product.draft.variants[0].id,
+    quantity: options.quantity ?? 1,
+  });
+  const input: CheckoutInput = {
+    cartVersion: 1,
+    contact: {
+      name: "Checkout technical fixture",
+      phone:
+        options.phone ?? "017" + String(randomInt(100000000)).padStart(8, "0"),
+      email: "",
+    },
+    address: {
+      addressLine: "Isolated test address only",
+      postalCode: "",
+      areaId: area.id,
+    },
+    paymentMethod: "cod",
+    acceptPolicies: true,
+  };
+  return { product, zone, area, owner, input, pepper: randomBytes(32) };
 }
