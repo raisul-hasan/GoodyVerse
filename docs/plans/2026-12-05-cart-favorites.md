@@ -351,7 +351,7 @@ Use the actual image/region and exact alt text, retain strict uniqueness, loaded
 
 ## Plan Amendment 4 - wait for the actual hero before measuring its font
 
-**Status:** PROPOSED; explicit APPROVED pending. The additional spec remains unchanged.
+**Status:** Incorporated and APPROVED in the 2026-12-06 commerce-core combined plan, with all four separate scoped actions approved. Apply this exact correction as checkpoint 1; the original assertions remain.
 
 **Evidence:** Approved Amendments 2/3 pass all 14 targeted publishing cases. The fresh full run also exposed a separate Chromium-mobile visual assertion in `tests/e2e/storefront-design.spec.ts`: `parseFloat(getComputedStyle(heading).fontSize)` returned NaN immediately after homepage navigation, before the stable streamed heading could be measured. The existing assertion still requires a real hero heading font between 32 and 44 CSS pixels. Do not waive it or alter the design to suit the test. Parallel output initially obscured this earlier result; it is now recorded as failed.
 
@@ -385,6 +385,6 @@ This adds readiness for actual UI measurements and excludes only hidden transpor
 
 **Rollback:** Restore the prior direct measurement via a reviewed commit if unsuitable. Keep all assertions, evidence and history; no reset/deletion.
 
-- [ ] APPROVED - Amendment 4
+- [x] APPROVED - Amendment 4, incorporated in the commerce-core plan
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED

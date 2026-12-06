@@ -20,23 +20,47 @@ export function AdminShell({
         <SignOutButton />
       </header>
       <nav aria-label="Administration" className="admin-nav">
-        <Link href="/admin">Overview</Link>
-        <Link href="/admin/products">Products</Link>
-        <Link href="/admin/catalog">Authors & categories</Link>
-        <Link href="/admin/collections">Collections</Link>
-        <Link href="/admin/media">Images</Link>
-        <Link href="/admin/inventory">Inventory</Link>
-        <Link href="/admin/content/homepage">Homepage</Link>
-        <Link href="/admin/content/pages">Pages</Link>
-        <Link href="/admin/content/navigation">Menus</Link>
-        <Link href="/admin/settings">Store settings</Link>
-        <Link href="/admin/audit">Activity</Link>
+        <Link prefetch={false} href="/admin">
+          Overview
+        </Link>
+        <Link prefetch={false} href="/admin/products">
+          Products
+        </Link>
+        <Link prefetch={false} href="/admin/catalog">
+          Authors & categories
+        </Link>
+        <Link prefetch={false} href="/admin/collections">
+          Collections
+        </Link>
+        <Link prefetch={false} href="/admin/media">
+          Images
+        </Link>
+        <Link prefetch={false} href="/admin/inventory">
+          Inventory
+        </Link>
+        <Link prefetch={false} href="/admin/content/homepage">
+          Homepage
+        </Link>
+        <Link prefetch={false} href="/admin/content/pages">
+          Pages
+        </Link>
+        <Link prefetch={false} href="/admin/content/navigation">
+          Menus
+        </Link>
+        <Link prefetch={false} href="/admin/settings">
+          Store settings
+        </Link>
+        <Link prefetch={false} href="/admin/audit">
+          Activity
+        </Link>
         {emailPreview && (
           <Link prefetch={false} href="/admin/dev/auth-mail">
             Email preview
           </Link>
         )}
-        <Link href="/">View storefront</Link>
+        <Link prefetch={false} href="/">
+          View storefront
+        </Link>
       </nav>
       <div className="admin-content">{children}</div>
     </div>

@@ -418,7 +418,10 @@ test("form-authored publications produce nine cards, numbered pages, real counts
           await view.evaluate(async () => {
             await document.fonts.ready;
           });
-          for (const image of await view.locator(".product-card img").all())
+          for (const image of await view
+            .getByRole("main")
+            .locator(".product-card img")
+            .all())
             await image.scrollIntoViewIfNeeded();
           await view.evaluate(() => scrollTo(0, 0));
           expect(
@@ -465,15 +468,24 @@ test("form-authored publications produce nine cards, numbered pages, real counts
           [heroTitle, "hero"],
           [productsTitle, "home-products"],
         ]) {
-          const section = view.getByRole("region", { name, exact: true });
+          const section = view
+            .getByRole("main")
+            .getByRole("region", { name, exact: true });
           if (label === "hero") {
-            const size = await section
-              .locator("h1, h2")
-              .first()
-              .evaluate((heading) =>
-                parseFloat(getComputedStyle(heading).fontSize),
-              );
-            expect(size).toBeGreaterThanOrEqual(32);
+            const heading = section.getByRole("heading", {
+              name: heroTitle,
+              exact: true,
+            });
+            await expect(heading).toBeVisible();
+            let size = Number.NaN;
+            await expect
+              .poll(async () => {
+                size = await heading.evaluate((node) =>
+                  parseFloat(getComputedStyle(node).fontSize),
+                );
+                return size;
+              })
+              .toBeGreaterThanOrEqual(32);
             expect(size).toBeLessThanOrEqual(44);
           }
           for (const image of await section.locator("img").all())

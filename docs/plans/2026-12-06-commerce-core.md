@@ -219,6 +219,8 @@ Ignored .env.local may change only under the new private-handling gate. Retain r
 
 **Delete:** none. Only successful checkout may remove the acting owner's cart-item rows under the separate scope approval. Addresses and delivery rows archive instead of deleting; no parent/history/file/branch removal.
 
+**Implementation note, checkpoint 1:** The complete baseline exposed a WebKit page error from the installed Next router's speculative RSC prefetch during hard navigation. The already-listed admin-shell.tsx now uses on-demand links (prefetch=false), including its storefront link; navigation, current permission checks and all strict browser assertions remain. This routine navigation fix stays within the listed source inventory. No vendor patch, package upgrade or test exception. Component and baseline suites must run sequentially with separate retained artifact paths after their concurrent output-folder collision.
+
 ## 4. Database changes
 
 One reviewed forward migration, 20261206000000_commerce_core, after the existing five. Apply first to owned 127.0.0.1:55432/goody_verse_test, then the exact verified Singapore development project nsbxedrbzdqikjowbusp over current verified TLS. No staging/production or shadow reset; preserve historical SQL/checksums/records. Prisma owns migration history; project rules override the skill's generic direct-DDL/Supabase CLI iteration workflow.

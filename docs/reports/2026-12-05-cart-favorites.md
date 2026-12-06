@@ -3,7 +3,7 @@
 **Plan:** [M10 cart and favorites](../plans/2026-12-05-cart-favorites.md), including approved Amendments 1, 2 and 3.
 **Branch:** feat/cart-favorites
 **Date:** 2026-12-06 (Asia/Dhaka); task started 2026-12-05
-**Status:** Final verification in progress; not submitted for acceptance. Amendment 4 is only proposed; its visual spec remains unchanged.
+**Status:** Checkpoint 1 of the approved commerce-core batch; full browser verification running. Amendment 4 was incorporated in that approved plan, with all four scoped actions approved. No separate milestone acceptance is claimed.
 
 ## 1. What was done (plain language)
 
@@ -32,6 +32,12 @@
 - New shopping specs alone omit sensitive traces under the separate approval. Existing test/security checks and the earlier documented Windows WebKit SameSite inspection limitation remain.
 
 ## 4. Test results
+
+2026-12-06 commerce-core checkpoint: applied the exact approved actual-main image/hero scoping and named visible-heading font readiness. Both original 32/44 bounds remain. Focused Chromium desktop/mobile: **4 passed (1.7m)**. Fresh unit suite: **14 files / 177 tests passed**; lint, strict types, full formatting and both 37-pair contrast checks passed. Full 180-case baseline is running before local activation. Earlier outcomes below remain historical evidence.
+
+Fresh components: **12 passed (43.4s)**. Codex ran them concurrently with the baseline, causing shared results-folder cleanup to remove an open Firefox trace. The baseline visual case failed at context closure with ENOENT; all three failed trace events identify that missing recording artifact. This is a runner orchestration error, not accepted verification. Preserve its evidence and run the full baseline sequentially into a separate ignored results path. Fresh scan: 44 public files / zero configured-private-value matches; 52 server traces / zero private-artifact references.
+
+That full run completed **177 passed / 3 failed (13.3m)**: two missing-artifact failures and a WebKit publishing page error. The latter came from Next's speculative RSC read during hard navigation. The approved commerce-core file inventory includes admin-shell.tsx; its links now use prefetch=false, preserving actual navigation, permissions and every browser assertion. Rebuilt successfully; lint/types passed. All four unchanged WebKit desktop/mobile admin auth/publishing checks passed (**4 passed, 1.1m**). A fresh full baseline is running sequentially, with prior artifacts retained. Fresh DB suite: **82 tests / 10 files passed (32.66s)**. Read-only development identity and verified TLS preflight passed.
 
 Final full-suite and local preview verification pending. Latest post-fix verified evidence already retained privately:
 
