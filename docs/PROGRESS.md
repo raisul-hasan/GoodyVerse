@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core checkpoint 1; Amendment 2 approved and applied; verifying on-demand preview links
+**Active task:** Commerce-core checkpoint 1 verified/locally enabled; starting checkpoint 2 persistence and admin commerce/delivery
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-06 (Asia/Dhaka)
@@ -38,6 +38,12 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-06 - M10 checkpoint fully verified and locally enabled
+
+Full original browser baseline: 180 passed (10.5m), all six projects, zero retries. Actual successful exit verified before setup-shopping enabled only the approved local flag. Owned HTTPS preview started; real public TLS/HTTP, empty cart/favorites, charcoal, 360/1280 overflow, cart drawer/Escape/focus and zero page errors pass, with inspected screenshots. No merchant fixture/order created. Fresh build/lint/types/format and 44-file/52-trace private scans pass; 177 units/82 DB/12 components/37 contrast pairs per theme retained as documented in the rewritten M10 checkpoint report.
+
+Proceed directly to checkpoint 2 under the approved combined-batch exception; no intermediate ACCEPTED request. M10 is verified as a batch checkpoint, not owner-accepted. Preserve all prior failure evidence, migrations, database rows and owner next-env imports. Stop the owned development preview before schema/client generation as needed; the local shopping switch remains enabled. No deployment, push or additional service permission.
 
 ### 2026-12-06 - Commerce-core Amendment 2 approved and applied
 

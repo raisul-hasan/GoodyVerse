@@ -2,6 +2,7 @@
 
 | Date | Decision | Why | Decided by |
 |---|---|---|---|
+| 2026-12-06 | M10 checkpoint verified; enable local shopping and proceed to commerce persistence | All 180 browser cases passed; actual TLS local preview/mobile/desktop/cart focus checks pass. Existing combined plan authorizes continuation without an intermediate acceptance gate; original milestones remain unaccepted until final scoped sign-off | Codex verification under owner-approved batch and scoped actions |
 | 2026-12-06 | Commerce-core Amendment 2 APPROVED | Load existing content/collection preview and live-product links on deliberate opening, preserving click/security behavior and all strict tests | Owner: approved |
 | 2026-12-06 | Propose Amendment 2 for three existing preview/live-view links | Trace identifies canceled /admin/content/preview/homepage/[id] RSC prefetch after hard navigation. Add prefetch=false to the existing content, collection and product editor links without changing click behavior/security/tests. Three extra files require explicit approval; earlier root-path inference was incomplete | Codex concrete proposal; owner APPROVED pending |
 | 2026-12-06 | Observe completed native menu close before keyboard focus hand-off | Add real event/focus assertions in the already-listed shopping-sharing test; all six focused projects pass. Original visibility/Enter/Escape/focus/security checks and timeouts remain. Fixed-category diagnostics retain privacy for unexplained 503s | Implementation within approved existing file scope |
