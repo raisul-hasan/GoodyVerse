@@ -7,6 +7,8 @@
 
 Latest: sequential baseline finished **179 passed / 1 failed (11.8m)**. The remaining Firefox-desktop singleton CMS archive action returned successful archived state in 133ms, but its client form remained pending beyond the existing assertion. Owned menus each have 84 retained links toward the unchanged 100 limit. Commerce-core Amendment 1 proposes guarded fixture-draft supersession with explicit history-preservation assertions in one additional test file; implementation awaits APPROVED. Local shopping was briefly activated prematurely, immediately restored to false, and the owned preview stopped. Other private configuration and owner-generated imports are preserved. No commerce schema or development merchant/order fixture was added.
 
+Amendment 1 was subsequently approved and implemented. Focused Firefox desktop/mobile: **2 passed (49.1s)**, preserving all old item/snapshot/revision identities, the public pointer/time and appended revision/audit. Draft save correctly reopens archived fixtures; the focused singleton cases run sequentially to avoid their unchanged query-lock timeout. No original assertion, timeout, retry or browser was removed. Fresh full baseline is running before local activation; earlier failed runs remain preserved.
+
 ## 1. What was done (plain language)
 
 - Added persisted guest/customer carts and favorites, product/option controls, actual header counts, a keyboard-accessible cart drawer and full `/cart` and `/favorites` pages. Default charcoal, retained Paper & Pine and shared Fraunces/DM Sans stay centralized and unchanged.

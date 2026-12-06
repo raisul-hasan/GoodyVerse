@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core checkpoint 1; plan/four scopes approved; narrow Amendment 1 pending for bounded singleton CMS fixtures
+**Active task:** Commerce-core checkpoint 1; plan, four scopes and Amendment 1 approved; implementing bounded singleton CMS fixtures
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-06 (Asia/Dhaka)
@@ -38,6 +38,14 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-06 - Commerce-core Amendment 1 approved
+
+Owner replied approved to the exact bounded singleton fixture amendment. Implement only its guarded isolated draft preparation and history assertions in tests/e2e/admin-cms.spec.ts, then focused Firefox and full sequential baseline. Existing plan and four scopes remain approved. Continue all five checkpoints after M10 verification; no additional intermediate acceptance gate.
+
+Implemented guarded draft replacement under the existing isolated singleton lock, with exact old item identities, revision/snapshot identities, published pointer/time, version and appended audit assertions. First added status assertion incorrectly expected archived to stay archived; corrected it to the existing service's explicit archived-to-draft reopening. The simultaneous two-project focused run then exhausted the unchanged ten-second query timeout waiting on the singleton lock; focused verification now uses one worker, without retries/timeouts/assertion changes. Firefox desktop passed (18.5s), mobile running. No application/schema/private configuration change in this amendment.
+
+Focused Firefox finished 2 passed (49.1s), including mobile (17.9s) and every new preservation assertion. Lint/types and changed-file formatting/diff checks pass. Full 180-case baseline is now running alone into .local/commerce-m10-bounded-baseline-results with original two workers/six projects and zero retries. Local shopping remains off until its actual successful exit status is verified.
 
 ### 2026-12-06 - Checkpoint 1 paused at concrete singleton-fixture amendment
 

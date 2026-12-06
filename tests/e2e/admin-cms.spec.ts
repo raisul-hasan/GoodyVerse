@@ -7,6 +7,7 @@ import {
   browserTestDatabase,
 } from "../helpers/accounts";
 import { fixtureImage } from "../helpers/media";
+import { getCmsDraft, saveCmsDraft } from "../../src/server/cms/admin";
 
 async function saveContent(page: Page) {
   const prior = new URL(page.url());
@@ -261,6 +262,93 @@ test("published menus and confirmed contact settings propagate from guarded form
           });
           if (existing && !existing.createdBy.email?.endsWith("@test.invalid"))
             throw new Error("Singleton test refuses non-fixture menus.");
+          if (existing) {
+            // Replace only the isolated fixture's draft membership. Retain all
+            // item identities, immutable revisions and the selected public version.
+            const session = await database.session.findFirstOrThrow({
+              where: { userId: account.id, expiresAt: { gt: new Date() } },
+              orderBy: { createdAt: "desc" },
+              select: { id: true },
+            });
+            const state = await getCmsDraft(
+              session.id,
+              { kind: "navigation", id: existing.id },
+              database,
+            );
+            if (state.draft.kind !== "navigation")
+              throw new Error("Unexpected singleton fixture kind.");
+            const [itemsBefore, snapshotsBefore, revisionsBefore] =
+              await Promise.all([
+                database.navigationItem.findMany({
+                  where: { menuId: existing.id },
+                  orderBy: { id: "asc" },
+                  select: { id: true },
+                }),
+                database.publicationSnapshot.findMany({
+                  where: { navigationMenuId: existing.id },
+                  select: { id: true },
+                }),
+                database.contentRevision.findMany({
+                  where: { snapshot: { navigationMenuId: existing.id } },
+                  select: { id: true },
+                }),
+              ]);
+            const { schema, media, ...draft } = state.draft;
+            void schema;
+            void media;
+            await saveCmsDraft(
+              session.id,
+              { ...draft, version: state.version, items: [] },
+              database,
+            );
+            const prepared = await database.navigationMenu.findUniqueOrThrow({
+              where: { id: existing.id },
+              include: { snapshots: { select: { id: true } } },
+            });
+            expect(prepared.publishedSnapshotId).toBe(
+              existing.publishedSnapshotId,
+            );
+            expect(prepared.status).toBe(
+              existing.status === "archived" ? "draft" : existing.status,
+            );
+            expect(prepared.publishedAt).toEqual(existing.publishedAt);
+            expect(prepared.version).toBe(state.version + 1);
+            expect(
+              await database.navigationItem.findMany({
+                where: { menuId: existing.id },
+                orderBy: { id: "asc" },
+                select: { id: true },
+              }),
+            ).toEqual(itemsBefore);
+            expect(
+              await database.navigationItem.count({
+                where: { menuId: existing.id, isActive: true },
+              }),
+            ).toBe(0);
+            expect(prepared.snapshots).toHaveLength(snapshotsBefore.length + 1);
+            expect(prepared.snapshots).toEqual(
+              expect.arrayContaining(snapshotsBefore),
+            );
+            const revisionsAfter = await database.contentRevision.findMany({
+              where: { snapshot: { navigationMenuId: existing.id } },
+              select: { id: true },
+            });
+            expect(revisionsAfter).toHaveLength(revisionsBefore.length + 1);
+            expect(revisionsAfter).toEqual(
+              expect.arrayContaining(revisionsBefore),
+            );
+            expect(
+              await database.auditLog.count({
+                where: {
+                  actorId: account.id,
+                  action: "cms.write",
+                  entity: "navigation_menu",
+                  entityId: existing.id,
+                  after: { path: ["version"], equals: state.version + 1 },
+                },
+              }),
+            ).toBe(1);
+          }
           await page.goto(
             existing
               ? "/admin/content/navigation?edit=" + existing.id

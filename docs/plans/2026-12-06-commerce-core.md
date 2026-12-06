@@ -194,6 +194,7 @@ During planning change only this plan, PROGRESS and DECISIONS. These are the bou
 - tests/integration/shopping.test.ts
 - tests/integration/shopping-security.test.ts
 - tests/e2e/storefront-design.spec.ts
+- tests/e2e/admin-cms.spec.ts (approved Amendment 1 fixture preparation only)
 - tests/e2e/customer-auth.spec.ts
 - tests/e2e/shopping.spec.ts
 - tests/e2e/shopping-sharing.spec.ts
@@ -386,7 +387,7 @@ Owner can configure and run the complete scoped COD purchase/fulfilment flow thr
 
 ## Plan Amendment 1 - bound isolated singleton menu fixtures without deleting history
 
-**Status:** PROPOSED; explicit owner APPROVED pending. No fixture or additional test-source change has been made.
+**Status:** APPROVED by the owner on 2026-12-06. Implement only the bounded isolated fixture preparation below; all original checks remain.
 
 **Evidence:** Checkpoint 1's sequential complete baseline finished 179 passed / 1 failed (11.8m). Firefox desktop's existing singleton menu workflow did not display its "Content archived." message within the existing five-second assertion. Its trace records the final archive action returning HTTP 200, ok=true and archived state in 132.979ms, while the failure snapshot still shows the prior published message and disabled pending controls. The source renders each menu's parent options against every saved link, so retained fixture growth magnifies the client work. A read-only owned-test inspection found 84 saved links and 84 retained item rows in each header/mobile/footer menu, approaching the unchanged 100-link schema limit. Repeating the old append-only fixture setup eventually exhausts that limit even when application behavior is correct.
 
@@ -404,7 +405,7 @@ Add assertions that every prior item and revision identity still exists, the new
 
 **Rollback:** Use a reviewed source revert if unsuitable. Preserve all item/revision/audit rows and prior diagnostics. The additive fixture draft revision remains history; never reset/delete/restore SQL or alter published data behind the guarded CMS.
 
-- [ ] APPROVED - Amendment 1
+- [x] APPROVED - Amendment 1
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
 
