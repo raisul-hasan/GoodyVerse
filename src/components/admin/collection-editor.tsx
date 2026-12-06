@@ -429,6 +429,7 @@ export function CollectionEditor({
         {!dirty && (
           <Link
             className="button button-outline"
+            prefetch={false}
             href={"/admin/collections/" + initial.id + "?preview=1"}
           >
             Preview saved collection

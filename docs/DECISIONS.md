@@ -2,6 +2,7 @@
 
 | Date | Decision | Why | Decided by |
 |---|---|---|---|
+| 2026-12-06 | Commerce-core Amendment 2 APPROVED | Load existing content/collection preview and live-product links on deliberate opening, preserving click/security behavior and all strict tests | Owner: approved |
 | 2026-12-06 | Propose Amendment 2 for three existing preview/live-view links | Trace identifies canceled /admin/content/preview/homepage/[id] RSC prefetch after hard navigation. Add prefetch=false to the existing content, collection and product editor links without changing click behavior/security/tests. Three extra files require explicit approval; earlier root-path inference was incomplete | Codex concrete proposal; owner APPROVED pending |
 | 2026-12-06 | Observe completed native menu close before keyboard focus hand-off | Add real event/focus assertions in the already-listed shopping-sharing test; all six focused projects pass. Original visibility/Enter/Escape/focus/security checks and timeouts remain. Fixed-category diagnostics retain privacy for unexplained 503s | Implementation within approved existing file scope |
 | 2026-12-06 | Commerce-core Amendment 1 APPROVED | Bound singleton test draft membership through the real guarded CMS save while preserving items/revisions/audits/published pointers and every original assertion/timeout/project | Owner: approved |

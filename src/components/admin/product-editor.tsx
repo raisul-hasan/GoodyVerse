@@ -681,6 +681,7 @@ export function ProductEditor({
                   />
                   {publishedSlug && status === "published" && (
                     <Link
+                      prefetch={false}
                       href={"/product/" + publishedSlug}
                       target="_blank"
                       rel="noreferrer"

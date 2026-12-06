@@ -167,6 +167,9 @@ During planning change only this plan, PROGRESS and DECISIONS. These are the bou
 - src/server/cms/schemas.ts
 - src/proxy.ts
 - src/components/admin/admin-shell.tsx
+- src/components/admin/content-editor.tsx (approved Amendment 2 preview prop only)
+- src/components/admin/collection-editor.tsx (approved Amendment 2 preview prop only)
+- src/components/admin/product-editor.tsx (approved Amendment 2 live-view prop only)
 - src/app/layout.tsx
 - src/components/shop/shopping-provider.tsx
 - src/components/shop/product-card.tsx
@@ -413,7 +416,7 @@ Add assertions that every prior item and revision identity still exists, the new
 
 ## Plan Amendment 2 - load admin preview links on demand
 
-**Status:** PROPOSED; explicit owner APPROVED pending. No application edit for this amendment has been made.
+**Status:** APPROVED by the owner on 2026-12-06. Apply only the three existing link props below and retain all current checks.
 
 **Evidence:** The fresh close-event baseline completed 179 passed / 1 failed (10.6m). The CMS fixture correction and shopping keyboard hand-off passed across all six projects. WebKit-mobile's existing product/publishing workflow retained its strict zero-page-error assertion and caught the same canceled RSC fetch. Private trace inspection now identifies the exact request as /admin/content/preview/homepage/[id], not the root storefront route. The error occurs 211ms after hard navigation and points into the installed Next prefetch fetch/promise chain. The saved-content preview Link still has default speculative prefetch. Disabling admin-shell navigation prefetch reduced unnecessary reads but did not address this separate link.
 
@@ -442,7 +445,7 @@ The saved content, collection preview and live product load when deliberately op
 
 **Rollback:** Review/revert only these added prefetch props if unsuitable. Preserve all existing links, assertions, diagnostics and database/history. No deletion/reset/down migration/push/deployment.
 
-- [ ] APPROVED - Amendment 2
+- [x] APPROVED - Amendment 2
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
 

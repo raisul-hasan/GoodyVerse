@@ -981,6 +981,7 @@ export function CmsEditor({
         {draft.id && !dirty && (
           <Link
             className="button"
+            prefetch={false}
             href={"/admin/content/preview/" + draft.kind + "/" + draft.id}
             target="_blank"
             rel="noopener"

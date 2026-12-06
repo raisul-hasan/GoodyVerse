@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core checkpoint 1; Amendment 2 pending for three exact admin preview-link components; prior approvals persist
+**Active task:** Commerce-core checkpoint 1; Amendment 2 approved and applied; verifying on-demand preview links
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-06 (Asia/Dhaka)
@@ -38,6 +38,12 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-06 - Commerce-core Amendment 2 approved and applied
+
+Owner replied approved. Added only prefetch=false to the existing content/collection preview and live-product links in the three exact components. Click targets, guards, appearance and assertions are unchanged. Rebuild and strict WebKit desktop/mobile publishing checks, then full sequential baseline, are next. All previous scope permissions persist; continue the five approved commerce checkpoints after M10 verification and activation. No intermediate acceptance request.
+
+Fresh build/lint/types/format pass. All existing WebKit desktop/mobile publishing cases pass: 8 passed (1.2m), including real preview bytes, product/collection publication, unsaved-change protection and direct role replay. Fresh private scan: 44 public files / zero configured private-value matches; 52 server traces / zero private-artifact references. Full 180-case baseline now runs alone into .local/commerce-m10-preview-links-baseline-results. Owner generated imports restored; local shopping still false pending actual successful completion.
 
 ### 2026-12-06 - Exact preview-prefetch cause identified; Amendment 2 proposed
 
