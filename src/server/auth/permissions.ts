@@ -28,6 +28,19 @@ export const adminActions = [
   "settings.write",
   "settings.publish",
   "audit.read",
+  "commerce.read",
+  "commerce.write",
+  "commerce.publish",
+  "delivery.read",
+  "delivery.write",
+  "delivery.publish",
+  "orders.read",
+  "orders.confirm",
+  "orders.pack",
+  "orders.ship",
+  "orders.deliver",
+  "orders.cancel",
+  "orders.collect-cod",
 ] as const;
 export type AdminAction = (typeof adminActions)[number];
 

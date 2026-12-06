@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core checkpoint 1 verified/locally enabled; starting checkpoint 2 persistence and admin commerce/delivery
+**Active task:** Commerce-core checkpoint 2; persistence/services verified, admin commerce/delivery forms built; browser verification in progress
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-06 (Asia/Dhaka)
@@ -38,6 +38,14 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-06 - Commerce persistence and guarded configuration services verified
+
+Applied 20261206000000_commerce_core first to owned isolated test, then to exact Singapore development with verified TLS. Both runner results verify thirteen new tables / all 49 RLS, exact runtime grants/no browser or DELETE grants, sequence USAGE only, preserved counts of all 36 old tables and SHA-256 fingerprints of old ledger values/actors and stock. This migration is now applied: NEVER edit its SQL, raw line endings/checksum or any older migration. Raw SQL was normalized to the repository's Windows checkout endings before its first application. No merchant config/order/address seed was entered in development.
+
+New guarded policy/delivery services support incomplete drafts, immutable revisions, deliberate publication, current published legal references, VAT/COD choices, immutable order-number base after orders exist, published geographic projections, overlap rejection, archival and audit. Thirteen exact admin actions remain current-2FA administrator-only; staff denied. Fresh unit suite 207 tests / 17 files; database suite 89 tests / 12 files (31.39s) pass, as do type-check/build/lint/format. Original 82 DB cases also passed after schema expansion. Read-only schema diff matched byte-for-byte; initial missing media inverse relation was fixed before apply; explicit CLI exit checks avoid PowerShell stderr metadata falsely reporting failure.
+
+Built /admin/commerce and /admin/delivery forms/actions/navigation with saved previews and publish/unpublish/archive confirmation. Browser UI verification pending. Added the planned separate commerce configuration/test command; one worker, all six projects, no sensitive traces, baseline explicitly checkout=false. New browser test exercises real admin forms and both themes/360/768/1280. Source type-check/build pass. The prior command sessions ended and stopped owned test PostgreSQL; setup restarted it preserving all records. First browser attempt stopped before tests because test media preparation could not connect; resumed after restart. Local shopping stays enabled; development preview is stopped during implementation. Preserve owner next-env development imports after final framework calls. No additional approval gate is pending.
 
 ### 2026-12-06 - M10 checkpoint fully verified and locally enabled
 

@@ -1,0 +1,156 @@
+import { randomUUID } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import type { DatabaseClient } from "../../src/server/db/client";
+import { saveCmsDraft } from "../../src/server/cms/admin";
+import { setCmsPublication } from "../../src/server/cms/publication";
+import {
+  getCommerceEditor,
+  saveCommercePolicy,
+  publishCommercePolicy,
+} from "../../src/server/commerce/settings";
+import {
+  policySchema,
+  type CommercePolicyData,
+} from "../../src/server/commerce/schemas";
+import {
+  saveDeliveryZone,
+  publishDeliveryZone,
+} from "../../src/server/delivery/admin";
+import type { DeliveryZoneData } from "../../src/server/delivery/schemas";
+export async function assertCommerceTestDatabase(database: DatabaseClient) {
+  if (
+    process.env.APP_ENV !== "local" ||
+    process.env.TEST_STORAGE_MODE !== "fake"
+  )
+    throw new Error("Commerce fixtures require the isolated test runtime.");
+  if (process.env.CI !== "true") {
+    const path = ".local/test-postgres/owner.json";
+    if (!existsSync(path))
+      throw new Error("Commerce test ownership marker missing.");
+    const marker = JSON.parse(readFileSync(path, "utf8")) as Record<
+      string,
+      unknown
+    >;
+    if (
+      marker.workspace !== resolve(".") ||
+      marker.project !== "nsbxedrbzdqikjowbusp" ||
+      marker.port !== 55432
+    )
+      throw new Error("Commerce test ownership mismatch.");
+  }
+  const [identity] = await database.$queryRaw<
+    { database: string; role: string }[]
+  >`SELECT current_database() AS database,current_user AS role`;
+  if (
+    identity?.database !== "goody_verse_test" ||
+    identity.role !== "goody_verse_runtime"
+  )
+    throw new Error("Commerce fixtures refuse this database.");
+}
+export async function commerceLegalFixture(
+  database: DatabaseClient,
+  sessionId: string,
+) {
+  await assertCommerceTestDatabase(database);
+  const ids: string[] = [];
+  for (const kind of ["terms", "returns"]) {
+    const saved = await saveCmsDraft(
+      sessionId,
+      {
+        kind: "page",
+        version: 0,
+        title: "Commerce " + kind + " fixture",
+        slug: "commerce-" + kind + "-" + randomUUID(),
+        body: [
+          {
+            type: "paragraph",
+            text: "Isolated technical policy fixture; no merchant policy is seeded.",
+          },
+        ],
+        seoTitle: null,
+        seoDescription: null,
+      },
+      database,
+    );
+    await setCmsPublication(
+      sessionId,
+      { ...saved, operation: "publish" },
+      database,
+    );
+    ids.push(saved.id);
+  }
+  return { termsPageId: ids[0], returnsPageId: ids[1] };
+}
+/** Explicit test values only, entered through the same guarded services as the UI. */
+export async function commercePolicyFixture(
+  database: DatabaseClient,
+  sessionId: string,
+  patch: Partial<CommercePolicyData> = {},
+) {
+  const legal = await commerceLegalFixture(database, sessionId);
+  const current = await getCommerceEditor(sessionId, database);
+  const first = await database.order.findFirst({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { policySnapshot: true },
+  });
+  const data: CommercePolicyData = {
+    firstOrderNumber: first
+      ? policySchema.parse(first.policySnapshot).firstOrderNumber
+      : 1000,
+    vatMode: "none",
+    vatRateBps: 0,
+    deliveryVatMode: "none",
+    codOpenOrderLimit: 10,
+    codHighValueRule: "none",
+    codHighValueThresholdPoisha: null,
+    manualConfirmationReady: true,
+    ...legal,
+    ...patch,
+  };
+  const saved = await saveCommercePolicy(
+    sessionId,
+    { version: current.version, data },
+    database,
+  );
+  await publishCommercePolicy(
+    sessionId,
+    { version: saved.version, operation: "publish" },
+    database,
+  );
+  return { data, ...saved };
+}
+export async function commerceZoneFixture(
+  database: DatabaseClient,
+  sessionId: string,
+  patch: Partial<DeliveryZoneData> = {},
+) {
+  await assertCommerceTestDatabase(database);
+  const run = randomUUID();
+  const data: DeliveryZoneData = {
+    name: "Commerce delivery fixture " + run,
+    feePoisha: 6000,
+    minDays: 1,
+    maxDays: 3,
+    codAvailable: true,
+    areas: [
+      {
+        division: "Fixture division " + run,
+        district: "Fixture district",
+        area: "Fixture area",
+      },
+    ],
+    ...patch,
+  };
+  const saved = await saveDeliveryZone(
+    sessionId,
+    { version: 0, data },
+    database,
+  );
+  await publishDeliveryZone(
+    sessionId,
+    { ...saved, operation: "publish" },
+    database,
+  );
+  return { data, ...saved };
+}
