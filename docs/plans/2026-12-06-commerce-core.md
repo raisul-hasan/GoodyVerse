@@ -1,0 +1,384 @@
+# Plan: Commerce core — checkout, COD orders and fulfilment
+
+**Date:** 2026-12-06 (Asia/Dhaka)
+**Milestone:** M10 completion; scoped M9 delivery/final pricing, M11 orders, M12 COD, M15 account/orders/addresses and M16 administrator fulfilment.
+**Branch:** feat/commerce-core, created after approval from reviewed M10 handoff eedcc66.
+**Status:** Plan and all four separate section 1.7 scopes APPROVED by the owner on 2026-12-06, including the explicit combined-batch exception. Implementation begins with M10 completion.
+
+## 1. Goal
+
+Deliver a real local purchase path: an administrator configures delivery and checkout rules, a guest/customer places a COD order, stock is reserved safely, the buyer sees the order, and an administrator confirms, packs, ships and completes it. Extend the existing application.
+
+This begins the broader remaining-feature request. Online payments, real messages, courier integrations and production are subsequent deliveries.
+
+## 2. Scope
+
+### Explicit proposed batch exception
+
+AGENTS section 1.5 normally requires M10 acceptance before another milestone. M10 is not accepted and its local shopping flag is off. **Approval of this plan explicitly authorizes one combined task with five working checkpoints and one final batch report/ACCEPTED gate, replacing intermediate milestone sign-offs only for this scope.** Finish M10 first. Do not mark excluded original milestone requirements Accepted. Section 1.7 remains mandatory; prior task permissions do not authorize these new actions.
+
+### In scope
+
+- Finish cart/favorites, including the pending visual correction: scope the existing product-image collection and hero section to actual main DOM; wait for the visible named hero and poll its computed size while retaining the exact 32–44px bounds. Preserve all existing assertions, timeouts and projects. This explicitly incorporates proposed M10 Amendment 4. Keep the verified read-only keepalive fix. Enable local shopping after its checks pass.
+- Admin → Commerce: save/preview/publish mandatory owner-entered checkout policy: first order number, VAT mode/rates/delivery VAT treatment, COD open-order limit/high-value policy, manual confirmation readiness, published terms/returns references. No unconfirmed fee, tax, order number or limit is seeded. The number base becomes immutable once an order exists.
+- Admin → Delivery: zone/area management with division, district and area, fee, expected delivery days and COD availability; drafts, deliberate publication, archival, overlap validation and published-only checkout reads. The owner enters real data through forms without SQL/CSV.
+- Checkout /checkout: guest/customer contact, optional guest email, validated Bangladesh phone, delivery address/area, optional saved address, available delivery options, COD selection, review and final server total. No pre-order purchase. Recommended order quantity limit matches the approved cart limit: 10 per variant subject to stock.
+- Extend the sole price entry with a checkout case for current published item prices, configured delivery and explicitly selected VAT treatment. Integer poisha/BigInt, half-up once per line and bounded totals. M10 cart stays items-only until delivery selection. No nonfunctional coupon/gift/campaign field.
+- Place order: current actor/cart version, request UUID, acknowledged fresh quote; re-read published product/policy/zone data and recalculate inside the transaction. Conditional stock reservation, movements, immutable snapshots, idempotency receipt, timeline event and notification-outbox entry commit together. Clear only the purchased owner's cart rows after success; preserve favorites/history.
+- Protected /order-confirmation/<id>: actual order reference/items/address/amounts/COD status/delivery estimate. Current customer ownership or a strong guest-order session is required; order number/UUID alone grants no access.
+- /track-order: number/phone lookup restricted to the current customer's own orders or strong current guest-order session, with actual timeline/manual tracking reference. Cross-device phone-only lookup needs M13 and is not exposed.
+- Customer account: real overview/counts, newest-first order list/details, permitted cancellation, saved address add/edit/archive/default. Changing an address cannot change past orders. Same-browser guest claim requires both the guest capability and a currently verified matching account email; no automatic attachment based on unverified checkout contact.
+- Admin → Orders: filtered/paginated list and private detail/timeline; pending → confirmed → packed → shipped → delivered, with cancellation before shipping. First-time COD requires recorded human phone confirmation before confirmation. Manually entered carrier/reference fields do not call a courier API.
+- COD accounting: starts unpaid. A current-2FA administrator can record matching settlement after delivery as cash_collected, with idempotency, audit and event history. Never mark an online payment paid or pretend a gateway exists.
+- Persist an unsent transactional outbox referring to order/event IDs. No real sender/worker in this batch and no customer-facing claim that a message was sent.
+- Mobile/keyboard/loading/empty/error support, retained charcoal and Paper & Pine, current fonts/tokens and reference-10 account composition. Preserve existing catalog/media/CMS publishing.
+
+### Working checkpoints
+
+1. Finish, verify and enable M10; working commit.
+2. Add reviewed persistence/permissions and admin policy/delivery forms. Verify isolated DB, then identical migration on the exact development project; working commit.
+3. Final quote, checkout, atomic COD placement and protected confirmation; working commit.
+4. Account orders/addresses/claims and administrator fulfilment/settlement; working commit.
+5. Full baseline plus commerce verification, local readiness/flags, walkthrough, feature map and final batch report. Request ACCEPTED; do not start another batch.
+
+### Out of scope
+
+Online SSLCommerz/cards/mobile-wallet integration, refunds, online unpaid-expiry jobs; campaign/coupon/free-gift administration/calculation; real email/SMS/OTP/social/bot providers; courier APIs; cross-device/phone-only claims; delegated staff provisioning; manual admin order creation; returns/refunds, PDF invoices/packing slips, profile/contact/account-deletion features; reviews/Q&A/newsletter/bestsellers/reporting; production SEO/analytics/performance/deployment.
+
+No staging/production changes, domains/DNS, paid resources, new projects/buckets, package downloads/upgrades, real messages, push/merge/tag/release, merchant seeds, cleanup/reset/deletion or edits to applied migrations. Do not weaken local-only runtime guards or change theme/font/dimension tokens.
+
+### Remaining delivery sequence (not implementation approval)
+
+After this batch is accepted and another task confirmed: (A) offers plus online payments/provider-backed verification/messages; (B) full customer account, returns/refunds, courier and operations; (C) moderation/marketing/bestsellers and remaining storefront content; (D) production environment, real shop data, domain, providers, backups/restore, monitoring and launch. The original full scope is retained.
+
+## 3. Files
+
+During planning change only this plan, PROGRESS and DECISIONS. These are the bounded implementation paths; extra source/schema/dependency requirements need an amendment.
+
+**Create:**
+
+- docs/plans/2026-12-06-commerce-core.md
+- docs/reports/2026-12-06-commerce-core.md
+- prisma/migrations/20261206000000_commerce_core/migration.sql
+- src/lib/phone.ts
+- src/server/commerce/policy.ts
+- src/server/commerce/schemas.ts
+- src/server/commerce/settings.ts
+- src/server/commerce/readiness.ts
+- src/server/commerce/client.ts
+- src/server/delivery/schemas.ts
+- src/server/delivery/admin.ts
+- src/server/delivery/public.ts
+- src/server/checkout/schemas.ts
+- src/server/checkout/service.ts
+- src/server/checkout/client.ts
+- src/server/checkout/cookies.ts
+- src/server/orders/schemas.ts
+- src/server/orders/create.ts
+- src/server/orders/access.ts
+- src/server/orders/read.ts
+- src/server/orders/transition.ts
+- src/server/orders/guest.ts
+- src/server/orders/claim.ts
+- src/server/payments/schemas.ts
+- src/server/payments/cod.ts
+- src/server/addresses/schemas.ts
+- src/server/addresses/service.ts
+- src/server/addresses/client.ts
+- src/server/notifications/outbox.ts
+- src/server/inventory/transactions.ts
+- src/app/api/checkout/[action]/route.ts
+- src/app/api/orders/[action]/route.ts
+- src/app/api/addresses/[action]/route.ts
+- src/app/checkout/page.tsx
+- src/app/checkout/loading.tsx
+- src/app/checkout/error.tsx
+- src/app/order-confirmation/[id]/page.tsx
+- src/app/track-order/page.tsx
+- src/app/track-order/loading.tsx
+- src/app/track-order/error.tsx
+- src/app/account/orders/page.tsx
+- src/app/account/orders/loading.tsx
+- src/app/account/orders/error.tsx
+- src/app/account/orders/[id]/page.tsx
+- src/app/account/addresses/page.tsx
+- src/app/account/addresses/loading.tsx
+- src/app/account/addresses/error.tsx
+- src/app/admin/commerce/page.tsx
+- src/app/admin/commerce/actions.ts
+- src/app/admin/delivery/page.tsx
+- src/app/admin/delivery/actions.ts
+- src/app/admin/orders/page.tsx
+- src/app/admin/orders/actions.ts
+- src/app/admin/orders/loading.tsx
+- src/app/admin/orders/error.tsx
+- src/app/admin/orders/[id]/page.tsx
+- src/components/admin/commerce-settings-editor.tsx
+- src/components/admin/delivery-editor.tsx
+- src/components/admin/order-list.tsx
+- src/components/admin/order-editor.tsx
+- src/components/customer/account-navigation.tsx
+- src/components/customer/account-overview.tsx
+- src/components/customer/orders-list.tsx
+- src/components/customer/order-detail.tsx
+- src/components/customer/address-editor.tsx
+- src/components/customer/address-list.tsx
+- src/components/customer/guest-order-claim.tsx
+- src/components/shop/checkout-form.tsx
+- src/components/shop/checkout-summary.tsx
+- src/components/shop/order-confirmation.tsx
+- src/components/shop/order-lookup.tsx
+- scripts/migrate-commerce.ts
+- scripts/setup-commerce.ts
+- playwright.commerce.config.ts
+- tests/helpers/commerce.ts
+- tests/unit/commerce-settings.test.ts
+- tests/unit/delivery.test.ts
+- tests/unit/checkout-price.test.ts
+- tests/unit/order-rules.test.ts
+- tests/unit/phone.test.ts
+- tests/unit/commerce-validation.test.ts
+- tests/integration/commerce-settings.test.ts
+- tests/integration/delivery.test.ts
+- tests/integration/checkout.test.ts
+- tests/integration/orders.test.ts
+- tests/integration/order-security.test.ts
+- tests/integration/addresses.test.ts
+- tests/integration/cod.test.ts
+- tests/commerce-e2e/checkout.spec.ts
+- tests/commerce-e2e/orders.spec.ts
+- tests/commerce-e2e/commerce-admin.spec.ts
+
+**Change:**
+
+- prisma/schema.prisma
+- src/server/pricing/index.ts
+- src/server/inventory/service.ts
+- src/server/inventory/schemas.ts
+- src/server/auth/permissions.ts
+- src/server/customer-auth/service.ts
+- src/server/config/env-schema.ts
+- src/server/config/env.ts
+- src/server/shopping/cart.ts
+- src/server/shopping/schemas.ts
+- src/server/shopping/service.ts
+- src/server/shopping/cookies.ts
+- src/server/shopping/client.ts
+- src/server/cms/schemas.ts
+- src/proxy.ts
+- src/components/admin/admin-shell.tsx
+- src/app/layout.tsx
+- src/components/shop/shopping-provider.tsx
+- src/components/shop/product-card.tsx
+- src/components/shop/price.tsx
+- src/components/shop/cart-view.tsx
+- src/components/shop/cart-drawer.tsx
+- src/components/shop/variant-selector.tsx
+- src/app/account/layout.tsx
+- src/app/account/page.tsx
+- src/styles/components.css
+- scripts/serve-preview.ts
+- scripts/setup-shopping.ts
+- package.json
+- .github/workflows/ci.yml
+- playwright.config.ts
+- tests/unit/cart-price.test.ts
+- tests/unit/catalog-price.test.ts
+- tests/unit/permissions.test.ts
+- tests/unit/env-schema.test.ts
+- tests/unit/content-validation.test.ts
+- tests/integration/audit.test.ts
+- tests/integration/inventory.test.ts
+- tests/integration/permissions.test.ts
+- tests/integration/customer-auth.test.ts
+- tests/integration/shopping.test.ts
+- tests/integration/shopping-security.test.ts
+- tests/e2e/storefront-design.spec.ts
+- tests/e2e/customer-auth.spec.ts
+- tests/e2e/shopping.spec.ts
+- tests/e2e/shopping-sharing.spec.ts
+- README.md
+- START-HERE.md
+- docs/02-business-rules.md
+- docs/03-architecture.md
+- docs/04-data-model.md
+- docs/06-pages-spec.md
+- docs/07-integrations.md
+- docs/08-security-testing-launch.md
+- docs/09-roadmap.md
+- docs/13-admin-operating-guide.md
+- docs/OWNER_INPUTS.md
+- docs/PROGRESS.md
+- docs/DECISIONS.md
+- docs/storefront-feature-map.md
+- docs/plans/2026-12-05-cart-favorites.md
+- docs/reports/2026-12-05-cart-favorites.md
+- .env.example
+
+Ignored .env.local may change only under the new private-handling gate. Retain reviewed pre-change schema/diagnostics and existing owned TLS/test artifacts in ignored .local/. Regenerate ignored Prisma client; do not hand edit/stage it. Package scripts/CI may change, but dependency pins and lockfile must not. Restore the owner's pre-existing next-env.d.ts development imports after framework commands and never stage it.
+
+**Delete:** none. Only successful checkout may remove the acting owner's cart-item rows under the separate scope approval. Addresses and delivery rows archive instead of deleting; no parent/history/file/branch removal.
+
+## 4. Database changes
+
+One reviewed forward migration, 20261206000000_commerce_core, after the existing five. Apply first to owned 127.0.0.1:55432/goody_verse_test, then the exact verified Singapore development project nsbxedrbzdqikjowbusp over current verified TLS. No staging/production or shadow reset; preserve historical SQL/checksums/records. Prisma owns migration history; project rules override the skill's generic direct-DDL/Supabase CLI iteration workflow.
+
+Add **13 private tables**, moving the exact application/RLS inventory from **36 to 49**:
+
+| Model / table | Fields and invariants |
+|---|---|
+| CommercePolicy / commerce_policies | Singleton, optimistic version, draft/published revision pointers, admin actor/timestamps; only publication drives checkout |
+| CommercePolicyRevision / commerce_policy_revisions | Immutable validated JSON, unique policy/version, required owner choices and terms/returns snapshot references |
+| DeliveryZone / delivery_zones | Stable ID, versions/revision pointers/lifecycle/admin provenance; archive without rewriting orders |
+| DeliveryZoneRevision / delivery_zone_revisions | Immutable fee/days/COD/selected-area snapshot, unique zone/version |
+| DeliveryArea / delivery_areas | Stable ID/zone FK, normalized division/district/area, private draft membership and active published projection; indexed, unique active normalized assignment |
+| GuestOrderSession / guest_order_sessions | Unique purpose-separated SHA-256 capability digest, expiry/timestamps; proposed 30 days, independent Secure/httpOnly/Lax host-only cookie issued on placement |
+| CustomerAddress / customer_addresses | Current owner FK/version/contact/address/area/default/archive; max 20 active per owner and one active default |
+| Order / orders | Unique number, customer or guest-session provenance, status/payment/version, immutable contact/address/zone/policy/terms snapshots, integer amounts, phone digest, optional manual carrier/reference, UTC timestamps |
+| OrderItem / order_items | Order/variant FKs, immutable title/SKU/options/image-reference/price/tax/quantity/line snapshots, unique order/variant in this no-gift scope |
+| OrderEvent / order_events | Append-only state/payment/claim timeline, typed user/guest provenance, unique stable event key, safe notes |
+| CheckoutReceipt / checkout_receipts | Globally unique request UUID, server owner binding/input/quote digest, unique order reference/timestamp; immutable replay result |
+| Payment / payments | COD method, order FK, amount, unpaid/cash_collected state/version, unique settlement request/reference; no card fields or invented gateway response |
+| NotificationQueue / notification_queue | Unique event/template key, order/event references, pending/attempt metadata; no raw capability or duplicated recipient/contact payload |
+
+Create orders_number_seq with runtime USAGE only. Use the owner's configured immutable base to format GV-... from the sequence; no privileged SETVAL/restart or guessed first merchant number. Sequence gaps after failed allocations are normal; never reuse or renumber an order. Add a unique number constraint.
+
+Extend User/Variant relations. Extend inventory_movements with order/guest-session FKs and actor kind. **The existing user_id becomes nullable only for the explicit new guest-order shape**, with strong new provenance CHECKs: ordinary adjustments still require a real administrator; anonymous sale/cancel requires its order and guest session. Never create fake users to satisfy the old FK. Preserve all old values/actors; stop if any existing row is incompatible. Add unique partial order/variant/reason movement key while retaining the existing submission key and append-only history. All writers call the shared transaction-taking movement routine; no parallel ad-hoc stock path.
+
+Index every FK and owner/date, guest/date, number, status/date, phone/status, delivery assignment and outbox path. Bound poisha/quantity and owner/receipt shapes. Revisions/items/events/receipts are immutable; a trigger protects order snapshot columns while permitting only the planned status, settlement, shipping-reference and owner-claim changes. Orders/payments use optimistic version/current authority and audit/event history. No DELETE on new tables, no UPDATE on append-only tables and no wider old-table grants than exactly reviewed inventory needs.
+
+Enable RLS on all 13 using the existing restricted server-runtime model; no PUBLIC/anon/authenticated grants, SECURITY DEFINER or browser Data API. Better Auth server checks provide user ownership; do not substitute Supabase auth.uid(). Update the exact audit inventory to 49 while retaining every assertion. Preflight all six active checksums and distinguish resolved migration attempts. The old shopping-only migration runner remains historical and must not apply this new migration.
+
+## 5. Dependencies
+
+| Package | Why | License | Size |
+|---|---|---|---|
+| None added/upgraded/removed | Existing Next/React/Prisma 7.10.1/pg/Zod/crypto cover this scope | Existing approved licenses | 0 added package downloads; measure resulting application bundles |
+
+Keep every pin/override/lockfile. Add only a test:commerce command and CI wiring. Missing package/browser/binary or incompatible vendor types require an amendment, not an implicit install or weakened check.
+
+## 6. Commands that will be run
+
+- Planning: read-only source/status/diff/CLI/doc checks. After plan and sensitive approvals, create feat/commerce-core; small explicit-path Conventional Commits per checkpoint. No main/push/merge/tag.
+- Retain .local/commerce-schema-before.prisma. Installed Prisma migrate diff from that schema to prisma/schema.prisma outputs the one new migration, reviewed with constraints/RLS/grants before first application. No db push/reset, historical SQL edit or automatic shadow recreation.
+- npm run db:validate; npm run db:generate; node --import tsx scripts/migrate-commerce.ts --target test; checks; then --target development --confirm-project nsbxedrbzdqikjowbusp under its separate gate.
+- Complete current M10 correction/verification first; preserve every font bound/security assertion and the verified WebKit read-lifetime fix.
+- npm run lint; npm run typecheck; npm run format:check; npm run check:contrast; npm run test:unit; npm run test:integration; npm run build; git diff --check; explicit-file Prettier formatting.
+- Full existing npm run test:e2e, separate npm run test:commerce, npm run test:components. Baseline explicitly sets CHECKOUT_ENABLED=false; commerce config runs CHECKOUT_ENABLED=true on the same owned isolated app/DB. New specs are outside baseline testDir, so no old case is excluded. All six browser projects remain. Serialize singleton commerce-fixture workflows and explicitly exercise concurrency inside DB/browser cases. No DB-writer/suite overlap, higher timeout or new retry/security exception.
+- Prepare CI for both suites without running remote CI, downloading images or pushing.
+- After verification: existing setup-shopping and new setup-commerce narrowly enable approved local switches without printing/changing existing values. Start/control only the owned npm run dev:https preview. Agent performs no development merchant/order fixture entry.
+- Privacy-safe browser diagnostics, nonsensitive screenshots and configured-secret/public-bundle/server-trace scans. No credentials, capabilities, proofs, inbox or personal address in logs/chat/screenshots.
+
+## 7. Environment variables and secrets needed
+
+Names only; no env file is read during planning.
+
+New CHECKOUT_ENABLED defaults false and is local-only. It controls new order acceptance; disabling it leaves authorized existing-order reads/cancellation/fulfilment available.
+
+Existing APP_ENV, SHOPPING_ENABLED, database/TLS/test ownership inputs, customer/admin configuration and RATE_LIMIT_PEPPER are handled privately only under the new gate. Random independent guest capabilities store hashes; no new provider key is needed.
+
+No payment/SMS/email/courier/production credential or CRON_SECRET is requested for this scope. Preserve keys and owner identity; never re-bootstrap admin. Only add the default-off flag to .env.example and narrowly update ignored .env.local after permission.
+
+## 8. External services touched
+
+Planning: read-only official documentation on documented Supabase/Prisma hosts. Implementation: the existing owned local test PostgreSQL and exact Singapore development PostgreSQL with verified TLS. Reuse existing publications/media without creating a bucket or new storage smoke object.
+
+No Data API/Auth migration, new account/project, paid resource, real payment/message/courier call, staging/production mutation, deployment or push.
+
+Sources reviewed 2026-12-06:
+- https://supabase.com/changelog.md — relevant current announcements do not require replacing this pinned server-Postgres path.
+- https://supabase.com/docs/guides/database/postgres/row-level-security.md — grants plus RLS and private access model.
+- https://www.prisma.io/docs/orm/fundamentals/transactions — all-or-nothing writes. Current docs show a newer client API; use locally verified installed Prisma 7.10.1 generated $transaction signatures, without upgrading or copying incompatible examples.
+
+Project migration rules supersede the skill's generic direct-DDL/CLI workflow.
+
+## 9. Risks and how they are handled
+
+- Unaccepted M10/scope expansion: explicit batch exception needs approval; finish M10 first and retain partial milestone coverage. No inferred production permission.
+- Unknown business values: mandatory admin publication; missing fields disable order acceptance. Do not seed Tk 60, VAT, order number, COD limits or delivery promises.
+- Price/address/catalog changes: quote fingerprint includes current cart, publication, policy/zone revisions and normalized input. Require acknowledgement of changed totals; recalculate inside placement. Read/validate quote before own stock deduction; never reject the order by repricing against stock it just reserved. Save immutable accepted facts.
+- Oversell/replay/cancel: current actor/cart version, consistent phone/variant lock order and atomic conditional subtraction/movement. Order/items/receipt/event/outbox commit together. Last copy gives one success; unique reversal/version checks restore once. Retry only proven rolled-back conflicts.
+- COD cap race: normalize/purpose-hash phone; serialize its limit check before counting active COD orders. Enforce published thresholds and human first-time confirmation. Do not auto-cancel unpaid COD using future online-payment expiry rules.
+- IDOR/PII/claims: authoritative current customer/session or independent guest digest; exact current admin permission+2FA. No number-only access or email-only bulk claim. Clear guest-order cookie on customer logout; claimed orders reject old guest authority. Owner-bound address/default/archive. Logs and generic errors never expose contacts.
+- Policy/sequence: previous revisions and orders unchanged; no base change after orders exist, sequence restart or guessed default. Unique published delivery assignments.
+- Operations: cash_collected is a recorded COD settlement, not verified online paid. Unsent outbox never becomes “email sent.” Missing providers/returns remain absent.
+- Migration: exact target/checksum/drift/RLS/grants; isolated first then development. Explicit guest movement CHECK replaces only the old blanket non-null rule; no loss of actor provenance or historical data.
+- Visual readiness: actual-main lookups and real-condition waits, preserving every range/media/count/console/security expectation. Never hide failures by repeated runs until green.
+
+## 10. Test plan
+
+Unit: integer item/delivery/VAT totals and rounding, all selected VAT modes/overflow, stale quote, policy/delivery/address/phone validation, COD/cancellation/state rules. Preserve catalog pricing/role assertions.
+
+Real DB: draft publication isolation; unique delivery assignments/default address; exact 49-table RLS/grants; immutable snapshots/receipts/events and movement provenance; last-copy/phone-cap/duplicate/cancel/settlement races; full rollback; guest-to-customer repost cannot create another order; only successful cart clear; old order survives later price/address/policy edits.
+
+Security: current role/session revocation, forged totals/owner/stock/payment/zone, same-origin/proxy/body/rate limits, guest/customer/staff/admin matrix, guessed references, expiry/digests/cookie realms. Staff remain denied; no staff provisioning.
+
+Browser: existing full baseline plus separate commerce workflow in all Chromium/Firefox/WebKit desktop/mobile projects. Real guarded admin config → guest/customer COD checkout → protected confirmation/history → admin confirmation/packing/shipping/delivery/settlement → cancellation/address/claim. Both themes and normal/reduced motion at 360/768/1280. Retain original Windows WebKit native SameSite metadata limitation with actual wire/origin checks; no new waiver.
+
+Fixtures: owned isolated fake runtime only, admin form/service entry, retained records/history, no cleanup/reset/development merchant orders. New commerce specs omit sensitive traces and blank/close failure contexts only under the separate gate; assertions remain.
+
+Manual: /admin/commerce and /admin/delivery publish actual settings/legal references; real admin product entry; /shop → /cart → /checkout → protected confirmation; /account/orders, /account/addresses, /track-order; /admin/orders fulfilment and manual COD settlement. All on https://127.0.0.1:3000. Owner performs any actual development business/order entry privately.
+
+## 11. Acceptance criteria
+
+- [ ] Plan/batch exception and separate sensitive gates approved; exact inventory/checkpoints.
+- [ ] M10 finished/activated without weakened assertions or falsely accepted original milestones.
+- [ ] Admin forms configure/publish required policy/zones; missing data cannot produce an order.
+- [ ] Guest/customer COD purchase persists correct total/snapshots/protected confirmation/stock without manual SQL/CSV.
+- [ ] Last-copy, duplicate, phone cap and cancellation invariants hold; history preserved.
+- [ ] Owner-only account/addresses/claims; admin actions current-2FA guarded/audited.
+- [ ] Theme, responsive/states/keyboard/motion and existing features retained; no fake provider or production content.
+- [ ] Reviewed migration/49-table permissions verified only on owned test and exact development; all checks/scans pass with actual output.
+- [ ] Local walkthrough/report/feature map/memory accurate; owner ACCEPTED covers only this batch.
+
+## 12. Rollback
+
+Turn CHECKOUT_ENABLED=false to stop new orders while retaining authorized existing-order reads/cancellation/fulfilment. Keep shopping independent. Unpublish a problematic policy/zone through audited UI, never rewrite old orders or reset stock/sequence. Use reviewed revert commits, not reset/force-push. Retain additive tables; applied schema repairs require a new forward amendment. Preserve all secrets/history/owner generated file and ignored artifacts. No destructive down migration or production rollback.
+
+## 13. Open questions and assumptions
+
+Recommended first slice is local COD. Gateway/provider credentials are not configured and no real integration is simulated.
+
+Owner enters/publishes actual delivery fees/areas/days, VAT, first number and COD limits/manual-confirmation readiness before selling. No unrelated domain/provider/returns answers are required to build these configurable forms.
+
+Proposals adopted only through plan plus applicable business gate: checkout cap 10 subject to stock, guest-order session 30 days, 20 active addresses/customer, bounded 100-row lists/strict request sizes. No unanswered selection is treated as an owner fact.
+
+No coupons/gifts/campaigns means full M9 remains incomplete. Cross-device/phone-only claims, online expiry, profile/returns and external providers remain original M4/M11/M12/M15/M16 dependencies. Agent never calls a real person; admin records the human COD procedure.
+
+Any different package/host/file/schema/security rule needs a concrete amendment; routine fixes already inside this approved inventory keep progressing without invented permission gates.
+
+## 14. Owner decision
+
+Approval explicitly includes the batch exception/checkpoints/one final acceptance. It does not itself satisfy section 1.7.
+
+- [x] APPROVED ? owner replied approved on 2026-12-06
+- [ ] APPROVED WITH CHANGES: ____
+- [ ] REJECTED
+
+### Separate scoped section 1.7 approval
+
+**Status:** APPROVED on 2026-12-06: owner replied "approved for all four scoped actions". The four scopes below are authorized for this plan; no additional permission is inferred.
+
+Ask once after plan approval, before affected implementation, for explicit APPROVED covering:
+
+1. This plan's configurable business rules, guest provenance/claim/logout and exact new admin actions: commerce read/write/publish, delivery read/write/publish, orders read/confirm/pack/ship/deliver/cancel/collect-COD. All admin-only/current 2FA; customers only own orders/addresses; staff denied. No role provisioning/public admin signup or weakened check.
+2. Private handling of only .env.example/.env.local and existing owned ignored TLS/test/commerce artifacts, narrow default-off CHECKOUT_ENABLED setup, preserved existing values, no secret output. New commerce specs alone omit sensitive traces; every assertion stays.
+3. Exact reviewed forward migration/sequence/runtime grants and explicit inventory guest-actor shape on owned isolated test and exact development only, with 49-table RLS/old-data verification. No staging/production/reset/public grants/history edits.
+4. Acting-owner successful checkout cart-item removal, stock reservation/exact reversal, own address archive/default/claim and guest-cookie revocation, guarded human COD fulfilment/settlement and audited isolated-fixture policy revisions. No parent/history/file/branch deletion, refund, real provider/message, paid resource, deployment or push.
+
+Prior M10/working-app sensitive approvals do not authorize this new scope.
+
+## 15. Admin-first content and visual impact
+
+/admin/commerce and /admin/delivery deliberately draft/preview/publish real settings. Quotes use published revisions; orders preserve snapshots. Existing catalog/media/CMS contract remains.
+
+/admin/orders requires exact current admin permission+2FA and transactional audit/events. Guest/customer/staff denials and expired/changed-actor checks apply. Customer reads never inherit admin authority.
+
+Reuse published media references only; no upload-provider rewrite, bucket, merchant seed or cleanup. Saved order snapshots are private authorized history, not a route to leak draft metadata.
+
+Account follows screenshot 10 with actual rows/counts; checkout uses current cart/forms/panels and specified contact/address/review structure. No token/font/palette change. Existing motion/focus primitives, reduced-motion and mobile checks remain.
+
+Published VAT policy must also provide an accurate price disclosure on product/catalog/cart surfaces, including explicit exclusion wording if the owner selects exclusive VAT. Do not wait until Place order to reveal the treatment or fabricate a rate before configuration. Public layout/card/price integration is listed above; actual amounts remain calculated only in the server pricing entry.
+
+Owner can configure and run the complete scoped COD purchase/fulfilment flow through UI without SQL/CSV/deployment. Full application/production readiness remains later delivery.
+

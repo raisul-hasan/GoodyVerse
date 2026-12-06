@@ -1,7 +1,7 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** M10 verification stopped at Amendment 4 approval gate; WebKit fix verified; additional visual spec untouched
-**Active branch:** feat/cart-favorites
+**Active task:** Commerce-core implementation; plan and all four scoped actions APPROVED; checkpoint 1 M10 completion
+**Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-06 (Asia/Dhaka)
 
@@ -38,6 +38,26 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-06 - All four commerce-core scoped actions approved
+
+Owner replied "approved for all four scoped actions" after plan approval. Section 14 now authorizes its business/permission changes, narrow private configuration and trace handling, reviewed owned test/development migration and actor-owned commerce operations. Start checkpoint 1 on feat/commerce-core, preserving the owner's unstaged next-env.d.ts imports. The approved combined batch has five working checkpoints and one final acceptance; no production, paid service, live provider, push or deployment is authorized.
+
+### 2026-12-06 - Commerce-core plan approved; new sensitive scopes pending
+
+Owner replied `approved` to `docs/plans/2026-12-06-commerce-core.md`. This adopts its explicit combined batch: finish M10 first, then scoped delivery/pricing, COD checkout/orders, account orders/addresses and administrator fulfilment, with working checkpoints and one final batch acceptance. It does not mark M10 or any incomplete original milestone Accepted.
+
+Ask once for the four separate section 1.7 scopes in plan section 14: exact business/permission/guest-boundary implementation, narrow private configuration/artifact handling, reviewed test/development migration and explicit inventory guest provenance, and actor-owned checkout/stock/address/claim/COD operations. These are pending; no source, schema, environment, service, dependency or branch change has begun. Preserve existing owner next-env diff. Implementation branch remains proposed feat/commerce-core after these approvals.
+
+
+### 2026-12-06 - Owner requested remaining feature development; commerce-core plan drafted
+
+- Owner asked to start the remaining frontend/backend/database features after receiving the feature inventory. Prepared `docs/plans/2026-12-06-commerce-core.md` using all 15 template sections. This is planning permission, not literal APPROVED for implementation.
+- Proposed batch explicitly finishes M10 first, then builds required admin policy/delivery configuration, final server quote, guest/customer COD checkout, atomic order/stock snapshots, protected confirmation/tracking, customer orders/addresses and administrator fulfilment/cash settlement. One final batch acceptance is a proposed exception, not yet adopted. Original milestones stay partial for excluded requirements.
+- Business amounts remain unconfigured until the owner publishes them in admin. No invented delivery fee, VAT, first number or COD limit. New thirteen-table/49-total forward migration and inventory guest-actor provenance are proposals only; no schema/env/service/package/source was changed.
+- All previous M10 code/history/approvals and the owner's unstaged next-env diff are preserved on feat/cart-favorites. Proposed implementation branch is feat/commerce-core after approval. Plan approval and a new separately scoped section 1.7 gate are required; old permissions do not carry to new business/security/DB actions.
+- Online gateway, real messaging/courier, full promotions/profile/returns/marketing and production deployment remain explicit subsequent batches. The broad goal is retained; this first batch does not claim the whole shop launch-ready.
+
 
 ### 2026-12-06 - M10 saved at the exact visual-file approval gate
 
