@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core checkpoint 1; plan, four scopes and Amendment 1 approved; implementing bounded singleton CMS fixtures
+**Active task:** Commerce-core checkpoint 1; Amendment 2 pending for three exact admin preview-link components; prior approvals persist
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-06 (Asia/Dhaka)
@@ -38,6 +38,14 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+### 2026-12-06 - Exact preview-prefetch cause identified; Amendment 2 proposed
+
+Fresh close-event baseline: 179 passed / 1 failed (10.6m). CMS amendment and stronger keyboard close-event hand-off passed all six projects. Remaining WebKit-mobile publishing page error is a canceled speculative RSC request to /admin/content/preview/homepage/[id], 211ms after hard navigation, in the installed Next prefetch fetch/promise chain. Earlier root-path inference from a redacted error was incomplete; private trace now confirms the actual saved-content preview link. Admin-shell prefetch fix is retained but did not cover this separate component.
+
+Concrete Amendment 2 proposes only prefetch=false on existing saved-content, saved-collection and live-product links in three additional admin editor files. No code for this amendment has been changed; wait for APPROVED because those exact files are outside the inventory. Prior plan/four scoped/Amendment 1 approvals remain valid. Do not re-ask those gates. After this correction, verify unchanged strict WebKit workflows and fresh full baseline, then actual successful-exit guarded activation/local public preview and all remaining commerce checkpoints. No intermediate ACCEPTED gate in the approved batch.
+
+Current commits: 16a6ece approved scope, bc77d05 visual/admin navigation, d0d61f8 bounded fixture/history assertions, 4cc9d39 real dialog close-event readiness plus fixed-category shopping diagnostics. Fresh 177 units/14 files, 82 DB cases/10 files (29.76s), build/lint/types/format pass. Focused keyboard six projects: 6 passed (24.3s). An intermediate six-503 focused run remains retained without a claimed cause; no unavailable-service diagnostic recurred in the latest full run. Local shopping remains false and no development preview/browser suite is running. Owned isolated test PostgreSQL remains running. No commerce schema/source/merchant/order fixture yet. Owner next-env development imports remain unstaged; no push/deployment.
 
 ### 2026-12-06 - Commerce-core Amendment 1 approved
 

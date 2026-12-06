@@ -411,3 +411,38 @@ Add assertions that every prior item and revision identity still exists, the new
 - [ ] APPROVED WITH CHANGES: ____
 - [ ] REJECTED
 
+## Plan Amendment 2 - load admin preview links on demand
+
+**Status:** PROPOSED; explicit owner APPROVED pending. No application edit for this amendment has been made.
+
+**Evidence:** The fresh close-event baseline completed 179 passed / 1 failed (10.6m). The CMS fixture correction and shopping keyboard hand-off passed across all six projects. WebKit-mobile's existing product/publishing workflow retained its strict zero-page-error assertion and caught the same canceled RSC fetch. Private trace inspection now identifies the exact request as /admin/content/preview/homepage/[id], not the root storefront route. The error occurs 211ms after hard navigation and points into the installed Next prefetch fetch/promise chain. The saved-content preview Link still has default speculative prefetch. Disabling admin-shell navigation prefetch reduced unnecessary reads but did not address this separate link.
+
+**Exact bounded change:** Add only these three files to this plan's change inventory, and add prefetch={false} to their one existing saved-preview/live-view Link each:
+
+- src/components/admin/content-editor.tsx: Preview saved content, currently near line 982.
+- src/components/admin/collection-editor.tsx: Preview saved collection, currently near line 430.
+- src/components/admin/product-editor.tsx: View live product, currently near line 683.
+
+For each existing link, the complete behavior change is this added prop:
+
+~~~tsx
+<Link
+  prefetch={false}
+  // Preserve every existing href, class, target, rel, child and surrounding guard.
+>
+~~~
+
+The saved content, collection preview and live product load when deliberately opened. Keep the current href/target/rel, version/publication eligibility, unsaved-change protection, server authorization/2FA, audit, layout and appearance. No new feature, refactor, framework/vendor patch or dependency. No test-file edit for this amendment.
+
+**Why approval:** These exact three existing components are outside the approved bounded source inventory. AGENTS section 1.4 requires a concrete amendment and owner APPROVED before changing extra files. The original plan, all four scoped permissions and Amendment 1 remain approved. No new secrets/business/token/permission rule or separate sensitive-action scope is introduced.
+
+**Verification:** Rebuild with the current pinned packages; run lint/types/format, the existing strict WebKit desktop/mobile publishing workflows, then a fresh full 180-case baseline across all original projects, sequentially with separate retained artifacts and zero retries. Preserve all original page-error/CSP/role/media/geometry assertions and timeouts. Existing 177-unit/82-DB/12-component and contrast evidence remains relevant to unchanged logic; repeat if the change or a new failure warrants it. Inspect fixed-category shopping diagnostics if a 503 recurs; retain the earlier intermediate six-503 run without claiming a cause. Only after an actual successful complete checkpoint exit enable the already-approved local shopping switch and review the public loopback preview; then continue commerce checkpoint 2 without another intermediate acceptance gate.
+
+**State:** Amendment 1 and keyboard/diagnostic fixes are committed (d0d61f8, 4cc9d39). Current unit 177/14 files, DB 82/10 files, build/lint/types/format pass; focused keyboard workflow all six projects passes. Local shopping is false; development preview is stopped; no commerce schema/merchant/order fixture has been created. Owner next-env imports remain preserved and unstaged.
+
+**Rollback:** Review/revert only these added prefetch props if unsuitable. Preserve all existing links, assertions, diagnostics and database/history. No deletion/reset/down migration/push/deployment.
+
+- [ ] APPROVED - Amendment 2
+- [ ] APPROVED WITH CHANGES: ____
+- [ ] REJECTED
+
