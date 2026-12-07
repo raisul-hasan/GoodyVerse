@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import {
   createBrowserAdministrator,
   passwordSignInThroughApi,
@@ -93,6 +94,27 @@ test("grouped admin navigation stays usable on desktop and mobile without shop c
     await expect(
       navigation.getByRole("link", { name: "Products", exact: true }),
     ).toHaveAttribute("aria-current", "page");
+  const noMatch = "admin-no-matches-" + randomUUID();
+  await page.getByLabel("Find a title or SKU", { exact: true }).fill(noMatch);
+  await page
+    .getByRole("button", { name: "Search products", exact: true })
+    .click();
+  await expect(
+    page.getByText("No matching records.", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Add product", exact: true }),
+  ).toBeVisible();
+  await page.goto("/admin/media");
+  await page
+    .getByLabel("Search image descriptions", { exact: true })
+    .fill(noMatch);
+  await expect(
+    page.getByRole("heading", { name: "No matching images", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Upload image", exact: true }),
+  ).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

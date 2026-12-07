@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { updateMediaAction, archiveMediaAction } from "@/server/admin/actions";
 import type { MediaItem } from "@/server/media/service";
 import { Button } from "../ui/button";
@@ -165,9 +165,17 @@ function MediaDetails({
     </div>
   );
 }
+const subscribeHydration = () => () => {};
+const clientHydrated = () => true;
+const serverHydrated = () => false;
 export function MediaEditor({ initial }: { initial: readonly MediaItem[] }) {
   const [media, setMedia] = useState([...initial]);
   const [search, setSearch] = useState("");
+  const ready = useSyncExternalStore(
+    subscribeHydration,
+    clientHydrated,
+    serverHydrated,
+  );
   const visible = media.filter((item) =>
     item.alt.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
   );
@@ -184,6 +192,7 @@ export function MediaEditor({ initial }: { initial: readonly MediaItem[] }) {
             id="media-library-search"
             type="search"
             value={search}
+            disabled={!ready}
             onChange={(event) => setSearch(event.target.value)}
           />
         </FormField>

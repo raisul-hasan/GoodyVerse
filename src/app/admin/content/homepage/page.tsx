@@ -30,8 +30,10 @@ export default async function HomepageEditorPage({
         <p className="eyebrow">Content management</p>
         <h1>Homepage and announcements</h1>
         <div className="button-row">
-          <Link href="/admin/content/homepage">New homepage section</Link>
-          <Link href="/admin/content/homepage?kind=banner">
+          <Link prefetch={false} href="/admin/content/homepage">
+            New homepage section
+          </Link>
+          <Link prefetch={false} href="/admin/content/homepage?kind=banner">
             New announcement or banner
           </Link>
         </div>
