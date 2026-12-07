@@ -137,6 +137,21 @@ test("product editor review action preserves unsaved values and existing publica
   await expect(
     page.getByRole("button", { name: "Publish product", exact: true }),
   ).toBeEnabled();
+  await page.getByRole("tab", { name: "Details", exact: true }).click();
+  await page.setViewportSize({ width: 768, height: 800 });
+  await page.evaluate(() => window.scrollTo(0, 1000));
+  await expect(page.locator(".admin-editor-actions")).toBeInViewport();
+  expect(
+    await page.evaluate(() => {
+      const actions = document
+        .querySelector(".admin-editor-actions")
+        ?.getBoundingClientRect();
+      const header = document
+        .querySelector(".admin-topbar")
+        ?.getBoundingClientRect();
+      return Boolean(actions && header && actions.top >= header.bottom);
+    }),
+  ).toBe(true);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

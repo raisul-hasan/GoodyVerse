@@ -609,6 +609,11 @@ test("administrator creates, previews, publishes, revises and archives an editor
       .getByLabel("Paragraph text", { exact: true })
       .fill("Private changed CMS paragraph " + run);
     await page.getByLabel("SEO title", { exact: true }).fill(seo + " edited");
+    const mobileAdmin = (page.viewportSize()?.width ?? 1280) < 1024;
+    if (mobileAdmin)
+      await page
+        .getByRole("button", { name: "Admin menu", exact: true })
+        .click();
     await page.getByRole("link", { name: "Pages", exact: true }).click();
     await page
       .getByRole("dialog", {
@@ -617,6 +622,13 @@ test("administrator creates, previews, publishes, revises and archives an editor
       })
       .getByRole("button", { name: "Stay and edit", exact: true })
       .click();
+    if (mobileAdmin)
+      await page
+        .getByRole("button", {
+          name: "Close Admin navigation",
+          exact: true,
+        })
+        .click();
     await page
       .getByRole("button", { name: "Save content draft", exact: true })
       .click();

@@ -57,7 +57,7 @@
 }
 .admin-account-name {
   display: none;
-  max-width: var(--drawer-max);
+  max-width: var(--catalog-sidebar);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
