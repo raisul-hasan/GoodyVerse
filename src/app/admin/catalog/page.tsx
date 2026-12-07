@@ -1,7 +1,12 @@
 import { requireAdminPage } from "@/server/auth/admin-session";
 import { listTaxonomyDrafts } from "@/server/catalog/taxonomy";
 import { listMedia } from "@/server/media/service";
-import { TaxonomyEditor } from "@/components/admin/taxonomy-editor";
+import {
+  TaxonomyEditor,
+  CatalogSections,
+} from "@/components/admin/taxonomy-editor";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminStatus } from "@/components/admin/admin-status";
 export default async function CatalogPage() {
   const actor = await requireAdminPage("taxonomy.read");
   const [items, media] = await Promise.all([
@@ -10,64 +15,77 @@ export default async function CatalogPage() {
   ]);
   return (
     <section className="form-stack">
-      <header>
-        <p className="eyebrow">Catalog organization</p>
-        <h1>Authors, categories and tags</h1>
-        <p>
-          Save private drafts, then publish the items you want to use in the
-          public catalog.
-        </p>
-      </header>
-      {(["author", "category", "tag"] as const).map((kind) => (
-        <details key={kind} className="editor-card">
-          <summary>Add {kind}</summary>
-          <TaxonomyEditor
-            kind={kind}
-            categories={items.categories}
-            media={media}
-          />
-        </details>
-      ))}
-      {(
-        [
-          { kind: "author", rows: items.authors },
-          { kind: "category", rows: items.categories },
-          { kind: "tag", rows: items.tags },
-        ] as const
-      ).map((group) => (
-        <section key={group.kind} className="form-stack">
-          <h2>
-            {group.kind === "category"
+      <AdminPageHeader
+        eyebrow="Catalog organization"
+        title="Authors, categories and tags"
+        description="Organize your products. Publish these records before selecting them in a product."
+      />
+      <CatalogSections
+        items={(
+          [
+            { kind: "author", rows: items.authors },
+            { kind: "category", rows: items.categories },
+            { kind: "tag", rows: items.tags },
+          ] as const
+        ).map((group) => ({
+          id: group.kind,
+          label:
+            group.kind === "category"
               ? "Categories"
               : group.kind === "author"
                 ? "Authors"
-                : "Tags"}
-          </h2>
-          {group.rows.length === 0 ? (
-            <p className="form-hint">
-              No {group.kind === "category" ? "categories" : group.kind + "s"}{" "}
-              entered yet.
-            </p>
-          ) : (
-            group.rows.map((row) => (
-              <details key={row.id} className="editor-card">
-                <summary>
-                  {row.name || "Unnamed draft"} · {row.status}
-                </summary>
+                : "Tags",
+          content: (
+            <section key={group.kind} className="admin-catalog-group">
+              <header>
+                <h2>
+                  {group.kind === "category"
+                    ? "Categories"
+                    : group.kind === "author"
+                      ? "Authors"
+                      : "Tags"}
+                </h2>
+                <span className="form-hint">
+                  {group.rows.length} saved records
+                </span>
+              </header>
+              <details className="editor-card">
+                <summary>Add {group.kind}</summary>
                 <TaxonomyEditor
-                  key={row.version}
                   kind={group.kind}
-                  initial={row.draft}
-                  version={row.version}
-                  status={row.status}
                   categories={items.categories}
                   media={media}
                 />
               </details>
-            ))
-          )}
-        </section>
-      ))}
+              {group.rows.length === 0 ? (
+                <p className="form-hint">
+                  No{" "}
+                  {group.kind === "category" ? "categories" : group.kind + "s"}{" "}
+                  entered yet.
+                </p>
+              ) : (
+                group.rows.map((row) => (
+                  <details key={row.id} className="editor-card">
+                    <summary className="admin-catalog-summary">
+                      <span>{row.name || "Unnamed draft"}</span>
+                      <AdminStatus status={row.status} />
+                    </summary>
+                    <TaxonomyEditor
+                      key={row.version}
+                      kind={group.kind}
+                      initial={row.draft}
+                      version={row.version}
+                      status={row.status}
+                      categories={items.categories}
+                      media={media}
+                    />
+                  </details>
+                ))
+              )}
+            </section>
+          ),
+        }))}
+      />
     </section>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
+import { Tabs } from "../ui/tabs";
 import { useRouter } from "next/navigation";
 import {
   saveTaxonomyAction,
@@ -19,6 +20,17 @@ type TaxonomyDraft = Omit<TaxonomySnapshot, "schema" | "id" | "media"> & {
   id?: string;
   version: number;
 };
+export function CatalogSections({
+  items,
+}: {
+  items: readonly { id: string; label: string; content: ReactNode }[];
+}) {
+  return (
+    <div className="admin-catalog-sections">
+      <Tabs items={items} label="Catalog sections" />
+    </div>
+  );
+}
 export type TaxonomyChoice = {
   id: string;
   name: string;

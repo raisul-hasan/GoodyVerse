@@ -18,7 +18,8 @@ import type { ContentBlock } from "@/lib/content-blocks";
 import { Button } from "../ui/button";
 import { Input, Select, Textarea, Checkbox } from "../ui/form-controls";
 import { FormField } from "../ui/form-field";
-import { Tabs } from "../ui/tabs";
+import { AdminEditorSections } from "./admin-editor-sections";
+import { AdminStatus } from "./admin-status";
 import { Dialog } from "../ui/dialog";
 import { ContentEditor } from "./content-editor";
 import { VariantEditor } from "./variant-editor";
@@ -136,6 +137,7 @@ export function ProductEditor({
     null,
   );
   const [leavePath, setLeavePath] = useState<string | null>(null);
+  const [selectedSection, setSelectedSection] = useState("details");
   const leaveTrigger = useRef<HTMLElement>(null);
   const taxonomyTrigger = useRef<HTMLButtonElement>(null);
   function update(patch: Partial<EditorInput>) {
@@ -563,30 +565,40 @@ export function ProductEditor({
     </div>
   );
   return (
-    <div className="form-stack">
+    <div className="form-stack admin-editor-top">
+      <Link href="/admin/products" prefetch={false} className="admin-back-link">
+        Back to products
+      </Link>
       <header className="editor-heading">
         <div>
           <p className="eyebrow">Product editor</p>
           <h1>{draft.title || "New product draft"}</h1>
-          <p className="form-hint">
-            Status: {status} · {dirty ? "Unsaved changes" : "Saved"}
+          <p className="form-hint admin-editor-state">
+            Status: <AdminStatus status={status} /> ·{" "}
+            {dirty ? "Unsaved changes" : "Saved"}
           </p>
         </div>
-        <div className="button-row">
-          <Button loading={pending} onClick={save}>
-            Save draft
-          </Button>
-          <Button
-            variant="outline"
-            disabled={dirty || pending || draft.version === 0}
-            onClick={() =>
-              router.push("/admin/products/" + draft.id + "/preview")
-            }
-          >
-            Preview saved draft
-          </Button>
-        </div>
       </header>
+      <div className="admin-editor-actions" aria-label="Product draft actions">
+        <Button loading={pending} onClick={save}>
+          Save draft
+        </Button>
+        <Button
+          variant="outline"
+          disabled={dirty || pending || draft.version === 0}
+          onClick={() =>
+            router.push("/admin/products/" + draft.id + "/preview")
+          }
+        >
+          Preview saved draft
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => setSelectedSection("publication")}
+        >
+          Review &amp; publish
+        </Button>
+      </div>
       {error && (
         <p className="form-error" role="alert">
           {error}
@@ -595,8 +607,10 @@ export function ProductEditor({
       {message && <p role="status">{message}</p>}
       <fieldset disabled={pending} className="form-stack">
         <legend className="sr-only">Product draft fields</legend>
-        <Tabs
+        <AdminEditorSections
           label="Product editor sections"
+          selectedId={selectedSection}
+          onSelectedIdChange={setSelectedSection}
           items={[
             { id: "details", label: "Details", content: details },
             { id: "images", label: "Images", content: images },

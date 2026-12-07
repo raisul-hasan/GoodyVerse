@@ -1,9 +1,29 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** M9 offers/promotions plan and all four scoped actions APPROVED; implementing pricing/persistence foundation
-**Active branch:** feat/offers-promotions
+**Active task:** Admin usability correction and scoped private testing access APPROVED; implementing and verifying the dedicated admin workspace. Deployment preparation and incomplete M9 are deferred.
+**Active branch:** feat/admin-usability
 **Active agent:** Codex
 **Last updated:** 2026-12-07 (Asia/Dhaka)
+
+Admin correction implementation: the owner approved docs/plans/2026-12-07-admin-usability.md and separately approved scoped private testing access. Recorded a SHA-256 preservation manifest for 17 existing non-task files before creating feat/admin-usability from 3a2e96c. Dedicated desktop sidebar/mobile drawer, grouped active routes, separate admin chrome, real-count overview, product action bars/sections, catalog tabs, image-library cards and a homepage list/editor workspace are implemented. Fresh before captures use isolated technical records, not owner data. All 17 protected file hashes still match at the implementation checkpoint.
+
+Checkpoint verification: 265 unit tests / 24 files, 122 integration tests / 19 files, lint, strict typecheck, formatting, both 37/37 contrast suites and the final production build pass. Initial focused browser diagnostics found an ambiguous new selector and WebKit aborted speculative product-list requests; the new selector now targets only the saved-state indicator, and unnecessary admin prefetching is disabled. Both new WebKit workflows then passed with all assertions intact. Full 192-browser regression and final visual/commerce/component checks remain in progress. No original browser assertions, timeouts, security checks or browser projects were weakened.
+
+Owner reprioritized on 2026-12-07: fix the admin panel before deployment. Deployment and unfinished M9 remain deferred. The connected browser host was unavailable; fresh native installed-browser captures are explicitly covered by this approved plan. No merchant data, schema, theme tokens, dependencies, auth/permission logic or external deployment changed. The old owner preview was stopped for the UI build; a fresh reviewed preview is pending verification.
+
+Latest M9 verification: owner approved Amendment 1; its forward repair is applied only to the test database. All eight successful checksums and 58 RLS tables verify. Full integration: 122 passed / 19 files, including 15 new publishing/security tests. Units: 261 passed / 23 files. Lint passes. The initial regression invocation found the owned PostgreSQL process stopped (ECONNREFUSED; no tests executed); restarted only its verified PostgreSQL 18 loopback instance without resetting data, then ran successfully.
+
+Await Amendment 2 approval: review found the new order guard omits delivery VAT from totals comparison. Development remains unchanged and promotions disabled. Direct tsc after restoring the owner's development imports encountered duplicate generated development/check route declarations; use established npm run typecheck route generation next, then restore those imports. No source/type rule or generated-route validation was weakened.
+
+### M9 persistence checkpoint, 2026-12-07 — not complete or accepted
+
+- Canonical offer allocation/validation foundation remains committed as `3a2e96c` (246 unit tests / 23 files passed at that checkpoint). Schema validation and current TypeScript checking pass after generating the expanded Prisma client.
+- New seven-file history applied only to the owned local test database: exact 58 RLS-protected application tables, nine new private tables, runtime grants and no browser/delete access verified. Six prior successful checksums and the new checksum match. Existing rolled-back historical attempts remain untouched.
+- Migration audit initially stopped because parallel UNION ALL results were returned in different orders; read-only comparison proved identical table fingerprints with different ordering. Auditor now sorts both collections by table name and passes. No assertions were removed.
+- Found a new order-trigger record-field CASE defect through a focused PostgreSQL diagnostic (42703). Do not attempt checkout or resume the local app against this partial state. Development database and private activation flags have not been changed by M9; the owned preview was stopped earlier.
+- Plan Amendment 1 proposes one additional forward migration and exact eight-file auditors. Await APPROVED before creating/applying that repair; never edit the already-applied migration. No new business choices, dependencies, hosts or production changes are requested.
+- Uncommitted work: expanded schema/forward migration and verifier, current-schema commerce/CI/audit adjustments, fifteen offer permissions, guarded offer save/read/publication services. These services have passed TypeScript checking but have not yet completed their integration or browser checks. No admin offer UI/public offer wiring is complete.
+- Owner's pre-existing `next-env.d.ts` development imports are restored and remain unstaged. Do not include that file in a working commit.
 
 The milestone table preserves earlier M0 history and the owner's M1 acceptance on 2026-11-28. The owner explicitly approved the combined working-app plan and separately approved all four setup permissions in section 14. It has four tested checkpoints and one final batch sign-off; original milestone coverage remains partial until verified. Verify the zero-cost cloud quote, organization selection and private setup inputs before their affected operations.
 

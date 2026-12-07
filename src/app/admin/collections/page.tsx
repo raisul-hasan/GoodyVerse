@@ -6,6 +6,8 @@ import { AdminDataTable } from "@/components/admin/admin-data-table";
 import { Input } from "@/components/ui/form-controls";
 import { Button } from "@/components/ui/button";
 import { formatDhakaDateTime } from "@/lib/dates";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminStatus } from "@/components/admin/admin-status";
 export default async function CollectionsPage({
   searchParams,
 }: {
@@ -16,14 +18,11 @@ export default async function CollectionsPage({
   const collections = await listCollectionDrafts(actor.session.id, query);
   return (
     <section className="form-stack">
-      <header>
-        <p className="eyebrow">Merchandising</p>
-        <h1>Collections</h1>
-        <p>
-          Choose a story, cover and ordered products. Save privately, then
-          publish.
-        </p>
-      </header>
+      <AdminPageHeader
+        eyebrow="Merchandising"
+        title="Collections"
+        description="Bring products together with a story and a cover. Choose their order, preview and publish."
+      />
       <NewCollectionForm />
       <form method="get" className="button-row">
         <label htmlFor="collection-search">Find a collection</label>
@@ -47,7 +46,7 @@ export default async function CollectionsPage({
             <Link key="name" href={"/admin/collections/" + collection.id}>
               {collection.name}
             </Link>,
-            collection.status,
+            <AdminStatus key="status" status={collection.status} />,
             formatDhakaDateTime(collection.updatedAt),
           ],
         }))}

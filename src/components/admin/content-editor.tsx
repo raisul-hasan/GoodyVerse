@@ -511,8 +511,10 @@ export function CmsEditor({
   initial,
   media: initialMedia,
   references = { product: [], category: [], collection: [] },
+  embedded = false,
 }: {
   kind: CmsKind;
+  embedded?: boolean;
   initial?: CmsState | null;
   media: readonly MediaItem[];
   references?: Record<ReferenceResource, readonly CmsReference[]>;
@@ -663,16 +665,57 @@ export function CmsEditor({
     }
   }
   return (
-    <section className="form-stack">
+    <section className="form-stack admin-cms-editor">
       <header>
         <p className="eyebrow">
           {kind === "settings" ? "Public store settings" : "Content editor"}
         </p>
-        <h1>{title || "New " + kind + " draft"}</h1>
+        {embedded ? (
+          <h2>{title || "New " + kind + " draft"}</h2>
+        ) : (
+          <h1>{title || "New " + kind + " draft"}</h1>
+        )}
         <p>
           Status: {status} · Saved version: {draft.version}
         </p>
       </header>
+      <div className="admin-editor-actions" aria-label="Content draft actions">
+        <Button loading={busy} disabled={!dirty} onClick={save}>
+          Save content draft
+        </Button>
+        {draft.id && !dirty && (
+          <Link
+            className="button"
+            prefetch={false}
+            href={"/admin/content/preview/" + draft.kind + "/" + draft.id}
+            target="_blank"
+            rel="noopener"
+          >
+            Preview saved content
+          </Link>
+        )}
+        <Button
+          disabled={busy || dirty || !draft.id}
+          onClick={(event) => {
+            trigger.current = event.currentTarget;
+            setError("");
+            setOperation("publish");
+          }}
+        >
+          Publish content
+        </Button>
+        <Button
+          variant="outline"
+          disabled={busy || dirty || !draft.id || status === "archived"}
+          onClick={(event) => {
+            trigger.current = event.currentTarget;
+            setError("");
+            setOperation("archive");
+          }}
+        >
+          Archive content
+        </Button>
+      </div>
       {error && (
         <p role="alert" className="form-error">
           {error}
@@ -974,43 +1017,7 @@ export function CmsEditor({
           </>
         )}
       </fieldset>
-      <div className="button-row">
-        <Button loading={busy} disabled={!dirty} onClick={save}>
-          Save content draft
-        </Button>
-        {draft.id && !dirty && (
-          <Link
-            className="button"
-            prefetch={false}
-            href={"/admin/content/preview/" + draft.kind + "/" + draft.id}
-            target="_blank"
-            rel="noopener"
-          >
-            Preview saved content
-          </Link>
-        )}
-        <Button
-          disabled={busy || dirty || !draft.id}
-          onClick={(event) => {
-            trigger.current = event.currentTarget;
-            setError("");
-            setOperation("publish");
-          }}
-        >
-          Publish content
-        </Button>
-        <Button
-          variant="outline"
-          disabled={busy || dirty || !draft.id || status === "archived"}
-          onClick={(event) => {
-            trigger.current = event.currentTarget;
-            setError("");
-            setOperation("archive");
-          }}
-        >
-          Archive content
-        </Button>
-      </div>
+
       {dirty && (
         <p className="form-hint">
           Save the draft before previewing or publishing.

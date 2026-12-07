@@ -1,5 +1,20 @@
 # 13. Admin operating guide (owner-facing acceptance walkthrough)
 
+## Admin workspace correction, 2026-12-07
+
+The owner approved the admin-usability plan and scoped private testing access. The correction is under verification and is not yet owner-accepted. It changes the working layout, not access rights, pricing, stock or publication rules.
+
+- Desktop uses a grouped sidebar: Catalog, Website, Operations and Administration. The selected destination is highlighted; nested editors keep their parent selected. View storefront is available from the workspace.
+- On phones use Admin menu for the full grouped navigation. Products and Collections also have compact shortcuts; Activity and Sign out remain directly available. Escape closes the menu and restores focus.
+- Overview shows real saved-product, private-draft and ready-image counts, with shortcuts to product creation, images, homepage and pages. An empty catalog has an honest explanation and an Add product action.
+- Product editing keeps Details, Images, Variants, Inventory and Publication in separate sections. Save draft and Preview saved draft remain distinct. Review & publish opens Publication without submitting anything. Unsaved values survive section changes. Publishing and archiving retain their confirmation dialogs and current server checks.
+- Stock changes posted under Inventory take effect immediately. Saving product descriptions/images/prices as a draft does not publish them. Never confuse posting a stock movement with publishing a draft.
+- Authors, Categories and Tags have separate tabs. New/edit forms retain their manual entry, media selection, private drafts and deliberate publication.
+- Images shows the uploader beside the visual library on desktop and above it on mobile. Search descriptions, inspect the image and expand Edit image details for metadata/focal controls. Only ready images can be selected for publication.
+- Homepage places Saved sections beside the active editor on desktop. Search the saved records, choose one to edit, or start a new section/banner. Actions stay close to the editor heading; saved changes still need explicit publication.
+
+The public shop's header, announcement and footer are hidden in the admin workspace. Public pages retain their existing layout. The charcoal default, Paper & Pine alternate and centralized fonts remain unchanged. Real merchant entry still requires only the admin UI, with no SQL/CSV/redeployment for normal publication.
+
 **Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
 
 

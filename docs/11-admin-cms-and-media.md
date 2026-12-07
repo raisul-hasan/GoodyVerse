@@ -104,3 +104,6 @@ Build admin permissions **before** exposing admin write operations. Build **admi
 ## 10. Owner decisions still required (do not guess)
 
 The owner must approve actual operating rules: delivery fees/zones, VAT, returns/refunds, gift promotion, COD fraud thresholds, live payment/courier/SMS account details, public contact and business info. The **starter design and admin-first model are already selected for the agent kit**; do not reopen them as blank initial questions. Changes requested later require a plan and approval.
+# Admin usability implementation note (2026-12-07)
+
+The approved presentation correction retains the existing admin-first database/storage contract. Grouped navigation, product sections, visual media cards and the homepage list/editor workspace make the current manual-entry actions easier to find. Save/preview/publish/archive and current server permission/2FA/audit checks remain distinct and authoritative. A client-side section selector or hidden public header is never an authorization check. No upload limit, storage policy, schema, business rule, merchant content or theme token is changed. Posted inventory movements remain immediate; draft content still needs deliberate publication.

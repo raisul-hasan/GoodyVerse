@@ -22,6 +22,7 @@ import { CartDrawer } from "@/components/shop/cart-drawer";
 import { readPublishedPolicy } from "@/server/commerce/settings";
 import { percentInput } from "@/server/commerce/client";
 import { commerceReadiness } from "@/server/commerce/readiness";
+import { AdminPublicChrome } from "@/components/admin/admin-public-chrome";
 
 export const metadata: Metadata = {
   title: "Goody Verse — Books & stationery",
@@ -73,51 +74,56 @@ export default async function RootLayout({
           <a href="#main-content" tabIndex={0} className="skip-link">
             Skip to main content
           </a>
-          {banners
-            .filter(
-              (banner) =>
-                banner.kind === "banner" && banner.placement === "announcement",
-            )
-            .map(
-              (banner) =>
-                banner.kind === "banner" && (
-                  <aside className="announcement" key={banner.id}>
-                    {banner.linkUrl ? (
-                      <Link href={banner.linkUrl}>
-                        {banner.title}
-                        {banner.title && banner.text ? " · " : ""}
-                        {banner.text}
-                      </Link>
-                    ) : (
-                      <p>
-                        {banner.title}
-                        {banner.title && banner.text ? " · " : ""}
-                        {banner.text}
-                      </p>
-                    )}
-                  </aside>
-                ),
-            )}
-          <Header
-            navigation={header?.items ?? fallback}
-            mobileNavigation={mobile?.items ?? header?.items ?? fallback}
-            businessName={store?.businessName}
-          />
+          <AdminPublicChrome>
+            {banners
+              .filter(
+                (banner) =>
+                  banner.kind === "banner" &&
+                  banner.placement === "announcement",
+              )
+              .map(
+                (banner) =>
+                  banner.kind === "banner" && (
+                    <aside className="announcement" key={banner.id}>
+                      {banner.linkUrl ? (
+                        <Link href={banner.linkUrl}>
+                          {banner.title}
+                          {banner.title && banner.text ? " · " : ""}
+                          {banner.text}
+                        </Link>
+                      ) : (
+                        <p>
+                          {banner.title}
+                          {banner.title && banner.text ? " · " : ""}
+                          {banner.text}
+                        </p>
+                      )}
+                    </aside>
+                  ),
+              )}
+            <Header
+              navigation={header?.items ?? fallback}
+              mobileNavigation={mobile?.items ?? header?.items ?? fallback}
+              businessName={store?.businessName}
+            />
+          </AdminPublicChrome>
           <main id="main-content" tabIndex={-1}>
             {children}
           </main>
-          <Footer
-            orderingOpen={checkoutEnabled() && Boolean(readiness?.ready)}
-            navigation={footer?.items}
-            businessName={store?.businessName}
-            tagline={store?.tagline}
-            address={store?.address}
-            phone={store?.phone}
-            email={store?.email}
-            hours={store?.hours}
-            socialLinks={store?.socialLinks}
-          />
-          <CartDrawer />
+          <AdminPublicChrome>
+            <Footer
+              orderingOpen={checkoutEnabled() && Boolean(readiness?.ready)}
+              navigation={footer?.items}
+              businessName={store?.businessName}
+              tagline={store?.tagline}
+              address={store?.address}
+              phone={store?.phone}
+              email={store?.email}
+              hours={store?.hours}
+              socialLinks={store?.socialLinks}
+            />
+            <CartDrawer />
+          </AdminPublicChrome>
         </ShoppingProvider>
       </body>
     </html>

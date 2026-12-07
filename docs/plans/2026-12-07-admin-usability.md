@@ -1,0 +1,221 @@
+# Plan: Make the admin panel clear, polished and easy to operate
+
+**Date:** 2026-12-07 (Asia/Dhaka)
+**Milestone:** Focused admin usability correction across existing M5-M7/M16 surfaces, before catalog deployment. No full milestone completion is implied.
+**Branch:** feat/admin-usability, to be created after approval from the current committed foundation 3a2e96c. Actual branch during planning remains feat/offers-promotions.
+**Status:** APPROVED by the owner on 2026-12-07. The separate scoped private testing access is also explicitly APPROVED. Implementation and verification in progress.
+
+## 1. Goal
+
+Give the owner a coherent admin workspace for entering real products, images and website content. Make navigation, page hierarchy, editing and deliberate publication clear on desktop and a 360px phone, while preserving the existing working services and security.
+
+The owner explicitly made the admin redesign the immediate priority before deployment. Deployment preparation and incomplete M9 promotions are deferred and preserved. This task does not deploy or complete promotions.
+
+## 2. Scope
+
+### Findings and evidence limits
+
+Source inspection confirms that AdminShell renders a single wrapping row of fourteen or more unrelated links, without an active-page indicator or task grouping. The overview contains three bare counts and obsolete development copy. The root layout also renders the public shop header/announcement/footer around administration. Product editing distributes its actions between the page heading and the Publication tab. Catalog organization places all three entity editors in one long page. These are source findings, not claims of a new visual audit.
+
+Attempted current browser inspection through Computer Use reported no browser host and no native pipe. Product Design preflight found no saved external context. The current connected browser could not be captured; no authenticated owner screenshot or credential was read. Existing code, centralized tokens and the owner-provided charcoal reference are the design target. Reference 10-my-account was reviewed for its restrained sidebar/content hierarchy, not its fake customer data or its public-shop chrome. Capture fresh before/after screens using the existing isolated browser tooling once approved; do not present historical screenshots as current evidence.
+
+### In scope
+
+- **A dedicated admin workspace:** desktop left sidebar, restrained top bar, useful content width and consistent page headers. Hide public shopping header, announcements, footer and cart drawer on administration routes using a small route-aware presentation wrapper; preserve the public storefront on other routes. Keep the shared skip link and a single main landmark.
+- **Grouped navigation:** Overview; Catalog (Products, Authors/categories/tags, Collections, Images, Inventory); Website (Homepage, Pages, Menus); Operations (Orders, Checkout policy, Delivery); Settings/activity. Email preview stays conditional on its existing feature gate. All working existing routes remain reachable; no link to unfinished marketing/promotions or a nonexistent feature.
+- Clearly identify the active route and its parent, show the current page context, provide a visible Add product action and View storefront link, and keep account/sign-out controls easy to find. Use text labels rather than decorative or invented icons.
+- **Mobile navigation:** reuse the existing focus-managed drawer, with named groups, active state, Escape/close and focus restoration. Close on deliberate navigation; do not interrupt an unsaved-change confirmation or obscure form actions. No page-wide horizontal overflow or hidden-only-on-hover controls.
+- **Useful overview:** actual existing product/draft/image counts, clear action cards for Add product, Images, Homepage and Pages, and a concise manual-entry workflow. Replace obsolete development copy. No fake sales, revenue, sample catalog, activity charts or unsupported operational claims.
+- **Products:** clear list/search toolbar, honest empty state, status badges and an obvious Add product entry. Present existing record information cleanly; preserve title/SKU search, current result bounds and real statuses. No invented pagination or silently incomplete counts.
+- **Product editor:** consistent page heading, visible saved/unsaved and publication state, sticky save/preview/review actions that do not cover content, and clearly separated Details / Images / Variants / Inventory / Publication sections. Optional presence guidance may point to incomplete sections, but never replaces or weakens server publication validation. Reuse the existing field names, stock actions, confirmations and publish/archive services. Provide a clear route back to Products and a live-product link when available.
+- **Catalog organization:** clear Authors/Categories/Tags grouping using existing accessible controls, reducing the long undifferentiated editor stack. Inline author/category creation from product editing continues to work.
+- **Images and collections:** clear upload/create entry points, restrained cards/list hierarchy, image detail/edit sections and honest empty/search states. Preserve alt text, gallery selection/order/focal controls and archive confirmations.
+- **Homepage, pages, menus and store settings:** align headings, section grouping, list-versus-editor distinction and action placement. Preserve every existing content field and draft/preview/publish/archive action. Improve operations and activity pages with the same shared visual structure without altering their business logic.
+- Preserve charcoal default, the exact Paper & Pine alternate and Fraunces/DM Sans. Use existing semantic colors, spacing, typography, border and motion tokens. New admin CSS is scoped to admin components; no token or font changes are proposed.
+- Verify the redesigned screens and existing manual-entry/publication workflows. Final owner report includes real before/after evidence and exact review URLs; the owner must visually accept the result before deployment preparation resumes.
+
+### Out of scope
+
+Deployment/hosting configuration, actual publishing to Netlify, Git push/merge/main/tag, new providers/packages, theme-token/font/palette changes, database migrations, auth/role/permission/business-rule changes, payment/coupon/gift development, invented analytics, new business modules, broad storefront redesign, agent entry of real merchant content, deletion/reset/cleanup and weakening any test or security rule.
+
+## 3. Files
+
+Planning changes only this plan and factual PROGRESS/DECISIONS entries. No application edit, dependency operation, branch switch or private configuration access before approval.
+
+**Create after approval:**
+
+- src/lib/admin-navigation.ts
+- src/components/admin/admin-navigation.tsx
+- src/components/admin/admin-page-header.tsx
+- src/components/admin/admin-status.tsx
+- src/components/admin/admin-editor-sections.tsx
+- src/components/admin/admin-overview.tsx
+- src/components/admin/admin-public-chrome.tsx
+- src/styles/admin.css
+- tests/unit/admin-navigation.test.ts
+- tests/e2e/admin-usability.spec.ts
+- docs/reports/2026-12-07-admin-usability.md
+
+**Change, limited to this correction:**
+
+- src/app/layout.tsx
+- src/app/admin/layout.tsx
+- src/app/admin/page.tsx
+- src/app/admin/loading.tsx
+- src/app/admin/error.tsx
+- src/app/admin/products/page.tsx
+- src/app/admin/products/new/page.tsx
+- src/app/admin/products/[id]/page.tsx
+- src/app/admin/products/[id]/preview/page.tsx
+- src/app/admin/catalog/page.tsx
+- src/app/admin/collections/page.tsx
+- src/app/admin/collections/[id]/page.tsx
+- src/app/admin/media/page.tsx
+- src/app/admin/inventory/page.tsx
+- src/app/admin/content/homepage/page.tsx
+- src/app/admin/content/pages/page.tsx
+- src/app/admin/content/pages/[id]/page.tsx
+- src/app/admin/content/navigation/page.tsx
+- src/app/admin/content/preview/[type]/[id]/page.tsx
+- src/app/admin/settings/page.tsx
+- src/app/admin/audit/page.tsx
+- src/app/admin/orders/page.tsx
+- src/app/admin/orders/[id]/page.tsx
+- src/app/admin/orders/loading.tsx
+- src/app/admin/orders/error.tsx
+- src/app/admin/commerce/page.tsx
+- src/app/admin/delivery/page.tsx
+- src/components/admin/admin-shell.tsx
+- src/components/admin/admin-data-table.tsx
+- src/components/admin/product-editor.tsx
+- src/components/admin/variant-editor.tsx
+- src/components/admin/taxonomy-editor.tsx
+- src/components/admin/collection-editor.tsx
+- src/components/admin/media-editor.tsx
+- src/components/admin/media-picker.tsx
+- src/components/admin/file-upload.tsx
+- src/components/admin/inventory-form.tsx
+- src/components/admin/publication-controls.tsx
+- src/components/admin/content-editor.tsx
+- src/components/admin/navigation-editor.tsx
+- src/components/admin/settings-editor.tsx
+- src/components/admin/order-list.tsx
+- src/components/admin/order-editor.tsx
+- src/components/admin/commerce-settings-editor.tsx
+- src/components/admin/delivery-editor.tsx
+- src/components/ui/tabs.tsx (only optional controlled selection, retaining default behavior and keyboard semantics)
+- src/styles/globals.css (import the scoped admin stylesheet)
+- tests/e2e/admin-publishing.spec.ts
+- tests/e2e/admin-cms.spec.ts
+- docs/06-pages-spec.md
+- docs/11-admin-cms-and-media.md
+- docs/13-admin-operating-guide.md
+- docs/PROGRESS.md
+- docs/DECISIONS.md
+- START-HERE.md
+
+**Delete:** none.
+
+Existing browser specs may receive only navigation steps/selectors necessary for moved presentation while retaining every original behavior assertion, data verification, security check, timeout, browser, worker count and retry setting. All other source and specs remain unchanged. Additional paths require an approved amendment.
+
+### Preserve work already in progress
+
+Record exact current dirty-file inventory and hashes before implementation. Preserve all M9 schema, migrations, scripts, services, tests and permissions as they are; do not repair or activate M9 during this task. Create the task branch without resetting, stashing, deleting or rewriting those changes. Commit only the listed admin UI/docs/new tests; exclude all existing M9 source changes. PROGRESS/DECISIONS retain their earlier facts and record this reprioritization. Owner's pre-existing next-env.d.ts development imports are preserved/restored after framework commands and never staged. No automatic branch cleanup. This UI branch is not by itself the later deployment release branch.
+
+## 4. Database changes
+
+None. No schema, migration, RLS, grant, counter, price, stock or order rule changes. The current isolated test database has eight successful migrations and 58 application tables; use the existing verified environment, without reset, history edit or a new migration. The actual development project remains at its accepted earlier schema. Do not regenerate that database from the unfinished M9 schema.
+
+Only technical fixtures in the owned isolated test database may be written through existing guarded catalog/media/CMS/stock services during tests. No real merchant content, order processing, admin bootstrap, credential changes or production data mutation. Current exact server action and 2FA guards remain authoritative; hiding public chrome is presentation, never authorization.
+
+## 5. Dependencies
+
+| Package | Why | License | Size |
+|---|---|---|---|
+| None added/changed | Reuse installed Next.js/React, existing drawer/tabs/forms and token CSS | Existing lockfile unchanged | No new dependency payload |
+
+No icon, chart, animation, admin-template or UI-framework install. No package/lockfile/config-version change.
+
+## 6. Commands that will be run
+
+- Read-only rg, file reads, git status/diff/log and hashes for the bounded task and preservation audit.
+- After approval: git switch -c feat/admin-usability from the existing committed 3a2e96c foundation; git add only bounded task paths; working Conventional Commits; no push or merge.
+- Existing installed prettier on changed application/test files, npm run lint, npm run format:check, npm run typecheck, npm run test:unit, npm run test:integration and npm run check:contrast.
+- npm run build; original npm run test:e2e, npm run test:commerce and npm run test:components, sequentially against their isolated database. No browser installation, extra retries, longer timeouts, reduced assertion set or omitted project.
+- Existing Playwright runner may execute a focused new admin-usability spec for diagnosis, followed by the full unchanged suites. Use installed browser binaries and controlled technical accounts. This plan explicitly requests owner permission to use that installed browser tooling for current before/after visual capture, because the connected browser host is unavailable.
+- Existing npm run dev:https or npm run preview:https -- --port 3000 for owner walkthrough; current root data-bearing preview is retained until the approved implementation needs a restart. Local test server 3100 remains separate. Stop/restart only owned preview/test processes; no unrelated app shutdown.
+- Native Windows browser/startup escalation may be needed for the previously reproduced sandbox limitation; private diagnostics remain ignored and redacted. No external deployment or live provider command.
+
+## 7. Environment variables and secrets needed
+
+No new variables or secrets. Tests/preview use existing APP_ENV, APP_BUILD_TARGET, BETTER_AUTH_URL, NEXT_PUBLIC_BASE_URL, DATABASE_URL, TEST_DATABASE_URL, TEST_DIRECT_URL, TEST_STORAGE_MODE, SUPABASE_URL, SUPABASE_STORAGE_BUCKET, SUPABASE_SECRET_KEY, BETTER_AUTH_SECRET, ADMIN_2FA_ENCRYPTION_KEY, RECOVERY_CODE_PEPPER, RATE_LIMIT_PEPPER and existing feature flags. No key value is printed, pasted or committed.
+
+AGENTS section 1.7 requires a separate explicit APPROVED for private configuration/test-artifact handling before tests/preview read it. Request once after plan approval: only existing .env.local plus owned ignored TLS/test-auth/media diagnostics used by the current wrappers; no modification of merchant values or production secrets. Reuse the already configured admin; never read/bootstrap/reset the owner's password or factor. No token/design/auth/role/permission change is in scope.
+
+## 8. External services touched
+
+No new destination. Tests use the existing owned loopback PostgreSQL and fake file-backed storage. Actual read-only owner preview can use the existing Singapore development Supabase project/storage after the applicable scoped private-access approval. Existing font hosts may be requested by the installed production build under the approved font flow. No Netlify/Vercel account/project change, real message, payment/courier/email API, paid resource, public screenshot upload or deployment.
+
+## 9. Risks and handling
+
+- **New navigation breaks an old task:** keep working routes, exact action labels and browser journeys; test direct URLs, active parents, back navigation and viewport changes. Every nav item must land on an existing screen.
+- **Dirty M9 work accidentally enters a UI commit:** keep a before/after hash inventory and explicit staged-path review; never stage the schema, new migrations, permission logic or M9 source/tests.
+- **Public chrome disappears on the wrong page:** strict route-boundary matching, unit cases for /admin versus similar public slugs, and storefront/customer regression coverage. No DB/auth code in a client navigation module.
+- **Sticky toolbar hides errors/content:** nonoverlapping document layout, reachable fields/actions at 360px and zoom; test keyboard scrolling and dialogs.
+- **Editor refactor loses unsaved values:** preserve mounted tab panels, stable field state, existing version checks, leave-page warnings and confirmation behavior. No autosave, implicit publish or hidden side effects.
+- **Mobile drawer competes with leave confirmation:** retain the existing dirty-draft navigation guard and focus restoration; do not close a dirty form without its current confirmation.
+- **Checklist incorrectly promises publication:** guidance only, based on existing entered fields; real server validation and corrective errors stay authoritative.
+- **Global styling changes the shop:** new CSS scoped to administration with existing tokens. No shared token edit; both themes and public visual regressions checked.
+- **Sensitive captures:** use isolated technical accounts/content; capture authenticated editor screens only after sign-in/2FA, never passwords, QR/recovery codes, preview mail or owner data. New sensitive specs keep tracing off; original trace/security settings stay unchanged.
+- **Overclaiming quality:** current connected-browser visual audit is unavailable. Fresh baseline/after captures, inspection and owner review are mandatory before calling the correction accepted. No claim of universal perfection or production readiness.
+
+## 10. Test plan
+
+**Unit:** route matching, grouped navigation/current parent/breadcrumb consistency, conditional email link and no false prefix match. Existing tabs/workshop keyboard semantics and full current units remain.
+
+**Integration:** full current suite unchanged, preserving exact 58-table/security checks and original catalog/media/CMS publication/stock/permission behavior. No new database/business implementation is proposed.
+
+**End-to-end:** all original six browser projects and commerce/component checks. New admin usability spec covers desktop/sidebar and mobile drawer, active page, back paths, sign-out, overview links/count truth, empty and populated lists, product tabs with unsaved values, save/preview/review/publish/archive, image upload and catalog/homepage updates. Existing publishing/CMS tests retain their complete product/collection/content assertions. Add direct route/no-public-chrome checks and public/storefront chrome regression checks.
+
+**Visual:** before/after Overview, Products, populated Product editor (Details/Images/Publication), Catalog, Images and Homepage editor at 360/768/1280px, charcoal and Paper & Pine; keyboard focus/drawer, reduced motion, real technical images, text wrapping and zero page-wide horizontal overflow. Test lists and honest empty states. Review saved captures, not merely file existence. No fake dashboard data.
+
+**Owner walkthrough:** https://127.0.0.1:3000/sign-in/admin; private sign-in/2FA; Overview -> Add product; Authors/categories/tags; Images; Details/Images/Variants/Inventory/Publication -> Save draft -> private Preview -> explicit Publish; View storefront -> Shop/product. Edit Homepage/Pages/Menus; check active navigation and mobile drawer. Owner alone enters real merchant records; automated publication fixtures stay isolated.
+
+## 11. Acceptance criteria
+
+- [ ] Owner approved plan; separate private testing scope approved before applicable access.
+- [ ] Existing M9/owner changes preserved, unstaged and unmodified; task commits contain only bounded correction paths.
+- [ ] Grouped active navigation, mobile drawer and dedicated admin workspace are coherent and usable.
+- [ ] Overview, product entry/list/editor, catalog, media and content pages have clear hierarchy/actions and truthful states.
+- [ ] All existing routes, field capabilities, confirmations, current 2FA/permissions/audit and publication behavior remain working.
+- [ ] Owner can manually create every currently supported catalog/content item with no SQL, CSV or redeployment.
+- [ ] Fresh visual review, both themes, 360px, keyboard/reduced-motion, full tests/lint/types/build/format/contrast/privacy pass with actual output retained.
+- [ ] No new package, schema, theme token, fake data, public secret, skipped test or console/page error.
+- [ ] Docs and report accurately record scope/evidence/remaining deployment work.
+- [ ] Owner replies ACCEPTED after reviewing the actual admin panel.
+
+## 12. Rollback
+
+Use reviewed revert commits for this bounded UI correction. Preserve all data, history, media, M9 files and owner edits; no reset, file/branch deletion or migration rollback. Keep the last working local preview available where practical. No remote release has occurred. Any new file/scope/behavior beyond this list needs an approved amendment.
+
+## 13. Open questions and assumptions
+
+- The existing charcoal direction and fonts are settled; this is a workspace/layout correction, not a new theme. Existing code and owner-provided reference supply the visual target; no template rebuild or image-generation alternatives are required.
+- Owner's latest instruction makes admin usability immediate; deployment preparation resumes only after this correction is reviewed. Promotions remain deferred and unaccepted.
+- No new merchant fact is needed for a UI correction. Actual counts and content may be empty; present helpful empty states.
+- Detailed current visual capture requires the installed browser tooling because the connected browser host is unavailable. Approval of the explicit capture/test command scope authorizes its use, not access to the owner's private browser credentials.
+- Plan lists a bounded presentation pass across existing admin pages; it does not promise new operational modules, global search, analytics, live providers or deployment.
+
+## 14. Owner decision
+
+- [x] APPROVED - owner replied Approved, then separately APPROVED the scoped private testing access on 2026-12-07
+- [ ] APPROVED WITH CHANGES: ____
+- [ ] REJECTED
+
+Approval is required by AGENTS.md sections 1.2-1.4, not by an invented design gate. The separate section 1.7 private-test configuration gate is stated above; no further token/auth/business/dependency gate is introduced for this plan.
+
+## 15. Admin-first content and visual impact
+
+This directly improves existing /admin product/catalog/collection/media/inventory and content/settings workflows. Drafts remain private, previews guarded, publication deliberate, and public Shop/Search/Category/Product/Home updates still use saved published records and existing revalidation. Server current-session action permissions, completed 2FA and audit writes remain untouched and tested, including guest/customer/staff/revoked denial.
+
+Images still use the existing private object store and database metadata; no upload-size/storage-policy change or cleanup. Charcoal, exact Paper & Pine, centralized fonts/tokens and reduced motion remain. The owner continues all normal merchandising/content entry entirely through the admin UI.

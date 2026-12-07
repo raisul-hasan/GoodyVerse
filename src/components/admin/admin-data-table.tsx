@@ -37,7 +37,12 @@ export function AdminDataTable({
             ))
           ) : (
             <tr>
-              <td colSpan={columns.length}>No matching records.</td>
+              <td className="admin-empty-cell" colSpan={columns.length}>
+                <p>No matching records.</p>
+                <p className="form-hint">
+                  Create your first item or try a different search.
+                </p>
+              </td>
             </tr>
           )}
         </tbody>

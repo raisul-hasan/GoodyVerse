@@ -4,6 +4,8 @@ import { listCmsDrafts } from "@/server/cms/admin";
 import { AdminDataTable } from "@/components/admin/admin-data-table";
 import { Input } from "@/components/ui/form-controls";
 import { Button } from "@/components/ui/button";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminStatus } from "@/components/admin/admin-status";
 export default async function PagesPage({
   searchParams,
 }: {
@@ -14,17 +16,16 @@ export default async function PagesPage({
   const pages = await listCmsDrafts(actor.session.id, { kind: "page", search });
   return (
     <section className="form-stack">
-      <header>
-        <p className="eyebrow">Editorial content</p>
-        <h1>Pages</h1>
-        <p>
-          Write verified shop information, preview privately and publish when
-          ready.
-        </p>
-        <Link className="button" href="/admin/content/pages/new">
-          Add page
-        </Link>
-      </header>
+      <AdminPageHeader
+        eyebrow="Website content"
+        title="Pages"
+        description="Manage your About page, FAQ and policies. Draft edits stay private until published."
+        actions={
+          <Link className="button" href="/admin/content/pages/new">
+            Add page
+          </Link>
+        }
+      />
       <form method="get" className="button-row">
         <label htmlFor="page-search">Find a page title</label>
         <Input
@@ -49,7 +50,7 @@ export default async function PagesPage({
                 ? page.draft.title || "Untitled draft"
                 : "Content draft"}
             </Link>,
-            page.status,
+            <AdminStatus key="status" status={page.status} />,
             page.version,
           ],
         }))}

@@ -5,6 +5,9 @@ import { AdminDataTable } from "@/components/admin/admin-data-table";
 import { Input } from "@/components/ui/form-controls";
 import { Button } from "@/components/ui/button";
 import { formatDhakaDateTime } from "@/lib/dates";
+import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminStatus } from "@/components/admin/admin-status";
+import { FormField } from "@/components/ui/form-field";
 export default async function ProductsPage({
   searchParams,
 }: {
@@ -15,25 +18,26 @@ export default async function ProductsPage({
   const products = await listProductDrafts(actor.session.id, query);
   return (
     <section className="form-stack">
-      <header>
-        <p className="eyebrow">Catalog</p>
-        <h1>Products</h1>
-        <p>
-          Keep drafts private. Preview and publish when each product is ready.
-        </p>
-        <Link className="button" href="/admin/products/new">
-          Add product
-        </Link>
-      </header>
-      <form method="get" className="button-row">
-        <label htmlFor="product-search">Find a title or SKU</label>
-        <Input
-          id="product-search"
-          name="q"
-          type="search"
-          defaultValue={query}
-          maxLength={200}
-        />
+      <AdminPageHeader
+        eyebrow="Catalog"
+        title="Products"
+        description="Manage your books and stationery. Save edits privately, then publish when you are ready."
+        actions={
+          <Link prefetch={false} className="button" href="/admin/products/new">
+            Add product
+          </Link>
+        }
+      />
+      <form method="get" className="admin-toolbar">
+        <FormField id="product-search" label="Find a title or SKU">
+          <Input
+            id="product-search"
+            name="q"
+            type="search"
+            defaultValue={query}
+            maxLength={200}
+          />
+        </FormField>
         <Button type="submit" variant="outline">
           Search products
         </Button>
@@ -44,11 +48,15 @@ export default async function ProductsPage({
         rows={products.map((product) => ({
           id: product.id,
           cells: [
-            <Link key="title" href={"/admin/products/" + product.id}>
+            <Link
+              prefetch={false}
+              key="title"
+              href={"/admin/products/" + product.id}
+            >
               {product.title || "Untitled draft"}
             </Link>,
             product.type,
-            product.status,
+            <AdminStatus key="status" status={product.status} />,
             product._count.variants,
             formatDhakaDateTime(product.updatedAt),
           ],

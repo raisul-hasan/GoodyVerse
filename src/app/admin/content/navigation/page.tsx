@@ -19,7 +19,7 @@ export default async function NavigationPage({
     <div className="form-stack">
       <header>
         <p className="eyebrow">Site navigation</p>
-        <h2>Menus</h2>
+        <h1>Menus</h1>
         <p>
           Keep separate header, mobile and footer menus. Save and preview before
           publication.
@@ -38,7 +38,7 @@ export default async function NavigationPage({
           </li>
         ))}
       </ul>
-      <CmsEditor key={id ?? "new"} kind="navigation" {...data} />
+      <CmsEditor embedded key={id ?? "new"} kind="navigation" {...data} />
     </div>
   );
 }

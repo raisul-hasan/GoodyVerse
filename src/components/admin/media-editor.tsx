@@ -8,6 +8,7 @@ import { Input, Textarea, Checkbox } from "../ui/form-controls";
 import { FormField } from "../ui/form-field";
 import { EmptyState } from "../ui/feedback";
 import { FileUpload } from "./file-upload";
+import { AdminStatus } from "./admin-status";
 
 function MediaDetails({
   item,
@@ -171,55 +172,71 @@ export function MediaEditor({ initial }: { initial: readonly MediaItem[] }) {
     item.alt.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
   );
   return (
-    <div className="form-stack">
-      <FileUpload
-        onUploaded={(item) => setMedia((current) => [item, ...current])}
-      />
-      <FormField id="media-library-search" label="Search image descriptions">
-        <Input
-          id="media-library-search"
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
+    <div className="admin-media-layout">
+      <aside>
+        <FileUpload
+          onUploaded={(item) => setMedia((current) => [item, ...current])}
         />
-      </FormField>
-      {visible.length === 0 ? (
-        <EmptyState title="No matching images">
-          Upload an image or change your search.
-        </EmptyState>
-      ) : (
-        <ul className="media-grid">
-          {visible.map((item) => (
-            <li className="editor-card form-stack" key={item.id}>
-              <h2>{item.alt || "Unfinished upload"}</h2>
-              <p className="form-hint">
-                Status: {item.status} · {item.width} × {item.height}
-              </p>
-              {item.status === "ready" ? (
-                <details>
-                  <summary>Edit image details</summary>
-                  <MediaDetails
-                    item={item}
-                    onChanged={(changed) =>
-                      setMedia((current) =>
-                        current.map((old) =>
-                          old.id === changed.id ? changed : old,
-                        ),
-                      )
-                    }
-                  />
-                </details>
-              ) : (
+      </aside>
+      <div className="form-stack">
+        <FormField id="media-library-search" label="Search image descriptions">
+          <Input
+            id="media-library-search"
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </FormField>
+        {visible.length === 0 ? (
+          <EmptyState title="No matching images">
+            Upload an image or change your search.
+          </EmptyState>
+        ) : (
+          <ul className="media-grid">
+            {visible.map((item) => (
+              <li className="editor-card form-stack" key={item.id}>
+                {item.status === "ready" && (
+                  <div className="admin-library-cover">
+                    <Image
+                      src={"/api/media/" + item.id + "?preview=1&rendition=360"}
+                      alt={item.alt}
+                      width={item.width}
+                      height={item.height}
+                      unoptimized
+                    />
+                  </div>
+                )}
+                <h2>{item.alt || "Unfinished upload"}</h2>
                 <p className="form-hint">
-                  {item.status === "failed" || item.status === "pending"
-                    ? "This image is private and cannot be published. Upload it again to try a new copy."
-                    : "This image is archived."}
+                  <AdminStatus status={item.status} /> · {item.width} ×{" "}
+                  {item.height}
                 </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+                {item.status === "ready" ? (
+                  <details>
+                    <summary>Edit image details</summary>
+                    <MediaDetails
+                      item={item}
+                      onChanged={(changed) =>
+                        setMedia((current) =>
+                          current.map((old) =>
+                            old.id === changed.id ? changed : old,
+                          ),
+                        )
+                      }
+                    />
+                  </details>
+                ) : (
+                  <p className="form-hint">
+                    {item.status === "failed" || item.status === "pending"
+                      ? "This image is private and cannot be published. Upload it again to try a new copy."
+                      : "This image is archived."}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

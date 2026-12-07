@@ -11,18 +11,27 @@ type TabItem = Readonly<{
 export function Tabs({
   items,
   label,
+  selectedId,
+  onSelectedIdChange,
 }: {
   items: readonly TabItem[];
   label: string;
+  selectedId?: string;
+  onSelectedIdChange?: (id: string) => void;
 }) {
   const prefix = useId();
   const [selected, setSelected] = useState(
     items.find((item) => !item.disabled)?.id,
   );
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const activeId = items.some((item) => item.id === selected && !item.disabled)
-    ? selected
+  const currentId = selectedId ?? selected;
+  const activeId = items.some((item) => item.id === currentId && !item.disabled)
+    ? currentId
     : items.find((item) => !item.disabled)?.id;
+  function select(id: string) {
+    if (selectedId === undefined) setSelected(id);
+    onSelectedIdChange?.(id);
+  }
   return (
     <div>
       <div role="tablist" aria-label={label} className="tabs-list">
@@ -39,7 +48,7 @@ export function Tabs({
             aria-selected={activeId === item.id}
             disabled={item.disabled}
             tabIndex={activeId === item.id ? 0 : -1}
-            onClick={() => setSelected(item.id)}
+            onClick={() => select(item.id)}
             onKeyDown={(event) => {
               if (
                 !["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)
@@ -62,7 +71,7 @@ export function Tabs({
                           enabled.length
                       ];
               if (next === undefined) return;
-              setSelected(items[next].id);
+              select(items[next].id);
               refs.current[next]?.focus();
             }}
           >
