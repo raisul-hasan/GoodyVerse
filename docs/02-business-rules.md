@@ -36,11 +36,13 @@ Catalog and taxonomy are **created and managed by admin only** through the admin
 2. The **original price** shown = `compare_at_price` if set, otherwise the normal `price` when a campaign applies.
 3. **Badge** = `round((1 - effective / original) * 100)` shown only when positive. Never typed by hand.
 4. A **sale campaign** has name, percentage, start, end, active flag, and the products or categories it covers. The Sale page countdown counts to the end time given by the server.
-5. **Stacking:** a campaign price and a promo code never stack. The customer gets whichever gives the **lowest final price** for that line. (OWNER TO CONFIRM)
+5. **Stacking:** a campaign price and a promo code never stack. The customer gets whichever gives the **lowest final price** for that line. Owner confirmed this planning policy on 2026-12-07; M9 implementation still requires its plan and scoped approvals.
 
 ## 6. Promo codes
 Fields: code (case-insensitive), type (percentage or fixed amount), value, minimum subtotal, start and end date, total usage limit, per-customer limit, applicable categories (optional).
 Validation order: exists, active, within dates, total limit not reached, per-customer limit not reached, minimum subtotal met, applies to cart items. Each failure has its own clear message. A redemption is recorded when the **order is placed**, not when the code is typed.
+
+**Owner-confirmed M9 planning policy, 2026-12-07:** a per-customer-limited code requires current verified sign-in; codes without that restriction can work for guests. Cancellation before shipping returns usage once, preserving historical redemption/release records. Runtime implementation is not yet approved; see the draft offers plan.
 
 ## 7. Free gift (the "free bookmark")
 - A **promotion** has: trigger, gift variant, quantity (1 per order), start and end dates, active flag.

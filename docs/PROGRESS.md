@@ -1,7 +1,7 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Local COD commerce-core batch ACCEPTED on 2026-12-07; awaiting owner selection of the next task
-**Active branch:** feat/commerce-core
+**Active task:** M9 offers/promotions plan and all four scoped actions APPROVED; implementing pricing/persistence foundation
+**Active branch:** feat/offers-promotions
 **Active agent:** Codex
 **Last updated:** 2026-12-07 (Asia/Dhaka)
 
@@ -38,6 +38,23 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+
+### 2026-12-07 - All four M9 scoped actions APPROVED; implementation begins
+
+Owner explicitly replied APPROVED for all four scoped actions. The plan, proposed mechanics and exact section 14 business/permission, private handling, reviewed forward-migration/constraint and guarded stock/code/fixture scopes are now authorized. Created feat/offers-promotions from accepted commerce handoff b863441, preserving owner generated-file edits. Implement the bounded plan, verify working increments and commit; one final M9 report/ACCEPTED gate. No new package/host/paid resource/live provider/message, deployment/push or historical migration edit. No repeated permission request unless scope actually changes.
+
+
+### 2026-12-07 - M9 offer plan APPROVED; four new-task sensitive scopes pending
+
+Owner replied approved to docs/plans/2026-12-07-offers-promotions.md. Record adoption of the plan scope and explicitly proposed mechanics, alongside the three earlier confirmed policies. Plan approval does not itself grant section 1.7 permission for financial/admin-action changes, private configuration, reviewed constraint/migration application and guarded stock/code/fixture operations. Request those four scopes once as listed in plan section 14; do not repeat a scope after it is explicitly granted unless the boundary changes. No implementation, branch switch, secret/configuration read, dependency, database action, resource, message, push or deployment has started. Actual branch remains feat/commerce-core with planning docs uncommitted; owner next-env changes remain untouched. Create feat/offers-promotions and begin approved work after the separate scopes are authorized.
+
+
+### 2026-12-07 - Owner selected next task; M9 offer plan drafted, implementation not approved
+
+After ACCEPTED, owner requested continuing to the next task. Reviewed remaining roadmap/dependencies, business/owner inputs, relevant source, current single pricing/stock/order contracts, reference Sale/Cart/Product images and official Prisma/Supabase docs/changelog. Proposed M9 campaigns, codes and gifts with their mandatory admin forms; no online provider or full M17 work. Owner confirmed three planning policies: better single discount per item, verified sign-in for customer-limited codes and once-only coupon-use return on cancellation before shipping. Recorded these facts in DECISIONS/business rules/OWNER_INPUTS without changing runtime.
+
+Draft: docs/plans/2026-12-07-offers-promotions.md, following the provided template, with exact source inventory, nine proposed private tables (49 to 58), legacy history/receipt compatibility, paid+gift same-SKU aggregation, authoritative filtering before pagination, risks/tests/rollback and new-task sensitive gates. No implementation, branch switch, app/configuration/secret read, package change, DB connection/migration, resource, real message, push or deployment. Existing accepted commerce state and owner next-env edits remain intact. Planning docs are uncommitted on the actual branch and will move to the proposed task branch only after approval. Await APPROVED for this plan, then its explicit new sensitive scopes before affected actions.
 
 
 ### 2026-12-07 - Owner ACCEPTED the local COD commerce batch

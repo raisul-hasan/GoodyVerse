@@ -98,3 +98,10 @@ Items-only current-price M10 delivery; pre-orders favorite-only; guest 30 days; 
 The owner approved the commerce-core batch and all four scoped actions. COD checkout uses current published admin-entered rules; no example fee/VAT/base/limit below has become a merchant fact. In `/admin/commerce`, enter first order number, VAT mode/rate/delivery VAT, open COD limit, high-value rule/threshold, human confirmation readiness and already-published terms/returns. In `/admin/delivery`, enter real division/district/area, fee, expected days and COD availability. Save, preview, then publish deliberately. The first order base locks after an order exists. No development order/config fixture was entered by the agent; test values live only in the isolated test database.
 
 Approved technical boundaries: 10 per variant subject to stock; COD only; human phone confirmation for first-time or configured high-value calls; independent 30-day guest browser capability; explicit claim requires both that capability and a currently verified matching customer email; up to 20 active saved addresses. Real OTP/email/SMS, online payment, courier booking, returns/refunds, additional account/profile functions and deployment await later approved work. Do not paste private values or provider keys into this document or chat.
+
+## 11. M9 planning choices (confirmed 2026-12-07)
+
+- Owner selected the better single discount per eligible item; campaign and code do not combine on that line.
+- Codes with per-customer usage limits require verified sign-in; unrestricted codes can work for guests.
+- Pre-shipping cancellation returns coupon usage once; historical redemption/release records remain.
+- These are planning choices, not implementation/scoped setup approval. The draft plan is docs/plans/2026-12-07-offers-promotions.md. Exact campaign/code/gift values, schedules, eligibility thresholds, real SKU and copy will be entered/published in admin. Other proposed mechanics remain subject to plan approval; no merchant values are invented or added to runtime during planning.
