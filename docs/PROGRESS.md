@@ -40,6 +40,13 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 ## Task log (newest first)
 
 
+### 2026-12-07 - M9 pricing/validation foundation verified
+
+Added the internal offers case to the single pricing entry, preserving all existing catalog/cart/checkout behavior while public integration is still pending. Exact percent line rounding, capped/stable largest-remainder fixed allocation, better campaign/code selection without stacking, no-benefit code handling, net-based gift threshold and shared paid/gift SKU stock eligibility are covered. Added strict incomplete-draft versus publication schemas and Bangladesh timezone form conversion/round-trip validation. No separate money calculator or browser authority.
+
+Full unit suite: 246 passed / 23 files (2.09s). Strict types/lint pass after correcting a negative test to pass an untrusted value through a variable without bypassing TypeScript; runtime rejection assertion remains intact. No new package, published offer, merchant data or database schema applied yet. Owned development preview was stopped before application edits; retained isolated PostgreSQL remains. Pricing/persistence foundation and admin/public integration continue under the existing approved M9 plan/scopes, with no intermediate acceptance gate.
+
+
 ### 2026-12-07 - All four M9 scoped actions APPROVED; implementation begins
 
 Owner explicitly replied APPROVED for all four scoped actions. The plan, proposed mechanics and exact section 14 business/permission, private handling, reviewed forward-migration/constraint and guarded stock/code/fixture scopes are now authorized. Created feat/offers-promotions from accepted commerce handoff b863441, preserving owner generated-file edits. Implement the bounded plan, verify working increments and commit; one final M9 report/ACCEPTED gate. No new package/host/paid resource/live provider/message, deployment/push or historical migration edit. No repeated permission request unless scope actually changes.

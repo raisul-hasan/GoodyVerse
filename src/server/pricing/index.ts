@@ -28,6 +28,80 @@ type CatalogPrice = {
   originalPricePoisha: number | null;
   discountPercent: number;
 };
+const campaignRuleSchema = z.strictObject({
+  revisionId: z.uuid(),
+  percentBps: z.number().int().min(1).max(10000),
+});
+const offerLineSchema = z.strictObject({
+  variantId: z.uuid(),
+  quantity: z.number().int().min(1).max(10),
+  unitPricePoisha: z.number().int().min(0).max(MAX_POISHA),
+  categoryIds: z.array(z.uuid()).default([]),
+  campaigns: z.array(campaignRuleSchema).default([]),
+});
+const couponRuleSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("percentage"),
+    revisionId: z.uuid(),
+    percentBps: z.number().int().min(1).max(10000),
+    minimumSubtotalPoisha: z.number().int().min(0).max(MAX_POISHA),
+    categoryIds: z.array(z.uuid()),
+  }),
+  z.strictObject({
+    kind: z.literal("fixed"),
+    revisionId: z.uuid(),
+    amountPoisha: z.number().int().min(1).max(MAX_POISHA),
+    minimumSubtotalPoisha: z.number().int().min(0).max(MAX_POISHA),
+    categoryIds: z.array(z.uuid()),
+  }),
+]);
+const offersSchema = z.strictObject({
+  kind: z.literal("offers"),
+  lines: z.array(offerLineSchema).max(100),
+  coupon: couponRuleSchema.nullable().default(null),
+  gift: z
+    .strictObject({
+      revisionId: z.uuid(),
+      variantId: z.uuid(),
+      stock: z.number().int().nonnegative(),
+      minimumNetSubtotalPoisha: z
+        .number()
+        .int()
+        .min(0)
+        .max(MAX_POISHA)
+        .nullable(),
+    })
+    .nullable()
+    .default(null),
+});
+export type OfferPriceInput = z.input<typeof offersSchema>;
+export type OfferPrice = {
+  baseSubtotalPoisha: number;
+  campaignSubtotalPoisha: number;
+  discountPoisha: number;
+  campaignDiscountPoisha: number;
+  couponDiscountPoisha: number;
+  netSubtotalPoisha: number;
+  paidUnits: number;
+  physicalUnits: number;
+  coupon: {
+    revisionId: string;
+    applied: boolean;
+    reason: "minimum" | "inapplicable" | "no-saving" | null;
+  } | null;
+  gift: { revisionId: string; variantId: string; quantity: 1 } | null;
+  giftIssue: "empty" | "minimum" | "stock" | null;
+  lines: {
+    variantId: string;
+    quantity: number;
+    unitPricePoisha: number;
+    subtotalPoisha: number;
+    discountPoisha: number;
+    netSubtotalPoisha: number;
+    campaignRevisionId: string | null;
+    couponRevisionId: string | null;
+  }[];
+};
 const cartLineSchema = z.strictObject({
   variantId: z.uuid(),
   quantity: z.number().int().min(1).max(10),
@@ -81,12 +155,170 @@ export type CheckoutPrice = {
 export function price(input: CatalogInput): CatalogPrice;
 export function price(input: CartInput): CartPrice;
 export function price(input: CheckoutInput): CheckoutPrice;
+export function price(input: OfferPriceInput): OfferPrice;
 export function price(
   input: unknown,
-): CatalogPrice | CartPrice | CheckoutPrice {
+): CatalogPrice | CartPrice | CheckoutPrice | OfferPrice {
   const kind = z
-    .object({ kind: z.enum(["catalog", "cart", "checkout"]) })
+    .object({ kind: z.enum(["catalog", "cart", "checkout", "offers"]) })
     .parse(input).kind;
+  if (kind === "offers") {
+    const offer = offersSchema.parse(input);
+    if (
+      new Set(offer.lines.map((line) => line.variantId)).size !==
+      offer.lines.length
+    )
+      throw new Error("Duplicate cart option.");
+    const bounded = (value: bigint) => {
+      if (value < 0n || value > BigInt(MAX_POISHA))
+        throw new RangeError("Order amount exceeds the supported limit.");
+      return Number(value);
+    };
+    const percentage = (base: bigint, bps: number) =>
+      (base * BigInt(bps) + 5000n) / 10000n;
+    const prepared = offer.lines.map((line) => {
+      if (
+        new Set(line.campaigns.map((rule) => rule.revisionId)).size !==
+        line.campaigns.length
+      )
+        throw new Error("Duplicate campaign revision.");
+      const base = BigInt(line.unitPricePoisha) * BigInt(line.quantity);
+      bounded(base);
+      let saving = 0n;
+      let campaignRevisionId: string | null = null;
+      for (const rule of line.campaigns) {
+        const candidate = percentage(base, rule.percentBps);
+        if (
+          candidate > saving ||
+          (candidate > 0n &&
+            candidate === saving &&
+            (campaignRevisionId === null ||
+              rule.revisionId < campaignRevisionId))
+        ) {
+          saving = candidate;
+          campaignRevisionId = rule.revisionId;
+        }
+      }
+      return { line, base, saving, campaignRevisionId, couponSaving: 0n };
+    });
+    const base = prepared.reduce((sum, line) => sum + line.base, 0n);
+    const campaignNet = prepared.reduce(
+      (sum, line) => sum + line.base - line.saving,
+      0n,
+    );
+    bounded(base);
+    bounded(campaignNet);
+    const coupon = offer.coupon;
+    let couponIssue: "minimum" | "inapplicable" | "no-saving" | null = null;
+    if (coupon) {
+      const categories = new Set(coupon.categoryIds);
+      const eligible = prepared.filter(
+        ({ line }) =>
+          !categories.size || line.categoryIds.some((id) => categories.has(id)),
+      );
+      const eligibleBase = eligible.reduce((sum, line) => sum + line.base, 0n);
+      if (campaignNet < BigInt(coupon.minimumSubtotalPoisha))
+        couponIssue = "minimum";
+      else if (!eligible.length) couponIssue = "inapplicable";
+      else if (coupon.kind === "percentage") {
+        for (const line of eligible)
+          line.couponSaving = percentage(line.base, coupon.percentBps);
+      } else if (eligibleBase > 0n) {
+        const budget =
+          BigInt(coupon.amountPoisha) < eligibleBase
+            ? BigInt(coupon.amountPoisha)
+            : eligibleBase;
+        const remainders = eligible
+          .map((line) => {
+            const weighted = budget * line.base;
+            line.couponSaving = weighted / eligibleBase;
+            return { line, remainder: weighted % eligibleBase };
+          })
+          .sort((a, b) =>
+            a.remainder === b.remainder
+              ? a.line.line.variantId < b.line.line.variantId
+                ? -1
+                : 1
+              : a.remainder > b.remainder
+                ? -1
+                : 1,
+          );
+        let left =
+          budget - eligible.reduce((sum, line) => sum + line.couponSaving, 0n);
+        for (const row of remainders) {
+          if (left === 0n) break;
+          row.line.couponSaving++;
+          left--;
+        }
+      }
+    }
+    let campaignSaving = 0n;
+    let couponSaving = 0n;
+    const lines = prepared.map(
+      ({ line, base, saving, campaignRevisionId, couponSaving: code }) => {
+        // Keep the campaign on a tie: using a code must add an actual benefit.
+        const useCode = code > saving;
+        const chosen = useCode ? code : saving;
+        if (useCode) couponSaving += chosen;
+        else campaignSaving += chosen;
+        return {
+          variantId: line.variantId,
+          quantity: line.quantity,
+          unitPricePoisha: line.unitPricePoisha,
+          subtotalPoisha: bounded(base),
+          discountPoisha: bounded(chosen),
+          netSubtotalPoisha: bounded(base - chosen),
+          campaignRevisionId: useCode ? null : campaignRevisionId,
+          couponRevisionId: useCode ? coupon!.revisionId : null,
+        };
+      },
+    );
+    if (coupon && couponIssue === null && couponSaving === 0n)
+      couponIssue = "no-saving";
+    const discount = campaignSaving + couponSaving;
+    const net = base - discount;
+    const paidUnits = offer.lines.reduce((sum, line) => sum + line.quantity, 0);
+    let gift: OfferPrice["gift"] = null;
+    let giftIssue: OfferPrice["giftIssue"] = null;
+    if (offer.gift) {
+      const paidGiftQuantity =
+        offer.lines.find((line) => line.variantId === offer.gift!.variantId)
+          ?.quantity ?? 0;
+      if (!paidUnits) giftIssue = "empty";
+      else if (
+        offer.gift.minimumNetSubtotalPoisha !== null &&
+        net < BigInt(offer.gift.minimumNetSubtotalPoisha)
+      )
+        giftIssue = "minimum";
+      else if (offer.gift.stock <= paidGiftQuantity) giftIssue = "stock";
+      else
+        gift = {
+          revisionId: offer.gift.revisionId,
+          variantId: offer.gift.variantId,
+          quantity: 1,
+        };
+    }
+    return {
+      baseSubtotalPoisha: bounded(base),
+      campaignSubtotalPoisha: bounded(campaignNet),
+      discountPoisha: bounded(discount),
+      campaignDiscountPoisha: bounded(campaignSaving),
+      couponDiscountPoisha: bounded(couponSaving),
+      netSubtotalPoisha: bounded(net),
+      paidUnits,
+      physicalUnits: paidUnits + (gift ? 1 : 0),
+      coupon: coupon
+        ? {
+            revisionId: coupon.revisionId,
+            applied: couponSaving > 0n,
+            reason: couponIssue,
+          }
+        : null,
+      gift,
+      giftIssue,
+      lines,
+    };
+  }
   if (kind === "checkout") {
     const checkout = checkoutSchema.parse(input);
     const cart = price({ kind: "cart", lines: checkout.lines });
