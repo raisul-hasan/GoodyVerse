@@ -1,8 +1,11 @@
 # Report: Clearer admin workspace and editing
 
-**Plan:** docs/plans/2026-12-07-admin-usability.md  
-**Branch:** feat/admin-usability  
-**Date:** 2026-12-07 (Asia/Dhaka)  
+**Plan:** docs/plans/2026-12-07-admin-usability.md
+
+**Branch:** feat/admin-usability
+
+**Date:** 2026-12-07 (Asia/Dhaka)
+
 **Status:** Admin implementation is previewable; full verification is incomplete. Plan Amendment 1 awaits APPROVED. Not owner-accepted.
 
 ## 1. What was done (plain language)
