@@ -113,7 +113,7 @@ Prefer few, well-maintained packages. Every new dependency needs: name, reason, 
 
 The root provider serializes writes, rejects stale responses across viewer changes, refreshes on navigation/focus/pageshow and broadcasts token-free invalidation. Lists and routes are private/no-store/no-referrer. `/favorites/shared#<capability>` clears its fragment before a bounded POST read; capability remains volatile only. Invalid account authority cannot fall back to a guest. Local `SHOPPING_ENABLED` defaults false; component workshop disables it. Existing test adapter and TLS runtime are reused without new dependencies. Cart/favorites use SERIALIZABLE transactions with ordered version claims; only rolled-back Prisma P2034/P2002 failures retry (three attempts maximum). Business/auth/stale-version failures remain visible.
 
-The single exported pricing function has catalog/cart cases, bounded integer/BigInt math and unchanged catalog badge results. Full M9 promotions/delivery and M11 checkout/orders are still absent. The future cleanup jobs above remain unimplemented and require a separately approved retention/deletion plan.
+The single exported pricing function now has catalog/cart/checkout cases, bounded integer/BigInt math and unchanged catalog badge results. The approved commerce batch adds configured delivery/VAT, atomic COD placement and protected orders as described in the current commerce note above; full M9 promotions remain absent. The future cleanup jobs above remain unimplemented and require a separately approved retention/deletion plan.
 
 ## Grouped published category counts
 

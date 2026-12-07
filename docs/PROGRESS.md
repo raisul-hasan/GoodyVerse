@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Commerce-core Amendment 5 APPROVED; grouped category-count correction and final regression verification in progress
+**Active task:** Local COD commerce-core batch verified; awaiting owner ACCEPTED; development HTTPS preview running
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-07 (Asia/Dhaka)
@@ -38,6 +38,45 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+
+### 2026-12-07 - Local COD commerce batch verified; owner acceptance pending
+
+Final evidence: **180 original browser cases passed (11.9m)**, **24 commerce cases passed (2.1m)** across all six projects including saved-address purchase, **12 component checks passed (28.3s)**; **224 unit / 20 files**, **107 integration / 17 files (51.58s)**; build and final lint/types/format/diff checks pass; **37/37 contrast pairs per preset**. The retained-data service probe matches all 1,474 category counts with zero differences and a concurrent transaction succeeds in 44 ms. No pool/timeout/retry/assertion/security weakening, source change between loaded/quiet browser runs, migration/history edit, deletion/reset, dependency, push or deployment.
+
+Actual guarded checkout activation succeeds after the listed CLI query correctly excludes only inaccessible Prisma history, consistent with the approved migration audit; all 49 application tables retain RLS and runtime identity is exact. Only the approved local checkout flag changed; other private values are preserved. The HTTPS wrapper's actual approved origin is supplied ephemerally for activation rather than written to private configuration. Actual readiness remains false until the owner publishes real policy/legal/COD areas. No development merchant value, catalog fixture or order was entered by the agent.
+
+Read-only actual development-data preview at 1280px and 360px: Home/Shop/Categories/Cart/Favorites/Checkout/Track order all 200 (14 visits), account orders/addresses and admin orders/policy/delivery redirect to their proper sign-in (10 checks), keyboard main entry and no horizontal overflow; zero console/page errors or failed responses. Actual charcoal Home/Checkout captures reviewed; filled technical checkout/account/reference-layout and alternate coverage remain in the isolated verified suites. Current built JS totals 1,011,725 bytes / 319,564 gzip bytes across 51 chunks (all chunks, not a per-page transfer estimate).
+
+Final private scan includes every owned retained preview key set: 57 built and 96 actual development public files, 65 server traces, 419 source files, **zero private-value matches/credential traces/sensitive commerce traces**. Fifteen trace groups reference technical generated test images; packaging exclusions remain later deployment work. Failed/interrupted diagnostics remain retained and documented without a false pass. All original milestones retain partial/pending statuses; no owner acceptance inferred.
+
+Preview running: https://127.0.0.1:3000 (owned Next backend 3001); owned isolated PostgreSQL retained. Run later with `npm run dev:https` from G:\GoodyVerse; owner uses /sign-in/admin with private authenticator, then Products/Content/Commerce/Delivery/Orders. Owner next-env development imports restored and excluded from commits. Full report: docs/reports/2026-12-06-commerce-core.md. Wait for ACCEPTED or fixes, then a confirmed next task; do not begin another milestone/batch or production work.
+
+
+### 2026-12-07 - Final suites pass; exact local activation guard corrected and checkout switch enabled
+
+Complete original baseline **180 passed (11.9m)**, final commerce **24 passed (2.1m)** including the extended saved-address purchase, components **12 passed (28.3s)**. Unit 224/20, integration 107/17, build, lint/types/format and both 37/37 theme contrasts pass at the recorded points. Private scan now includes every owner-verified retained preview run's rotated keys, plus current commerce trace directory; zero public/source private-value matches or credential/sensitive commerce traces. Synthetic test-image packaging limitation remains documented.
+
+Initial activation correctly stopped without writing: BETTER_AUTH_URL is deliberately supplied by the existing HTTPS wrapper, not stored in the file. Passing that exact runtime origin ephemerally preserves all private values. The next guard identified 50 schema tables but 49 protected application tables; read-only inspection verifies the sole non-RLS table is exactly _prisma_migrations and the application role has no access to it. Corrected only the already-listed setup-commerce query to exclude that one bookkeeping table, exactly as the approved migration audits already do. Role check and exact 49/49 application RLS checks are retained; no schema/grant/policy/security check is relaxed. All other unexpected tables would still fail the count. No application route/test/source behavior changed by this CLI-only correction.
+
+The guarded actual development activation now exits 0 and changes only CHECKOUT_ENABLED=true in the ignored private local file. Verified actual readiness is false: no published commerce policy/current legal pair/COD delivery area. No merchant values or data were entered. Ordering honestly remains unavailable until the owner publishes actual settings via admin. Actual read-only desktop/360px HTTPS preview, final docs/commit and one batch acceptance report remain. Refresh lint/types/format after the operational helper correction; no repeated unchanged full suite is needed for a CLI-only table-inventory predicate already exercised against actual metadata. Preserve all failed/interrupted artifacts and owner generated imports.
+
+
+### 2026-12-07 - Complete original baseline passes all 180 cases without source or test changes
+
+The controlled complete baseline exits 0: **180 passed**, all six projects, original two workers, zero retries, no assertion/timeout/security change. All four previously failing Firefox workflows pass unchanged after the owner paused heavy apps; record the environment change and retain the earlier 176/4 (19.8m) and interrupted 110-case evidence. The grouped category fix remains c5dd262. This supports a load contribution to the UI deadlines, not a new code fix or proof that every past failure had one cause. No shopping P2028/503 appears in the successful full run. New commerce suite, components, final scans, actual local activation/preview and report are next under existing approvals; no intermediate acceptance gate.
+
+
+### 2026-12-07 - Firefox UI deadlines failed under changed machine load; controlled quiet-run verification pending
+
+The restarted full run recorded four Firefox failures: category navigation stayed on /category after its RSC response succeeded, the inline category save success state was not observed within the original 5-second assertion, the CMS not-found heading was not observed in time, and the mobile two-variant workflow exhausted its original 90-second total test budget at the later content-archive click. No shopping 503/P2028 or CMS readback category accompanies these failures. Inspected category requests return 200 in 147-244 ms; inspected admin action responses return 200 in approximately 78-697 ms, with success payloads for the failed inline category case. No browser console/page error is recorded in those traces. This is not proof of a solved UI issue or a CPU-only cause.
+
+Read-only process diagnosis found no obsolete task browser/Next process to remove. A separate app consumed 5.59 CPU cores out of 12 during a two-second sample; total utilization was 78 percent. The owner explicitly paused heavy apps when asked. Read-only follow-up measured total CPU 24 percent and the previously heavy process absent. No unrelated app was closed by the agent; no code, test assertion, pool/timeout/retry/security option was changed. That full run completed 176 passed / 4 failed (19.8m), all failures in Firefox, with all WebKit cases passing. Its log/results are retained. One controlled complete 180-case run is now in progress under the verified quieter environment, with identical source/configuration and a separate .local/commerce-a5-quiet-baseline-results directory. If a failure repeats, diagnose it as unresolved instead of retrying unchanged. All prior approvals remain; no checkout activation or acceptance claim.
+
+
+### 2026-12-07 - Resume after tool interruption; preserve incomplete 110-case evidence
+
+The tool/turn interruption stopped the original full browser run after 110 passing cases and zero recorded failures, without a completed suite summary. It is not a full pass. Test PostgreSQL and preview had stopped; read-only verification returned ECONNREFUSED. Restarted only the existing owner-marked local cluster through the approved setup helper, preserving records/history/applied migrations, then verified ownership/loopback/SCRAM/restricted role and wrong-password denial. No other PostgreSQL instance, reset, file/data deletion, source change or new approval scope. Restarted the entire original 180-case suite with unchanged configuration in .local/commerce-a5-resumed-baseline-results and its separate log; retain the interrupted log/results. No checkout activation until successful complete exits. Grouped-count fix remains committed c5dd262; owner generated imports remain unstaged.
 
 
 ### 2026-12-07 - Amendment 5 implemented; focused original workflows 6/6; complete baseline running

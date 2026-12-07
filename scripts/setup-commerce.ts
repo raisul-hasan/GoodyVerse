@@ -30,7 +30,7 @@ try {
   database = getDatabase();
   const [identity] = await database.$queryRaw<
     { role: string; tables: bigint; secured: bigint }[]
-  >`SELECT current_user AS role,count(*) AS tables,count(*) FILTER (WHERE rowsecurity) AS secured FROM pg_tables WHERE schemaname='goody_verse'`;
+  >`SELECT current_user AS role,count(*) AS tables,count(*) FILTER (WHERE rowsecurity) AS secured FROM pg_tables WHERE schemaname='goody_verse' AND tablename<>'_prisma_migrations'`;
   if (
     identity?.role !== "goody_verse_runtime" ||
     identity.tables !== 49n ||

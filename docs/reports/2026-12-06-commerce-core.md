@@ -3,7 +3,7 @@
 **Plan:** [Commerce core](../plans/2026-12-06-commerce-core.md), including approved Amendments 1-5 and all four separate sensitive scopes.
 **Branch:** feat/commerce-core
 **Date:** 2026-12-06–2026-12-07 (Asia/Dhaka)
-**Status:** Draft; Amendment 5 is approved and implemented. Final original/browser verification remains in progress; no owner acceptance is requested yet. Local checkout has not been activated.
+**Status:** Verified locally; awaiting owner ACCEPTED. Local checkout switch enabled; actual ordering awaits owner-published prerequisites.
 
 ## 1. What was done
 
@@ -20,7 +20,7 @@
 - Persistence: `prisma/schema.prisma`, the reviewed forward `20261206000000_commerce_core` migration and `scripts/migrate-commerce.ts`. Both owned test and exact Singapore development have 49 private RLS tables. All 36 previous table counts and old stock/ledger fingerprints were preserved at migration; applied SQL/checksums remain unchanged.
 - Services: `src/server/commerce`, `delivery`, `checkout`, `orders`, `addresses`, `payments`, `notifications` and the shared `inventory/transactions.ts`; existing pricing, permissions, customer logout, environment and route guards extended within approval.
 - Pages/components: `/admin/commerce`, `/admin/delivery`, `/admin/orders`; `/checkout`, `/order-confirmation/[id]`, `/track-order`; `/account`, `/account/orders`, `/account/addresses`; shared footer/cart/price/account/admin components and token-based component CSS.
-- Verification/tooling: listed unit/real-DB/browser cases, separate `playwright.commerce.config.ts`, default-off baseline checkout, prepared CI steps, `scripts/setup-commerce.ts` and `.env.example`. No package/lockfile change or dependency installation. Ignored private local inputs/artifacts were handled without printing values.
+- Verification/tooling: the approved setup helper now counts the exact 49 application tables separately from inaccessible Prisma history, matching the reviewed migration audit; actual activation retains its role/RLS/configuration guards and uses the exact HTTPS wrapper origin ephemerally. No schema/grant/policy changed. Listed unit/real-DB/browser cases, separate `playwright.commerce.config.ts`, default-off baseline checkout, prepared CI steps, `scripts/setup-commerce.ts` and `.env.example`. No package/lockfile change or dependency installation. Ignored private local inputs/artifacts were handled without printing values.
 - Documentation: business rules, architecture/data/pages/security/roadmap, owner-input checklist, operating guide, feature map, README, START-HERE, plan, PROGRESS and DECISIONS. The owner's pre-existing `next-env.d.ts` development imports must remain unstaged and restored after the last framework command.
 
 ## 3. Deviations from the plan
@@ -36,28 +36,29 @@ Actual retained summaries at the current implementation:
 ```text
 Unit: Test Files 20 passed (20); Tests 224 passed (224).
 Integration: Test Files 17 passed (17); Tests 107 passed (107), 51.58s.
-Commerce browser suite: 24 passed (1.9m), all six projects, zero retries.
+Commerce browser suite: 24 passed (2.1m), all six projects, zero retries; includes extended saved-address checkout.
 Extended saved-address customer checkout: 6 passed (59.4s), all six projects.
 Build: completed successfully.
 Type-check: route types generated successfully; tsc exit 0.
 Lint: exit 0, max warnings 0.
 Formatting: All matched files use Prettier code style!
 Contrast: charcoal 37/37; paper-pine 37/37.
-Original browser regression: 162 passed / 18 failed (12.2m); not green.
+Original browser regression: 180 passed (11.9m), all six projects, two workers, zero retries.
 Disabled-checkout 404 correction: 6 passed (11.9s), unchanged original route cases.
-Components: 12 passed (27.5s).
+Components: 12 passed (28.3s).
 Amendment 4 scaffold regression: 24 passed (39.6s), all six projects.
 Fresh Amendment 4 unit suite: 224 passed / 20 files; build/lint/types/source-format pass.
-Final local activation/manual preview: pending.
+Local activation: exit 0; exact development role and 49/49 application RLS tables verified.
+Actual HTTPS preview: 14 public-page visits and 10 protected-route checks across 1280px/360px passed; no console/page errors, failed responses or horizontal overflow.
 ```
 
-Privacy scan: 57 public files, 65 server traces and 418 tracked/untracked source files; configured secret values in public/source zero, credential/mail/test-DB/private-TLS artifact traces zero, sensitive commerce traces zero. Fifteen trace groups reference synthetic test WebP images; see limitations below. Earlier scan classification included those technical images as private artifacts; fixed-category inspection distinguished exact generated image paths from actual credentials. No secret-value finding was suppressed.
+Privacy scan: 57 built public files, 96 actual development public files, 65 server traces and 419 tracked/untracked source files; configured secret values in public/development/source zero (including all retained preview runs' rotated keys), credential/mail/test-DB/private-TLS artifact traces zero, sensitive commerce traces zero. Fifteen trace groups reference synthetic test WebP images; see limitations below. Earlier scan classification included those technical images as private artifacts; fixed-category inspection distinguished exact generated image paths from actual credentials. No secret-value finding was suppressed.
 
-Key retained evidence is ignored under `.local/commerce-final-*`, `.local/commerce-customer-checkout.log`, `.local/commerce-original-baseline.log`, migration/preview logs and masked/nonsensitive visual captures. Failure evidence is retained. Native Firefox needs command execution outside Windows command confinement; an about:blank control reproduced the confinement crash and passed with native process access. Browser security settings stayed unchanged. Existing Windows WebKit native SameSite reporting limitation remains covered by the previously approved wire-header/cross-origin checks; no real Safari or remote CI result is claimed. Pinned pg emits a deprecation warning; no query/security assertion is skipped.
+Current retained evidence includes `.local/commerce-a5-quiet-baseline.log`, `.local/commerce-a5-final-commerce.log`, `.local/commerce-a5-full-integration.log`, `.local/commerce-a5-unit.log`, and `.local/commerce-a5-*` build/lint/types/format/contrast/privacy logs. Earlier evidence is ignored under `.local/commerce-final-*`, `.local/commerce-customer-checkout.log`, `.local/commerce-original-baseline.log`, migration/preview logs and masked/nonsensitive visual captures. Failure evidence is retained. Native Firefox needs command execution outside Windows command confinement; an about:blank control reproduced the confinement crash and passed with native process access. Browser security settings stayed unchanged. The interrupted run stopped at 110 passes without a final summary. A separate full run under heavy background load finished 176 passed / four Firefox timing failures (19.8m); traces show successful server replies for the inspected UI states. The owner paused heavy apps; measured CPU fell from 78 to 24 percent. The unchanged controlled full run passed all 180 (11.9m). This records an environment contribution without claiming a separate application fix or a single cause for every historical failure. Existing Windows WebKit native SameSite reporting limitation remains covered by the previously approved wire-header/cross-origin checks; no real Safari or remote CI result is claimed. Pinned pg emits a deprecation warning; no query/security assertion is skipped.
 
 ## 5. How you can check it by hand
 
-The final activation/preview result will be recorded here after all checks pass. To start the already configured app later:
+The owned HTTPS development preview is running at **https://127.0.0.1:3000**. Desktop/360px public routes, keyboard entry, overflow, empty/unavailable states and guarded redirects passed without console/page errors or failed responses. Actual merchant readiness is false: publish your policy, legal pages and COD delivery areas before ordering opens. The agent entered no development merchant/order fixtures. To start the app later:
 
 ```powershell
 Set-Location G:\GoodyVerse
@@ -83,7 +84,7 @@ Full click-by-click instructions are in [the operating guide](../13-admin-operat
 
 ## 7. Proposed next step
 
-Amendment 4 is implemented and the complete 24-case scaffold spec passes. Category-count fan-out independently reproduces the shopping failure: 1,445 queued count reads, P2028 before-start on a concurrent transaction; one grouped read matches all results with zero differences in 56 ms and the transaction succeeds. Amendment 5 is approved and implemented: 1,474 retained category counts match with zero differences, the concurrent transaction succeeds in 44 ms, and all 107 integration tests pass. Resolve and verify the actual regressions without weakened tests, then finish the original baseline/final scans/local activation and issue one final batch acceptance request. The earlier CMS readback and media failure are not yet proven resolved. After ACCEPTED, the owner chooses the next roadmap slice; this batch does not approve it.
+Owner reviews the local COD batch and replies ACCEPTED or requests fixes. Publish real catalog/content, legal pages, checkout policy and delivery areas through the guarded admin walkthrough to open local ordering. After acceptance, confirm the next roadmap slice; online payments, real messaging/courier and production preparation/deployment still require their own approved work.
 
 ## 8. Docs updated
 
@@ -97,3 +98,5 @@ PROGRESS, DECISIONS, the plan and matching business/architecture/data/pages/secu
 - Real development media storage was initialized/verified in the earlier working-app scope. This batch preserves that provider and creates no new bucket or merchant upload. Technical fixture media is isolated.
 - Both theme presets and normal/reduced motion/mobile overflow checks run; actual checkout/delivery/account captures were inspected against the supplied direction. No theme token/font changed.
 - No merchant step requires SQL/CSV. Final owner acceptance remains pending.
+
+**Reply `ACCEPTED` to mark this done, or tell me what to fix.**

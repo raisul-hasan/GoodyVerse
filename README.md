@@ -1,9 +1,11 @@
-# Goody Verse — AI Agent Instruction Kit (Revised 23 November 2026)
+# Goody Verse - local e-commerce app and development specifications
 
 **Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
 
 
-**Purpose:** instructions and reference assets for coding agents (Cursor, Claude Code, or similar) to build a real, production-quality online bookstore and stationery shop. This is **not** the website's source code; the agents will build it, one approved milestone at a time.
+**Purpose:** this repository contains the local Goody Verse application, its development specifications and the original instruction kit. Follow the current handoff and approval protocol for further work.
+
+**Current handoff, 2026-12-07:** The scoped local COD commerce batch is implemented and verified; owner ACCEPTED is pending. Final checks: 180 original browser cases, 24 commerce cases, 12 component checks, 224 unit and 107 database tests pass. Checkout's local switch is enabled; ordering opens only after the owner publishes real legal pages, checkout rules and COD delivery areas. The owned preview is **https://127.0.0.1:3000**; run later with `npm run dev:https`. See the [commerce report](docs/reports/2026-12-06-commerce-core.md), [operating guide](docs/13-admin-operating-guide.md) and [PROGRESS](docs/PROGRESS.md). Live providers, remaining roadmap features and production deployment await later approved work. Existing-repository work resumes from PROGRESS rather than restarting the original kit setup below.
 
 ## What's newly decided
 
@@ -13,7 +15,7 @@
 4. **Purposeful motion.** Responsive, compelling editorial shopping experience, with useful hover/confirmation/drawer interactions and *no* animation that distracts or slows checkout. Reduced-motion and mobile performance required.
 5. **Reordered build roadmap.** The protected admin foundation, catalog/media editor (M6), CMS (M7) and published-only queries (M8) come **before** the public storefront pages (M14). Real merchant content is entered via admin (M22).
 
-## Begin here
+## Original kit setup (historical)
 
 1. Extract the **entire** ZIP, preserving hidden files (`.cursor/`, `.env.example`, `.gitignore`) and `design/reference/` images. Do not paste only `README.md` into a code editor.
 2. Read **`START-HERE.md`** for the one-page agent handoff, **`AGENTS.md`** for the mandatory approval protocol, and **`docs/OWNER_INPUTS.md`** for facts the owner still needs to confirm.

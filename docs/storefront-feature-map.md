@@ -1,8 +1,8 @@
 # Storefront feature map
 
-**Date:** 2026-12-06
+**Date:** 2026-12-07
 
-**Current scope:** The owner accepted the charcoal correction on 2026-12-05. The approved `docs/plans/2026-12-06-commerce-core.md` adds the local COD commerce batch below; implementation exists, final batch verification/sign-off is recorded in PROGRESS/report. No complete original milestone or production acceptance is inferred.
+**Current scope:** The owner accepted the charcoal correction on 2026-12-05. The approved `docs/plans/2026-12-06-commerce-core.md` adds the local COD commerce batch below; scoped implementation and local verification are complete, with owner ACCEPTED still pending in PROGRESS/report. No complete original milestone or production acceptance is inferred.
 
 | Reference | Existing functional foundation | Accepted correction (2026-12-05) | Still missing / dependency |
 |---|---|---|---|
