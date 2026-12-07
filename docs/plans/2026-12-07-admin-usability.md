@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07 (Asia/Dhaka)
 **Milestone:** Focused admin usability correction across existing M5-M7/M16 surfaces, before catalog deployment. No full milestone completion is implied.
-**Branch:** feat/admin-usability, to be created after approval from the current committed foundation 3a2e96c. Actual branch during planning remains feat/offers-promotions.
+**Branch:** feat/admin-usability, created from 3a2e96c. All pre-existing M9/owner changes remain preserved outside task commits.
 **Status:** APPROVED by the owner on 2026-12-07. The separate scoped private testing access is also explicitly APPROVED. Implementation and verification in progress.
 
 ## 1. Goal
@@ -219,3 +219,46 @@ Approval is required by AGENTS.md sections 1.2-1.4, not by an invented design ga
 This directly improves existing /admin product/catalog/collection/media/inventory and content/settings workflows. Drafts remain private, previews guarded, publication deliberate, and public Shop/Search/Category/Product/Home updates still use saved published records and existing revalidation. Server current-session action permissions, completed 2FA and audit writes remain untouched and tested, including guest/customer/staff/revoked denial.
 
 Images still use the existing private object store and database metadata; no upload-size/storage-policy change or cleanup. Charcoal, exact Paper & Pine, centralized fonts/tokens and reduced motion remain. The owner continues all normal merchandising/content entry entirely through the admin UI.
+
+## 16. Plan Amendment 1: select the visible product quantity control
+
+**Status: PROPOSED; not approved or applied. Original plan and private testing approvals remain valid within their existing scope.**
+
+### Evidence and reason
+
+The admin correction is implemented in 164096a, fa2b2ec and b68a2c0. The latest full browser run had 187 passes and five failures. Its three admin causes were corrected within the approved files: homepage speculative requests and image-search interaction before hydration. All 12 new admin usability checks subsequently pass. The original book/collection journey passes five projects; Firefox mobile timed out on a later public category click. The unchanged public browsing helper, with every original retained fixture value, then passed six isolated Firefox mobile repetitions. That intermittent timeout is recorded, not claimed fixed.
+
+The two remaining full-run shopping failures have a separate reproduced cause. The first exact-label quantity selector matches both the actual visible input and Next.js's temporary hidden streamed copy. A six-attempt native diagnostic captured one visible control and one invisible control under S:0. The hidden control disappeared after four sampled animation frames; the guest cart had zero lines. This does not demonstrate a duplicate visible buyer control or duplicate cart mutation.
+
+The original shopping spec is outside section 3's allowed test-file inventory. AGENTS section 1.4 therefore requires APPROVED before changing it. The owner's later continue instruction is not that explicit amendment approval.
+
+### Exact additional file and change
+
+Add only **tests/e2e/shopping.spec.ts** to the allowed change inventory, limited to its first product-page quantity locator in the guest-shopping journey. Replace:
+
+```ts
+.getByLabel(`Quantity for ${product.input.title}`, { exact: true })
+```
+
+with:
+
+```ts
+.getByRole("spinbutton", {
+  name: `Quantity for ${product.input.title}`,
+  exact: true,
+})
+```
+
+Keep the following fill("2") and every subsequent quantity, subtotal, persistence, favorite, security and empty-cart assertion exactly as they are. Do not use first(), an index, an arbitrary sleep, a retry, a broader label, an error filter or a longer timeout. Two visible inputs with the same exact accessible name would still fail strict selection.
+
+No original browsing-helper change is proposed. Do not suppress or claim to repair the Firefox category timeout. Preserve diagnostics if it recurs. Any additional file or behavior change still requires its own review under the existing protocol.
+
+### Verification, boundaries and rollback
+
+- Run the unchanged guest-shopping journey across all six configured projects with the corrected visible-control selector, followed by the complete 192-check browser suite. Preserve workers, retries, timeouts, original trace policies and every assertion.
+- Use a fresh owned ignored output directory for each diagnostic/final run so a later suite cannot overwrite failure evidence. This changes artifact location only, not test behavior or coverage.
+- Run lint, strict type-check and formatting for the changed spec. Existing unit/integration/checkout/component/visual evidence remains recorded; run further checks when changes or failures justify them. Issue no completion or ACCEPTED request until required verification passes.
+- Continue only within the existing private environment/TLS/test-artifact approval and owned isolated database. No new dependency, schema, environment value, service, theme token, auth/permission/business rule, merchant write, message, paid resource, deployment, push or merge.
+- Roll back the one locator using a reviewed revert commit if needed. Preserve all records, original assertions, unrelated M9 work and owner changes. No deletion/reset.
+
+**Approval requested:** APPROVED for this single-file, single-selector amendment and the unchanged full regression with retained diagnostics. No amendment implementation has occurred.
