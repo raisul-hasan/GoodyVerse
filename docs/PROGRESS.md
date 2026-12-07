@@ -1,6 +1,6 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Local COD commerce-core batch verified; awaiting owner ACCEPTED; development HTTPS preview running
+**Active task:** Local COD commerce-core batch ACCEPTED on 2026-12-07; awaiting owner selection of the next task
 **Active branch:** feat/commerce-core
 **Active agent:** Codex
 **Last updated:** 2026-12-07 (Asia/Dhaka)
@@ -15,19 +15,19 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M1 | Project scaffold and tooling | Accepted | 2026-11-28 |
 | M2 | Design tokens, fonts, responsive components | Partial in working-app batch; not accepted | |
 | M3 | Database, media storage foundation, safe fixtures | Working-app foundation verified; full milestone not accepted | |
-| M4 | Customer auth core | Local development core accepted 2026-12-05; full M4 remains partial (M11 guest claim/M13 delivery dependencies) | |
+| M4 | Customer auth core | Local core accepted 2026-12-05; explicit browser guest claim accepted in commerce batch 2026-12-07; full M4 remains partial, including M13 real delivery/providers | |
 | M5 | Admin identity, 2FA, permissions | Working-app checkpoint verified; development owner bootstrapped; private authenticator enrollment pending; full milestone not accepted | |
 | M6 | Admin product/catalog/media/inventory | Working-app core checkpoint verified, including collections; full milestone not accepted | |
 | M7 | Admin content/CMS and site settings | Scoped CMS forms/public integration verified; full milestone not accepted | |
 | M8 | Catalog read/search/published cache | Scoped published listing/search/filter/pagination and public pages verified; full milestone not accepted | |
-| M9 | Pricing and promotions engine | Canonical catalog/cart/checkout VAT/delivery implemented in approved commerce batch; full promotions remain incomplete | |
-| M10 | Cart and favorites | Verified commerce checkpoint; final batch acceptance pending | |
-| M11 | Checkout, orders and stock | Scoped atomic COD placement/access/cancellation implemented and tested; final batch sign-off pending | |
-| M12 | COD and sandbox payments | COD accounting implemented/tested in commerce batch; online sandbox payments not implemented | |
+| M9 | Pricing and promotions engine | Canonical catalog/cart/checkout VAT/delivery accepted in commerce batch 2026-12-07; full promotions remain incomplete | |
+| M10 | Cart and favorites | Scoped cart/favorites commerce coverage accepted 2026-12-07; no separate full-milestone acceptance inferred | |
+| M11 | Checkout, orders and stock | Scoped atomic COD placement/access/cancellation accepted 2026-12-07; full M11 remains partial | |
+| M12 | COD and sandbox payments | Scoped COD accounting accepted 2026-12-07; online sandbox payments not implemented | |
 | M13 | Email, SMS and social verification | Not started | |
 | M14 | Database-driven storefront pages | Core storefront pages implemented in working-app batch; full milestone not accepted | |
-| M15 | Customer account area | Counts/orders/addresses/explicit browser guest claim implemented/tested; remaining profile/returns/etc. excluded and full milestone not accepted | |
-| M16 | Admin orders and returns | Admin fulfilment/manual tracking/COD collection implemented/tested; staff delegation/returns/invoices/etc. remain | |
+| M15 | Customer account area | Counts/orders/addresses/explicit browser guest claim accepted 2026-12-07; profile/returns/etc. excluded and full milestone remains partial | |
+| M16 | Admin orders and returns | Admin fulfilment/manual tracking/COD collection accepted 2026-12-07; staff delegation/returns/invoices/etc. remain | |
 | M17 | Admin marketing, moderation, reports, optional import | Not started | |
 | M18 | Courier and fake-order protection | Not started | |
 | M19 | Purposeful motion and visual polish | Not started | |
@@ -38,6 +38,13 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 | M24 | Launch and first two weeks | Not started | |
 
 ## Task log (newest first)
+
+
+### 2026-12-07 - Owner ACCEPTED the local COD commerce batch
+
+Owner replied accepted to the final commerce report. Acceptance covers only docs/plans/2026-12-06-commerce-core.md, its five approved amendments and documented local COD scope: cart/favorites, configured checkout/atomic orders/stock, protected order access/tracking, account orders/addresses/explicit guest claims and guarded admin rules/delivery/fulfilment/COD accounting. Verified results remain 224 units, 107 DB tests, 180 original browser cases, 24 commerce cases, 12 components, build/lint/types/format/contrast/privacy and actual desktop/360px preview. No code or application/data/configuration changed to record acceptance.
+
+Preserve every excluded original requirement and partial milestone status. Actual ordering still needs owner-published merchant policy/legal/COD areas and real catalog/stock through admin. Do not begin another task, milestone, provider integration, production action, push or deployment without a confirmed next task and its applicable approval. The prior preview location/run instructions remain in the report; no new runtime/secret check is needed for this documentation-only acceptance record. Owner next-env changes remain untouched and unstaged.
 
 
 ### 2026-12-07 - Local COD commerce batch verified; owner acceptance pending

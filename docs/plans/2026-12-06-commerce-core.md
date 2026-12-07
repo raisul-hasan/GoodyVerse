@@ -3,7 +3,7 @@
 **Date:** 2026-12-06 (Asia/Dhaka)
 **Milestone:** M10 completion; scoped M9 delivery/final pricing, M11 orders, M12 COD, M15 account/orders/addresses and M16 administrator fulfilment.
 **Branch:** feat/commerce-core, created after approval from reviewed M10 handoff eedcc66.
-**Status:** Plan and all four separate section 1.7 scopes APPROVED by the owner on 2026-12-06, including the explicit combined-batch exception. Implementation begins with M10 completion.
+**Status:** Scoped local COD batch ACCEPTED by the owner on 2026-12-07. Plan and all four separate section 1.7 scopes were APPROVED on 2026-12-06, including the explicit combined-batch exception; Amendments 1-5 were approved before their changes. Await a confirmed next task.
 
 ## 1. Goal
 
@@ -343,7 +343,7 @@ Manual: /admin/commerce and /admin/delivery publish actual settings/legal refere
 - [x] Theme, responsive/states/keyboard/motion and existing features retained; no fake provider or production content.
 - [x] Reviewed migration/49-table permissions verified only on owned test and exact development; all checks/scans pass with actual output.
 - [x] Local walkthrough/report/feature map/memory accurate.
-- [ ] Owner ACCEPTED covers only this batch.
+- [x] Owner ACCEPTED covers only this batch.
 
 ## 12. Rollback
 
@@ -570,7 +570,7 @@ Count semantics could accidentally include drafts, future/archived publications,
 - [x] Concurrent shopping transaction starts successfully with retained directory data; no timeout/pool/security/test weakening or cleanup.
 - [x] Required full suites/build/lint/types/format/scans pass and original CMS/media failures are independently verified.
 - [x] Existing checkout activation/manual preview/report steps complete only after those successful exits.
-- [ ] Final combined batch owner ACCEPTED (not requested by this proposal).
+- [x] Final combined batch owner ACCEPTED on 2026-12-07.
 
 ### 12-13. Rollback, questions and assumptions
 
@@ -591,3 +591,5 @@ Read-only category-directory calculation; no admin creation/draft/preview/public
 ### Final verification note, 2026-12-07
 
 All scoped acceptance evidence is in the commerce report/PROGRESS: 180 original cases (11.9m), 24 commerce (2.1m), 12 components (28.3s), 224 units, 107 DB cases, build/lint/types/format/contrast/privacy and actual desktop/360px HTTPS walkthrough pass. Activation initially stopped on a missing stored auth origin (the wrapper supplies it) and on counting Prisma history as an app table. The already-listed helper now uses the same exact app-table exclusion as the reviewed migration audits; read-only verification confirms history is inaccessible, all 49 app tables retain RLS, and all guards remain. Passing the exact actual wrapper origin ephemerally lets activation write only CHECKOUT_ENABLED=true. Actual readiness remains false until the owner publishes real policy/legal/COD areas. No source/test/security change between the retained loaded 176/4 and successful controlled 180/180 runs; owner paused heavy apps. Owner ACCEPTED remains unchecked. No later milestone/deployment is authorized.
+
+**Owner acceptance, 2026-12-07:** The owner replied accepted to the final scoped commerce report. All five checkpoints and scoped acceptance criteria are complete. This closes only this local COD batch; excluded original milestone requirements remain, and a confirmed next task is required before further work.

@@ -3,7 +3,7 @@
 **Plan:** [Commerce core](../plans/2026-12-06-commerce-core.md), including approved Amendments 1-5 and all four separate sensitive scopes.
 **Branch:** feat/commerce-core
 **Date:** 2026-12-06–2026-12-07 (Asia/Dhaka)
-**Status:** Verified locally; awaiting owner ACCEPTED. Local checkout switch enabled; actual ordering awaits owner-published prerequisites.
+**Status:** ACCEPTED by the owner on 2026-12-07 for this scoped local COD batch. Local checkout switch enabled; actual ordering awaits owner-published prerequisites.
 
 ## 1. What was done
 
@@ -84,11 +84,11 @@ Full click-by-click instructions are in [the operating guide](../13-admin-operat
 
 ## 7. Proposed next step
 
-Owner reviews the local COD batch and replies ACCEPTED or requests fixes. Publish real catalog/content, legal pages, checkout policy and delivery areas through the guarded admin walkthrough to open local ordering. After acceptance, confirm the next roadmap slice; online payments, real messaging/courier and production preparation/deployment still require their own approved work.
+Owner accepted this scoped batch on 2026-12-07. Publish real catalog/content, legal pages, checkout policy and delivery areas through the existing guarded admin walkthrough to open local ordering. Await a confirmed next development task; online payments, real messaging/courier and production preparation/deployment still require their own approved work.
 
 ## 8. Docs updated
 
-PROGRESS, DECISIONS, the plan and matching business/architecture/data/pages/security/roadmap/owner/operating/feature documentation are updated; final results will replace the pending entries before requesting acceptance.
+PROGRESS, DECISIONS, the plan and matching business/architecture/data/pages/security/roadmap/owner/operating/feature documentation are updated; final results and owner acceptance are recorded.
 
 ## Admin/publishing/branding verification
 
@@ -97,6 +97,6 @@ PROGRESS, DECISIONS, the plan and matching business/architecture/data/pages/secu
 - Negative ownership/expiry/revocation, guest/customer/staff denial, exact admin 2FA/action guards, CSRF and monetary/stock/replay races have automated coverage.
 - Real development media storage was initialized/verified in the earlier working-app scope. This batch preserves that provider and creates no new bucket or merchant upload. Technical fixture media is isolated.
 - Both theme presets and normal/reduced motion/mobile overflow checks run; actual checkout/delivery/account captures were inspected against the supplied direction. No theme token/font changed.
-- No merchant step requires SQL/CSV. Final owner acceptance remains pending.
+- No merchant step requires SQL/CSV. Scoped owner acceptance recorded 2026-12-07.
 
-**Reply `ACCEPTED` to mark this done, or tell me what to fix.**
+**Owner ACCEPTED on 2026-12-07; await a confirmed next task.**

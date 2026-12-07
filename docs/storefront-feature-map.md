@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07
 
-**Current scope:** The owner accepted the charcoal correction on 2026-12-05. The approved `docs/plans/2026-12-06-commerce-core.md` adds the local COD commerce batch below; scoped implementation and local verification are complete, with owner ACCEPTED still pending in PROGRESS/report. No complete original milestone or production acceptance is inferred.
+**Current scope:** The owner accepted the charcoal correction on 2026-12-05. The approved `docs/plans/2026-12-06-commerce-core.md` adds the local COD commerce batch below; the scoped local batch was verified and owner-ACCEPTED on 2026-12-07, as recorded in PROGRESS/report. No complete original milestone or production acceptance is inferred.
 
 | Reference | Existing functional foundation | Accepted correction (2026-12-05) | Still missing / dependency |
 |---|---|---|---|
@@ -13,7 +13,7 @@
 | 05 Collections | Guarded save/preview/publish/archive, images/story/ordered membership, public browsing | Featured split-panel collection and smaller cards with real visible-product counts | No fake counts or production collection copy; owner enters actual content through admin |
 | 04 Sale | Existing integer-poisha price entry and published compare-at values | Real `/sale` listing of active published discounted options, correct display price/count/filtering | Campaigns/coupons/gifts/countdowns need M9/M17 and confirmed rules. No invented deadline or percentage |
 | 06 Bestsellers | Actual COD orders now persist; ranking/reporting not implemented | No invented leaderboard/menu promise | Real order aggregation and agreed scope/time-window rules remain |
-| 07 Favorites | M10 persisted guest/customer lists, explicit option preference, bulk add, expiring/revocable read-only sharing | Charcoal card grid, retained alternate, actual counts, keyboard/loading/empty/error states | Await scoped owner acceptance; no real external message delivery |
+| 07 Favorites | M10 persisted guest/customer lists, explicit option preference, bulk add, expiring/revocable read-only sharing | Charcoal card grid, retained alternate, actual counts, keyboard/loading/empty/error states | Scoped local coverage accepted 2026-12-07; no real external message delivery |
 | 08 Cart | Persisted current prices/quantities, merge/replay safety, drawer, warnings and enabled checkout link | Reference rows/right summary, mobile stack, real counts/subtotal and VAT notice | Promotions/coupons/gifts remain; final delivery/VAT and atomic stock reservation now occur at checkout |
 | 09 Customer sign-in/register | Local registration/verification/sign-in/out/recovery and explicit capability-plus-verified-email guest claim | Separate admin realm, customer panels and encrypted local previews | Real mail/bot/phone/social providers remain M13 |
 | 10 My account | Real counts, newest-first orders/detail/timeline, eligible cancellation, saved address add/edit/default/archive, deliberate guest claim | Reference charcoal sidebar/statistics/recent-orders/address composition; retained alternate and mobile layout | Profile/contact/security editing, cross-device claims, reorder/invoice/returns/refunds and other full M15 requirements remain |
