@@ -6,7 +6,7 @@
 
 **Date:** Updated 2026-12-08 (Asia/Dhaka)
 
-**Status:** Admin implementation is previewable; full verification is incomplete. Amendment 1 is approved/applied. Plan Amendment 2 (section 17) awaits APPROVED for the reproduced backend conflict; no owner acceptance.
+**Status:** Admin implementation is previewable; full verification is incomplete. Amendment 1 is approved/applied. Plan Amendment 2 is approved and implemented. Latest full browser run: 188 passed / 4 failed; quieter verification is pending. No owner acceptance.
 
 ## 1. What was done (plain language)
 
@@ -20,26 +20,26 @@
 
 ## 2. Files changed
 
-Implementation commits are `164096a`, `fa2b2ec` and `b68a2c0`. They cover the bounded admin presentation components, navigation helper, scoped CSS, root presentation wrapper, existing product/catalog/media/content screens, existing tabs component, two new test files, necessary CMS mobile navigation steps and task documentation. Inspect them with `git show --stat`.
+Implementation commits are `164096a`, `fa2b2ec`, `b68a2c0`, `91ea682` and `c0efab6`. They cover the bounded admin presentation components, navigation helper, scoped CSS, root presentation wrapper, existing product/catalog/media/content screens, existing tabs component, two new test files, necessary CMS mobile navigation steps and task documentation. Inspect them with `git show --stat`.
 
 The 17 pre-existing protected files, including unfinished M9 work and the owner's generated development imports, remain outside the task commit. Their SHA-256 preservation manifest is retained privately under `.local/`.
 
 ## 3. Deviations from the plan
 
-None in application scope. Connected browser inspection was unavailable; the plan explicitly authorized the installed isolated browser tooling for before/after review. The existing CMS browser test adds only the necessary mobile menu open/close steps around its unchanged unsaved-navigation assertion, as permitted by the plan. Diagnostic failures were corrected by precisely scoping the new saved-state selector and disabling unnecessary speculative requests on admin navigation/product links. A long account name is now truncated before it can wrap the tablet top bar; a new scroll-position assertion verifies that editor actions remain below it. No assertion or timeout was weakened.
+Two bounded amendments were explicitly approved on 2026-12-08: the exact visible quantity selector and the raw rolled-back transaction conflict recognizer with unit/integration tests. No unapproved scope change. Connected browser inspection was unavailable; the plan explicitly authorized the installed isolated browser tooling for before/after review. The existing CMS browser test adds only the necessary mobile menu open/close steps around its unchanged unsaved-navigation assertion, as permitted by the plan. Diagnostic failures were corrected by precisely scoping the new saved-state selector and disabling unnecessary speculative requests on admin navigation/product links. A long account name is now truncated before it can wrap the tablet top bar; a new scroll-position assertion verifies that editor actions remain below it. No assertion or timeout was weakened.
 
 ## 4. Test results
 
 Verified at the implementation checkpoint:
 
 ```text
-Unit:        Test Files 24 passed (24); Tests 265 passed (265)
-Integration: Test Files 19 passed (19); Tests 122 passed (122)
+Unit:        Test Files 24 passed (24); Tests 274 passed (274)
+Integration: Test Files 19 passed (19); Tests 124 passed (124)
 Formatting:  All matched files use Prettier code style!
 Contrast:    charcoal 37/37; paper-pine 37/37
-Privacy:     checkedTaskFiles 39; privateValueLeaks 0
-Checkout:    24 passed (2.1m)
-Components:  12 passed (26.2s)
+Privacy:     checkedTaskFiles 42; privateValueLeaks 0
+Checkout:    24 passed (3.2m)
+Components:  12 passed (49.0s)
 ```
 
 Lint and strict type-check exit successfully, including the latest image-search readiness change. The production build exits successfully. Browser verification is **not yet complete**:
@@ -51,6 +51,8 @@ Lint and strict type-check exit successfully, including the latest image-search 
 - A separate six-attempt quantity diagnostic reproduced exactly one visible input plus an invisible copy under `S:0`; the hidden copy disappeared after four sampled animation frames. The guest cart still had zero lines. Amendment 1 was approved on 2026-12-08 and that exact selector correction is now applied.
 
 After Amendment 1, the six-project shopping run was **5 passed / 1 failed (44.1s)**. Lint, strict types and formatting pass. The hidden-input ambiguity is resolved. Chromium mobile then failed because cart add returned HTTP 503. A direct service-level reproduction ran ten concurrent pairs: **5 of 20 requests returned 503**, each with DriverAdapterError / cause.kind TransactionWriteConflict and no top-level Prisma code. The current helper recognizes only P2034/P2002, so it misses this database-confirmed rollback shape. Backend source and tests remain unchanged pending the additional amendment. This is an actual recovery defect; the failure is not filtered or declared passing.
+
+Amendment 2 was APPROVED and implemented in c0efab6. The helper now recognizes only the verified raw rollback form alongside its existing Prisma codes, preserving the attempt limit/backoff and denials. New tests cover bounded recovery, permanent failures, actual PostgreSQL rollbacks and independent guest writes. All 274 units, 124 DB tests, lint/types/format/build/contrast pass. The exact prior ten-pair reproduction now returns **20/20 HTTP 200, zero 503**. The original guest-shopping journey passes **all six projects (32.0s)**. The completed full run is **188 passed / 4 failed (19.9m)**, with every shopping/cart journey passing. Four publishing/navigation/load checks remain open. Read-only sampling found FC27 using about 6.2-6.87 CPU cores, and the owner was asked to pause it before a quieter rerun. That is a workload observation, not proof that every failure is environmental. No timeout or assertion was changed. Checkout and component reruns after the backend fix pass with the updated summaries above.
 
 The latest admin working step is committed without claiming a green full regression or owner acceptance. The final full suite remains required after any approved correction. Private diagnostic logs remain ignored; nothing was deployed.
 
@@ -68,7 +70,7 @@ Before/after evidence (before on the left, after on the right): [Overview](../..
 6. Open Homepage, search Saved sections and select a record. Check the adjacent editor and Save content draft / Preview saved content / Publish content actions. Open Pages, Menus and Store settings through the sidebar.
 7. Use View storefront, then https://127.0.0.1:3000/shop. The public shop chrome should return. Normal deliberate publication updates the public site without redeployment.
 
-The owner preview is running from an ignored reviewed-source snapshot of b68a2c0, with its own generated client matching the unchanged six-migration development database. It reuses installed packages and existing private configuration/TLS, rather than applying unfinished M9 changes. Verified using the local CA: `/sign-in/admin` 200, `/admin` 307 to sign-in when anonymous, `/shop` 200. Those checks used anonymous requests, with no owner sign-in, password reset or factor reset. To restart this prepared preview after stopping its existing process: from `G:\GoodyVerse`, run `node .local/admin-owner-preview.mjs preview`. This local artifact is not deployment configuration.
+The owner preview is running from an ignored reviewed-source snapshot with c0efab6 overlays, with its own generated client matching the unchanged six-migration development database. It reuses installed packages and existing private configuration/TLS, rather than applying unfinished M9 changes. Verified using the local CA: `/sign-in/admin` 200, `/admin` 307 to sign-in when anonymous, `/shop` 200. Those checks used anonymous requests, with no owner sign-in, password reset or factor reset. To restart this prepared preview after stopping its existing process: from `G:\GoodyVerse`, run `node .local/admin-owner-preview.mjs preview`. This local artifact is not deployment configuration.
 
 ## 6. Known issues and shortcuts
 
@@ -76,12 +78,12 @@ The owner preview is running from an ignored reviewed-source snapshot of b68a2c0
 - Isolated browser screenshots show technical test records and test-database counts. They are not the merchant's real catalog or trading statistics. No merchant content was entered automatically.
 - Existing result limits and horizontally scrollable data tables remain explicit. No invented pagination or analytics was introduced.
 - The existing Windows WebKit native SameSite reporting limitation remains the previously documented approved exception. This task makes no new security-test exception.
-- Full browser verification is outstanding. Do not infer completion from the passing targeted, checkout or component suites. The approved quantity selector is changed. A newly reproduced cart transaction-conflict defect needs correction; the intermittent Firefox public category click is not claimed fixed.
+- Full browser verification is outstanding. Do not infer completion from the passing targeted, checkout or component suites. The approved quantity selector is changed. The reproduced cart transaction-conflict defect is corrected and its six-browser journey passes; the intermittent Firefox public category click is not claimed fixed.
 - Owner visual acceptance is still required. Data tables retain intentional local horizontal scrolling on narrow screens; the page itself does not overflow. The source snapshot build reports the expected multiple-lockfile warning from using installed parent dependencies; it compiled and type-checked successfully without a configuration change.
 
 ## 7. Proposed next step
 
-Review Plan Amendment 2 and obtain APPROVED before changing the backend conflict recognizer or its unit/integration tests. Then run the complete browser suite and issue the completion report for owner visual acceptance. Deployment preparation remains a separate later approved task. No deployment, push or merge occurred here.
+Amendment 2 was APPROVED on 2026-12-08 and is implemented in c0efab6. Checkout/component reruns and refreshed preview are complete. Await the workload response, rerun the affected browser journeys with retained diagnostics, then the complete browser suite. Then run the complete browser suite and issue the completion report for owner visual acceptance. Deployment preparation remains a separate later approved task. No deployment, push or merge occurred here.
 
 ## 8. Docs updated
 
