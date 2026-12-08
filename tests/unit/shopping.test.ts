@@ -19,6 +19,69 @@ import { shoppingCookieName } from "../../src/server/shopping/policy";
 import { ShoppingError } from "../../src/server/shopping/policy";
 import { retryShoppingWrite } from "../../src/server/shopping/owner";
 describe("shopping trust boundaries", () => {
+  const adapterFailure = (kind = "TransactionWriteConflict") =>
+    Object.assign(new Error("Isolated adapter failure", { cause: { kind } }), {
+      name: "DriverAdapterError",
+    });
+  it("recovers from raw rolled-back adapter conflicts within the existing budget", async () => {
+    let attempts = 0;
+    await expect(
+      retryShoppingWrite(async () => {
+        if (++attempts < 3) throw adapterFailure();
+        return "committed once";
+      }),
+    ).resolves.toBe("committed once");
+    expect(attempts).toBe(3);
+  });
+  it("shares one attempt budget across mapped and raw transaction conflicts", async () => {
+    let attempts = 0;
+    await expect(
+      retryShoppingWrite(async () => {
+        attempts++;
+        if (attempts === 1)
+          throw Object.assign(new Error("Mapped rollback"), { code: "P2034" });
+        if (attempts === 2) throw adapterFailure();
+        return "committed once";
+      }),
+    ).resolves.toBe("committed once");
+    expect(attempts).toBe(3);
+  });
+  it("propagates repeated raw conflicts after exactly three attempts", async () => {
+    let attempts = 0;
+    const failure = adapterFailure();
+    await expect(
+      retryShoppingWrite(async () => {
+        attempts++;
+        throw failure;
+      }),
+    ).rejects.toBe(failure);
+    expect(attempts).toBe(3);
+  });
+  it.each([
+    ["authority denial", new ShoppingError("Sign in again.", 401)],
+    ["version conflict", new ShoppingError("Review the changed cart.", 409)],
+    ["validation", new Error("Invalid fixture input")],
+    [
+      "transaction timeout",
+      Object.assign(new Error("Expired"), { code: "P2028" }),
+    ],
+    ["other adapter failure", adapterFailure("ForeignKeyConstraintViolation")],
+    [
+      "ordinary error with a conflict-shaped cause",
+      new Error("Other failure", {
+        cause: { kind: "TransactionWriteConflict" },
+      }),
+    ],
+  ])("does not retry %s", async (_label, failure) => {
+    let attempts = 0;
+    await expect(
+      retryShoppingWrite(async () => {
+        attempts++;
+        throw failure;
+      }),
+    ).rejects.toBe(failure);
+    expect(attempts).toBe(1);
+  });
   it("retries only bounded rolled-back conflicts and never repeats an authority denial", async () => {
     let attempts = 0;
     const result = await retryShoppingWrite(async () => {

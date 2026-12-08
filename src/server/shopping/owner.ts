@@ -29,11 +29,19 @@ export async function retryShoppingWrite<T>(
     try {
       return await work();
     } catch (error) {
+      const adapterConflict =
+        error instanceof Error &&
+        error.name === "DriverAdapterError" &&
+        typeof error.cause === "object" &&
+        error.cause !== null &&
+        "kind" in error.cause &&
+        error.cause.kind === "TransactionWriteConflict";
       const retryable =
-        error &&
-        typeof error === "object" &&
-        "code" in error &&
-        ["P2034", "P2002"].includes(String(error.code));
+        adapterConflict ||
+        (error &&
+          typeof error === "object" &&
+          "code" in error &&
+          ["P2034", "P2002"].includes(String(error.code)));
       if (!retryable || attempt >= 2) throw error;
       await new Promise<void>((resolve) =>
         setTimeout(resolve, 10 * (attempt + 1)),

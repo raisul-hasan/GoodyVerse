@@ -265,7 +265,7 @@ No original browsing-helper change is proposed. Do not suppress or claim to repa
 
 ## 17. Plan Amendment 2: recognize rolled-back adapter transaction conflicts
 
-**Status: PROPOSED on 2026-12-08; not approved or implemented. Amendment 1 is applied in 91ea682.**
+**Status: APPROVED by the owner on 2026-12-08. Bounded implementation and verification in progress. Amendment 1 is applied in 91ea682.**
 
 ### Goal and verified finding
 
@@ -313,4 +313,4 @@ Update the existing plan, report, PROGRESS and DECISIONS with actual results. Re
 - Required suites pass without skipped/weakened checks or arbitrary sleeps. No unrelated M9/owner file changes.
 - Roll back only this bounded helper/test correction through reviewed revert commits if needed; no reset, deletion, history edit or data rollback.
 
-**Approval requested:** APPROVED for this exact helper-recognition and unit/integration-test scope. No backend fix has been applied.
+**Owner decision, 2026-12-08:** APPROVED for this exact helper-recognition and unit/integration-test scope. Only the specified helper recognition and tests are changed.

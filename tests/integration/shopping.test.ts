@@ -10,6 +10,7 @@ import { shoppingReplySchema } from "../../src/server/shopping/schemas";
 import { readGuestToken, tokenHash } from "../../src/server/shopping/cookies";
 import { mergeGuestShopping } from "../../src/server/shopping/merge";
 import { shoppingView, mutateCart } from "../../src/server/shopping/cart";
+import { retryShoppingWrite } from "../../src/server/shopping/owner";
 import { saveProductDraft } from "../../src/server/catalog/admin";
 import {
   publishProduct,
@@ -18,6 +19,110 @@ import {
 const payload = async (response: Response) =>
   shoppingReplySchema.parse(await response.json());
 describe("persistent shopping transactions", () => {
+  it("recovers real serializable rollbacks without duplicating committed changes", async () => {
+    const keys = [0, 1].map(() => "shopping-conflict-fixture:" + randomUUID());
+    await database.rateLimit.createMany({
+      data: keys.map((key) => ({
+        key,
+        count: 0,
+        windowStart: new Date(),
+        expiresAt: new Date(Date.now() + 3_600_000),
+      })),
+    });
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let readers = 0;
+    let conflicts = 0;
+    const attempts = [0, 0];
+    const write = (index: number) =>
+      retryShoppingWrite(async () => {
+        const first = ++attempts[index] === 1;
+        try {
+          await database.$transaction(
+            async (transaction) => {
+              await transaction.rateLimit.findMany({
+                where: { key: { in: keys } },
+              });
+              if (first) {
+                if (++readers === 2) release();
+                await gate;
+              }
+              await transaction.rateLimit.update({
+                where: { key: keys[index] },
+                data: { count: { increment: 1 } },
+              });
+            },
+            { isolationLevel: "Serializable", timeout: 20000 },
+          );
+        } catch (error) {
+          release();
+          conflicts++;
+          throw error;
+        }
+      });
+    await Promise.all([write(0), write(1)]);
+    expect(conflicts).toBeGreaterThanOrEqual(1);
+    expect(attempts.every((count) => count >= 1 && count <= 3)).toBe(true);
+    const rows = await database.rateLimit.findMany({
+      where: { key: { in: keys } },
+    });
+    expect(rows).toHaveLength(2);
+    expect(rows.every((row) => row.count === 1)).toBe(true);
+  });
+  it("keeps independent concurrent guest adds isolated and commits each receipt once", async () => {
+    const product = await shoppingProductFixture(database);
+    const variantId = product.draft.variants[0].id;
+    for (let pair = 0; pair < 6; pair++) {
+      const guests = [
+        shoppingApiFixture(database),
+        shoppingApiFixture(database),
+      ];
+      const versions: number[] = [];
+      for (const guest of guests) {
+        const response = await guest.request("favorite-save", {
+          expectedVersion: 0,
+          productId: product.id,
+          variantId,
+        });
+        expect(response.status).toBe(200);
+        versions.push((await payload(response)).state!.cartVersion);
+      }
+      const responses = await Promise.all(
+        guests.map((guest, index) =>
+          guest.request("add", {
+            requestId: randomUUID(),
+            expectedVersion: versions[index],
+            variantId,
+            quantity: 2,
+          }),
+        ),
+      );
+      for (const [index, response] of responses.entries()) {
+        expect(response.status).toBe(200);
+        const state = (await payload(response)).state!;
+        expect(state.units).toBe(2);
+        expect(state.subtotalPoisha).toBe(47998);
+        const token = readGuestToken(
+          new Headers({ cookie: guests[index].cookie }),
+        )!;
+        const cart = await database.cart.findUniqueOrThrow({
+          where: { guestTokenHash: tokenHash("guest", token) },
+        });
+        expect(
+          await database.cartOperation.count({ where: { cartId: cart.id } }),
+        ).toBe(1);
+      }
+    }
+    expect(
+      (await database.variant.findUniqueOrThrow({ where: { id: variantId } }))
+        .stock,
+    ).toBe(20);
+    expect(
+      await database.inventoryMovement.count({ where: { variantId } }),
+    ).toBe(1);
+  });
   it("adds only published server prices, replays receipts and preserves inventory", async () => {
     const p = await shoppingProductFixture(database);
     const f = shoppingApiFixture(database);
