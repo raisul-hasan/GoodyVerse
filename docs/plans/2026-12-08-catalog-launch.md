@@ -212,19 +212,22 @@ The agent neither needs nor reads production credentials, a Netlify account toke
 
 ## 11. Acceptance criteria for preparation completion
 
-- [ ] Plan/bounded batch exception and necessary local sensitive scopes approved before use.
-- [ ] Original 17 owner/M9 files/data/history preserved; clean release excludes dirty M9.
-- [ ] Category correction and original required suites pass, without weakened checks or hidden failures.
+- [x] Plan/bounded batch exception and necessary local sensitive scopes approved before use.
+- [x] Original 17 owner/M9 files/data/history preserved; clean release excludes dirty M9.
+- [x] Category correction and original required suites pass, without weakened checks or hidden failures.
 - [ ] Production-compatible middleware/Node boundary, origin/TLS/DB/storage/2FA/action/CSP/rate/availability contracts pass local tests and offline packaging checks.
-- [ ] Seven migration hashes, exactly 50 RLS app tables, restricted role and private storage setup scripts are reviewed and verified locally; agent makes no production connection/change.
-- [ ] Private staged 10 MB processing/idempotency/expiry, protected streaming and narrow cleanup are verified with owned local fixtures; cloud cleanup defaults off.
-- [ ] Catalog production profile keeps accounts/shopping/checkout/providers off and preserves local legacy features/tests.
-- [ ] Owner-only target/env/migration/bootstrap/2FA/Netlify/Git/publish/rollback and first-real-product instructions are exact and complete.
-- [ ] Production target template remains explicitly unconfigured; production preflight rejects blanks/mismatches. No invented resource ID, secret or live URL.
-- [ ] Encrypted local fixture backup/restore proof and scheduling dry-run/instructions supplied; no OS task registered or hosted operation executed.
-- [ ] Source/public artifacts contain no configured private values; approved themes/mobile/keyboard/motion remain.
-- [ ] Report gives actual test/build results, prepared commit/branch, local review steps and all owner-only pending live/Linux checks; never claims deployed/host-verified.
+- [x] Seven migration hashes, exactly 50 RLS app tables, restricted role and private storage setup scripts are reviewed and verified locally; agent makes no production connection/change.
+- [x] Private staged 10 MB processing/idempotency/expiry, protected streaming and narrow cleanup are verified with owned local fixtures; cloud cleanup defaults off.
+- [x] Catalog production profile keeps accounts/shopping/checkout/providers off and preserves local legacy features/tests.
+- [x] Owner-only target/env/migration/bootstrap/2FA/Netlify/Git/publish/rollback and first-real-product instructions are exact and complete.
+- [x] Production target template remains explicitly unconfigured; production preflight rejects blanks/mismatches. No invented resource ID, secret or live URL.
+- [x] Encrypted local fixture backup/restore proof and scheduling dry-run/instructions supplied; no OS task registered or hosted operation executed.
+- [x] Source/public artifacts contain no configured private values; approved themes/mobile/keyboard/motion remain.
+- [x] Report gives actual test/build results, prepared commit/branch, local review steps and all owner-only pending live/Linux checks; never claims deployed/host-verified.
 - [ ] Owner ACCEPTS preparation once; no hosted deployment or full-roadmap acceptance inferred.
+
+
+**Local completion, 2026-12-09:** All local tests/builds and handoff items above are complete. The offline-packaging checkbox remains open: Windows native symlink creation fails with EPERM; Linux packaging is prepared but unrun, explicitly deferred to the owner under sections 10/13. No packaging pass is claimed. Owner ACCEPTED is pending. See the final report for actual results and retained failures.
 
 ## 12. Rollback
 

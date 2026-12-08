@@ -1,5 +1,7 @@
 # Plan: Make the admin panel clear, polished and easy to operate
 
+**Catalog release verification, 2026-12-09:** The isolated feat/catalog-launch release includes the approved native category correction and passes the unchanged full original browser suite 192/192, commerce 24/24 and components 12/12. See docs/reports/2026-12-08-catalog-launch.md for the release-specific results and owner-run Linux/host checks. Original workspace/M9 work remains preserved; no broader acceptance, push or deployment is inferred.
+
 **Catalog release continuation, 2026-12-08:** The owner-approved catalog-launch plan incorporates the exact native category-card link correction from the proposed Amendment 3 on an isolated clean release branch. It preserves href/text/classes/content/services and all original browser assertions. Parent acceptance remains pending the release preparation report; no earlier failure was relabeled as a pass. See [the current plan](2026-12-08-catalog-launch.md) and release report for actual final evidence.
 
 **Date:** 2026-12-07 (Asia/Dhaka)

@@ -1,5 +1,7 @@
 # Report: Clearer admin workspace and editing
 
+**Catalog release verification, 2026-12-09:** The isolated feat/catalog-launch release includes the approved native category correction and passes the unchanged full original browser suite 192/192, commerce 24/24 and components 12/12. See docs/reports/2026-12-08-catalog-launch.md for the release-specific results and owner-run Linux/host checks. Original workspace/M9 work remains preserved; no broader acceptance, push or deployment is inferred.
+
 **Release continuation, 2026-12-08:** The approved catalog-launch batch carries the native category-card correction on `feat/catalog-launch` in the isolated release worktree. Original protected M9/owner files and the root preview remain untouched. Current release evidence belongs in [the catalog preparation report](2026-12-08-catalog-launch.md); historical failures below remain historical failures, not hidden or retroactively accepted.
 
 **Plan:** docs/plans/2026-12-07-admin-usability.md
