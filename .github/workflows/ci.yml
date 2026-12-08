@@ -1,4 +1,4 @@
-name: Scaffold checks
+name: Catalog release checks
 
 on:
   push:
@@ -15,6 +15,11 @@ concurrency:
 
 jobs:
   checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [checks, original, commerce, components, catalog]
+    name: ${{ matrix.profile }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -22,6 +27,9 @@ jobs:
       CHECKPOINT_DISABLE: "1"
       PRISMA_HIDE_UPDATE_MESSAGE: "1"
       APP_ENV: local
+      NEXT_PUBLIC_BASE_URL: https://127.0.0.1:3100
+      NETLIFY_TELEMETRY_DISABLED: "1"
+      DO_NOT_TRACK: "1"
       PAYMENT_MODE: sandbox
       SMS_MODE: sandbox
       COURIER_MODE: sandbox
@@ -46,17 +54,18 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { randomBytes } from 'node:crypto';
-          import { appendFileSync } from 'node:fs';
+          import { appendFileSync,mkdirSync,writeFileSync } from 'node:fs';
+          import {resolve} from 'node:path';
           import { spawnSync } from 'node:child_process';
           import { setTimeout } from 'node:timers/promises';
           import pg from 'pg';
           if (process.env.CI !== 'true' || process.env.GITHUB_ACTIONS !== 'true') throw new Error('Disposable CI only');
           const setupPassword = randomBytes(32).toString('base64url');
           const runtimePassword = randomBytes(32).toString('base64url');
-          const setupUrl = `postgresql://goody_verse_test_setup:${setupPassword}@127.0.0.1:55432/goody_verse_test`;
-          const runtimeUrl = `postgresql://goody_verse_runtime:${runtimePassword}@127.0.0.1:55432/goody_verse_test`;
+          const setupUrl = `postgresql://goody_verse_test_setup:${setupPassword}@127.0.0.1:55433/goody_verse_catalog_test`;
+          const runtimeUrl = `postgresql://goody_verse_runtime:${runtimePassword}@127.0.0.1:55433/goody_verse_catalog_test`;
           for (const value of [setupPassword, runtimePassword, setupUrl, runtimeUrl]) console.log(`::add-mask::${value}`);
-          const started = spawnSync('docker', ['run', '--detach', '--name', 'goody-verse-isolated-test', '--publish', '127.0.0.1:55432:5432', '--env', 'POSTGRES_PASSWORD', '--env', 'POSTGRES_USER=goody_verse_test_setup', '--env', 'POSTGRES_DB=goody_verse_test', '--env', 'POSTGRES_HOST_AUTH_METHOD=scram-sha-256', '--env', 'POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=scram-sha-256', 'postgres:17.12-bookworm'], { env: { ...process.env, POSTGRES_PASSWORD: setupPassword }, encoding: 'utf8', timeout: 120000 });
+          const started = spawnSync('docker', ['run', '--detach', '--name', 'goody-verse-isolated-test', '--publish', '127.0.0.1:55433:5432', '--env', 'POSTGRES_PASSWORD', '--env', 'POSTGRES_USER=goody_verse_test_setup', '--env', 'POSTGRES_DB=goody_verse_catalog_test', '--env', 'POSTGRES_HOST_AUTH_METHOD=scram-sha-256', '--env', 'POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=scram-sha-256', 'postgres:17.12-bookworm'], { env: { ...process.env, POSTGRES_PASSWORD: setupPassword }, encoding: 'utf8', timeout: 120000 });
           if (started.status !== 0) throw new Error('Isolated test service could not start');
           let client;
           for (let attempt = 0; attempt < 30; attempt++) {
@@ -66,30 +75,58 @@ jobs:
           if (!client) throw new Error('Isolated test service did not become ready');
           try {
             const state = await client.query("SELECT current_database() AS name, current_setting('server_version_num')::integer AS version, (SELECT count(*)::integer FROM pg_tables WHERE schemaname='goody_verse') AS app_tables");
-            if (state.rows[0].name !== 'goody_verse_test' || state.rows[0].version < 170000 || state.rows[0].version >= 180000 || state.rows[0].app_tables !== 0) throw new Error('Unexpected CI database');
+            if (state.rows[0].name !== 'goody_verse_catalog_test' || state.rows[0].version < 170000 || state.rows[0].version >= 180000 || state.rows[0].app_tables !== 0) throw new Error('Unexpected CI database');
             const role = await client.query("SELECT format('CREATE ROLE goody_verse_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %L', $1::text) AS sql", [runtimePassword]);
             await client.query(role.rows[0].sql);
+            mkdirSync('.local/test-postgres',{recursive:true});
+            writeFileSync('.local/test-postgres/owner.json',JSON.stringify({project:'nsbxedrbzdqikjowbusp',workspace:resolve('.'),port:55433}),{mode:0o600});
             appendFileSync(process.env.GITHUB_ENV, `DIRECT_URL=${setupUrl}\nTEST_DIRECT_URL=${setupUrl}\nTEST_DATABASE_URL=${runtimeUrl}\nTEST_STORAGE_MODE=fake\n`);
           } catch { throw new Error('Isolated CI setup verification failed'); } finally { await client.end(); }
           NODE
       - name: Apply reviewed migrations to the isolated test database
-        run: npx --no-install prisma migrate deploy --config prisma7.config.ts
+        run: npx --no-install prisma migrate deploy --config prisma.catalog.config.ts
       - name: Verify reviewed commerce migrations and runtime grants
         run: node --import tsx scripts/migrate-commerce.ts --target test
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm run typecheck
-      - run: npm run test:unit
-      - run: npm run check:contrast
-      - run: npm run test:integration
-      - run: npm run build
-      - run: npx --no-install playwright install --with-deps chromium firefox webkit
+      - if: matrix.profile == 'checks'
+        run: npm run lint
+      - if: matrix.profile == 'checks'
+        run: npm run format:check
+      - if: matrix.profile == 'checks'
+        run: npm run typecheck
+      - if: matrix.profile == 'checks'
+        run: npm run test:unit
+      - if: matrix.profile == 'checks'
+        run: npm run check:contrast
+      - if: matrix.profile == 'checks'
+        run: npm run test:integration
+      - if: matrix.profile == 'original' || matrix.profile == 'commerce'
+        run: npm run build
+      - if: matrix.profile != 'checks'
+        run: npx --no-install playwright install --with-deps chromium firefox webkit
       - name: Create a private short-lived loopback test certificate
+        if: matrix.profile != 'checks'
         shell: bash
         run: |
           umask 077
           mkdir -p .local/tls
           openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -noenc -days 30 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:::1' -addext 'basicConstraints=critical,CA:FALSE' -addext 'extendedKeyUsage=serverAuth' -keyout .local/tls/localhost.key -out .local/tls/localhost.crt
-      - run: npm run test:e2e
-      - run: npm run test:commerce
-      - run: npm run test:components
+      - if: matrix.profile == 'original'
+        run: npm run test:e2e
+      - if: matrix.profile == 'commerce'
+        run: npm run test:commerce
+      - if: matrix.profile == 'components'
+        run: npm run test:components
+
+      - name: Prepare verified pinned provider engine in an ignored folder
+        if: matrix.profile == 'catalog'
+        shell: bash
+        run: |
+          mkdir -p .local/netlify-offline/engine-2.9.8
+          curl --fail --location --output .local/netlify-offline/engine-2.9.8/deno.zip https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-unknown-linux-gnu.zip
+          echo 'e890975bc2549807bbcc0b584ffafda72cc7c93349dd99c80483dd784f6c4609  .local/netlify-offline/engine-2.9.8/deno.zip' | sha256sum --check
+          unzip .local/netlify-offline/engine-2.9.8/deno.zip -d .local/netlify-offline/engine-2.9.8
+      - name: Package the signed catalog test profile with no network or account access
+        if: matrix.profile == 'catalog'
+        run: node --conditions react-server --import tsx scripts/build-catalog.ts --offline-check
+      - if: matrix.profile == 'catalog'
+        run: npm run test:catalog

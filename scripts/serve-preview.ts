@@ -57,6 +57,7 @@ if (process.env.TEST_STORAGE_MODE === "fake") {
         "RATE_LIMIT_PEPPER",
         "CUSTOMER_AUTH_SECRET",
         "AUTH_EMAIL_PREVIEW_KEY",
+        "HOST_REQUEST_GUARD_KEY",
       ].map((name) => [name, randomBytes(32).toString("base64")]),
     );
     const contents = JSON.stringify({ ...expected, keys });
@@ -82,6 +83,7 @@ if (process.env.TEST_STORAGE_MODE === "fake") {
       "RATE_LIMIT_PEPPER",
       "CUSTOMER_AUTH_SECRET",
       "AUTH_EMAIL_PREVIEW_KEY",
+      "HOST_REQUEST_GUARD_KEY",
     ].some(
       (name) => Buffer.from(artifact.keys[name] ?? "", "base64").length !== 32,
     )
@@ -94,6 +96,7 @@ if (process.env.TEST_STORAGE_MODE === "fake") {
     "RATE_LIMIT_PEPPER",
     "CUSTOMER_AUTH_SECRET",
     "AUTH_EMAIL_PREVIEW_KEY",
+    "HOST_REQUEST_GUARD_KEY",
   ])
     process.env[name] = artifact.keys[name];
   const mailDirectory = resolve(".local/auth-mail/test");
@@ -118,9 +121,14 @@ if (process.env.TEST_STORAGE_MODE === "fake") {
     { flag: "wx", mode: 0o600 },
   );
   writeFileSync(mailMarker, JSON.stringify(mailOwner), { mode: 0o600 });
-  process.env.CUSTOMER_AUTH_ENABLED = "true";
-  process.env.SHOPPING_ENABLED = "true";
-  process.env.AUTH_EMAIL_MODE = "preview";
+  process.env.CUSTOMER_AUTH_ENABLED =
+    process.env.LAUNCH_MODE === "catalog" ? "false" : "true";
+  process.env.SHOPPING_ENABLED =
+    process.env.LAUNCH_MODE === "catalog" ? "false" : "true";
+  process.env.AUTH_EMAIL_MODE =
+    process.env.LAUNCH_MODE === "catalog" ? "disabled" : "preview";
+  if (process.env.LAUNCH_MODE === "catalog")
+    process.env.CHECKOUT_ENABLED = "false";
   const prepared = spawnSync(
     process.execPath,
     [
@@ -261,7 +269,11 @@ server.on("upgrade", (incoming, socket, head) => {
 const environment: NodeJS.ProcessEnv = {
   ...process.env,
   APP_ENV: "local",
-  APP_BUILD_TARGET: dev ? "preview" : "check",
+  APP_BUILD_TARGET: dev
+    ? "preview"
+    : process.env.APP_BUILD_TARGET === "catalog-check"
+      ? "catalog-check"
+      : "check",
   BETTER_AUTH_URL: origin,
   NEXT_PUBLIC_BASE_URL: origin,
   NEXT_TELEMETRY_DISABLED: "1",

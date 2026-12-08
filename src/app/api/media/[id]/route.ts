@@ -32,7 +32,13 @@ export async function GET(
       },
       session?.id ?? null,
     );
-    return new Response(Uint8Array.from(bytes), {
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(Uint8Array.from(bytes));
+        controller.close();
+      },
+    });
+    return new Response(stream, {
       headers: {
         ...headers,
         "Content-Type": "image/webp",

@@ -40,6 +40,8 @@
     ".next/check/dev",
     ".next/types",
     ".next/preview",
-    ".next/components"
+    ".next/components",
+    ".local",
+    ".netlify"
   ]
 }

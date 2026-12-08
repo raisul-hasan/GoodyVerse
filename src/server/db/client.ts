@@ -4,33 +4,65 @@ import { resolve } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../generated/prisma/client";
 import { parseDatabaseUrl } from "../config/env-schema";
+import { productionDatabaseUrl } from "../config/deployment";
+import { X509Certificate } from "node:crypto";
 
 export function createDatabaseClient(test = false): PrismaClient {
-  if (process.env.APP_ENV !== "local") {
+  const production = process.env.APP_ENV === "production";
+  if (process.env.APP_ENV !== "local" && !production) {
     throw new Error(
       "This development app is not approved for other environments.",
     );
   }
   if (
     test &&
-    (process.env.TEST_STORAGE_MODE !== "fake" ||
+    (production ||
+      process.env.TEST_STORAGE_MODE !== "fake" ||
       !(
         process.env.NODE_ENV === "test" ||
-        (process.env.APP_BUILD_TARGET === "check" &&
+        (["check", "catalog-check"].includes(
+          process.env.APP_BUILD_TARGET ?? "",
+        ) &&
           process.env.BETTER_AUTH_URL === "https://127.0.0.1:3100" &&
           process.env.NEXT_PUBLIC_BASE_URL === "https://127.0.0.1:3100")
       ))
   ) {
     throw new Error("Explicit isolated test configuration is required.");
   }
-  const url = parseDatabaseUrl(
-    test ? process.env.TEST_DATABASE_URL : process.env.DATABASE_URL,
-    test,
-  );
+  const url = production
+    ? productionDatabaseUrl(process.env.DATABASE_URL)
+    : parseDatabaseUrl(
+        test ? process.env.TEST_DATABASE_URL : process.env.DATABASE_URL,
+        test,
+      );
+  if (
+    test &&
+    (url.port !== "55433" || url.pathname !== "/goody_verse_catalog_test")
+  )
+    throw new Error(
+      "Refusing a database outside the isolated catalog test cluster.",
+    );
+  let ca: string | undefined;
+  if (!test) {
+    ca = production
+      ? Buffer.from(
+          process.env.DATABASE_CA_CERT_BASE64 ?? "",
+          "base64",
+        ).toString("utf8")
+      : readFileSync(
+          resolve(process.cwd(), ".local/tls/supabase-ca.crt"),
+          "utf8",
+        );
+    try {
+      new X509Certificate(ca);
+    } catch {
+      throw new Error("Invalid database TLS certificate.");
+    }
+  }
   const adapter = new PrismaPg(
     {
       connectionString: url.toString(),
-      max: 5,
+      max: production ? 2 : 5,
       connectionTimeoutMillis: 10000,
       idleTimeoutMillis: 10000,
       query_timeout: 10000,
@@ -38,10 +70,7 @@ export function createDatabaseClient(test = false): PrismaClient {
         ? {}
         : {
             ssl: {
-              ca: readFileSync(
-                resolve(process.cwd(), ".local/tls/supabase-ca.crt"),
-                "utf8",
-              ),
+              ca,
               rejectUnauthorized: true,
             },
           }),

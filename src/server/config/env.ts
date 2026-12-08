@@ -1,4 +1,5 @@
 import "server-only";
+import { validateHostedEnvironment } from "../../config/catalog-release";
 import {
   parseAuthConfiguration,
   parseCustomerConfiguration,
@@ -11,7 +12,11 @@ export function getAuthConfiguration() {
 }
 
 export function getEnvironment() {
+  if (process.env.APP_ENV === "production")
+    validateHostedEnvironment(process.env);
   return parseEnvironment({
+    LAUNCH_MODE: process.env.LAUNCH_MODE,
+    NEXT_PUBLIC_UPLOAD_TRANSPORT: process.env.NEXT_PUBLIC_UPLOAD_TRANSPORT,
     APP_ENV: process.env.APP_ENV,
     NODE_ENV: process.env.NODE_ENV,
     APP_BUILD_TARGET: process.env.APP_BUILD_TARGET,
@@ -28,6 +33,7 @@ export function getEnvironment() {
 
 export function customerAccountsEnabled() {
   return (
+    process.env.LAUNCH_MODE !== "catalog" &&
     process.env.APP_ENV === "local" &&
     process.env.CUSTOMER_AUTH_ENABLED === "true" &&
     process.env.AUTH_EMAIL_MODE === "preview"
@@ -38,6 +44,7 @@ export function getCustomerConfiguration() {
 }
 export function shoppingEnabled() {
   return (
+    process.env.LAUNCH_MODE !== "catalog" &&
     process.env.APP_ENV === "local" &&
     process.env.SHOPPING_ENABLED === "true" &&
     process.env.APP_BUILD_TARGET !== "components"

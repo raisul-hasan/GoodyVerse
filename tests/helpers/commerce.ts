@@ -40,7 +40,7 @@ export async function assertCommerceTestDatabase(database: DatabaseClient) {
     if (
       marker.workspace !== resolve(".") ||
       marker.project !== "nsbxedrbzdqikjowbusp" ||
-      marker.port !== 55432
+      marker.port !== 55433
     )
       throw new Error("Commerce test ownership mismatch.");
   }
@@ -48,7 +48,7 @@ export async function assertCommerceTestDatabase(database: DatabaseClient) {
     { database: string; role: string }[]
   >`SELECT current_database() AS database,current_user AS role`;
   if (
-    identity?.database !== "goody_verse_test" ||
+    identity?.database !== "goody_verse_catalog_test" ||
     identity.role !== "goody_verse_runtime"
   )
     throw new Error("Commerce fixtures refuse this database.");

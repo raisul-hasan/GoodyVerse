@@ -1,15 +1,20 @@
 import "server-only";
 import { maxImageObjectBytes, validateObjectKey } from "../schemas";
 import type { StorageProvider } from "./storage-provider";
+import { hostedDeployment } from "../../config/deployment";
 
 export class SupabaseStorage implements StorageProvider {
   private readonly baseUrl: string;
   private readonly key: string;
   private readonly bucket = "goody-verse-media";
   constructor() {
+    if (process.env.APP_ENV === "production") hostedDeployment();
     if (
-      process.env.APP_ENV !== "local" ||
-      process.env.SUPABASE_URL !== "https://nsbxedrbzdqikjowbusp.supabase.co" ||
+      !["local", "production"].includes(process.env.APP_ENV ?? "") ||
+      !process.env.SUPABASE_URL ||
+      (process.env.APP_ENV === "local" &&
+        process.env.SUPABASE_URL !==
+          "https://nsbxedrbzdqikjowbusp.supabase.co") ||
       process.env.SUPABASE_STORAGE_BUCKET !== this.bucket ||
       !process.env.SUPABASE_SECRET_KEY?.startsWith("sb_secret_")
     ) {

@@ -15,6 +15,14 @@
     "bun-types@1.4.5": {
       "@types/node": "$@types/node",
       "undici-types": "6.21.0"
+    },
+    "cross-spawn@^7": "7.1.2",
+    "tar@^7": "8.0.5",
+    "glob@^13": "14.0.8",
+    "minimatch@^10": "11.0.11",
+    "minimatch@^11": "11.0.11",
+    "@vercel/nft@1.3.1": {
+      "glob": "14.0.8"
     }
   },
   "scripts": {
@@ -25,22 +33,30 @@
     "check:contrast": "tsx scripts/check-contrast.ts",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . --ignore-pattern src/generated/prisma/** --ignore-pattern .local/** --max-warnings=0",
-    "db:validate": "prisma validate --config prisma7.config.ts",
-    "db:generate": "prisma generate --config prisma7.config.ts",
+    "lint": "eslint . --ignore-pattern src/generated/prisma/** --ignore-pattern .local/** --ignore-pattern .netlify/** --max-warnings=0",
+    "db:validate": "prisma validate --config prisma.catalog.config.ts",
+    "db:generate": "prisma generate --config prisma.catalog.config.ts",
     "db:check": "tsx scripts/check-db.ts",
     "db:check:test": "tsx scripts/check-db.ts --test",
     "db:setup:test": "powershell -NoProfile -File scripts/setup-test-db.ps1",
     "db:migrate:test": "tsx scripts/check-db.ts --migrate-test",
     "admin:bootstrap": "node --conditions react-server --import tsx scripts/bootstrap-admin.ts",
     "format:check": "prettier --check .",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "node --conditions react-server --import tsx scripts/check-catalog-release.ts --types",
     "test": "npm run test:unit",
     "test:unit": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "node --conditions react-server node_modules/@playwright/test/cli.js test",
     "test:commerce": "node --conditions react-server node_modules/@playwright/test/cli.js test --config playwright.commerce.config.ts",
-    "test:components": "playwright test --config playwright.components.config.ts"
+    "test:components": "playwright test --config playwright.components.config.ts",
+    "build:catalog": "node --conditions react-server --import tsx scripts/build-catalog.ts",
+    "check:catalog": "node --conditions react-server --import tsx scripts/check-catalog-release.ts",
+    "catalog:setup": "node --conditions react-server --import tsx scripts/setup-catalog-production.ts",
+    "catalog:migrate": "node --conditions react-server --import tsx scripts/migrate-catalog-production.ts",
+    "catalog:bootstrap": "node --conditions react-server --import tsx scripts/bootstrap-catalog-admin.ts",
+    "catalog:backup": "node --conditions react-server --import tsx scripts/backup-catalog.ts",
+    "catalog:restore": "node --conditions react-server --import tsx scripts/restore-catalog-backup.ts",
+    "test:catalog": "node --conditions react-server node_modules/@playwright/test/cli.js test --config playwright.catalog.config.ts"
   },
   "dependencies": {
     "@better-auth/prisma-adapter": "1.7.28",
@@ -60,6 +76,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@netlify/edge-functions": "4.0.4",
+    "@netlify/plugin-nextjs": "5.16.11",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.7",
@@ -71,6 +89,7 @@
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "10.1.9",
+    "netlify-cli": "27.23.1",
     "postcss": "8.5.34",
     "prettier": "3.10.1",
     "prisma": "7.10.1",

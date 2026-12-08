@@ -9,18 +9,64 @@ import {
   getPreviewMediaMetadata,
 } from "../../src/server/media/service";
 import { LocalTestStorage } from "../../src/server/media/providers/local-test-storage";
+import { processImage } from "../../src/server/media/image-processing";
 import type { StorageProvider } from "../../src/server/media/providers/storage-provider";
 
 describe("private media reference database integrity", () => {
   async function asset(status: "pending" | "ready" = "ready") {
+    if (status === "ready") {
+      const fixture = await createAssuredFixture();
+      const bytes = await sharp({
+        create: { width: 100, height: 150, channels: 3, background: "white" },
+      })
+        .png()
+        .toBuffer();
+      const uploaded = await uploadMedia(
+        fixture.session.id,
+        {
+          metadata: { alt: "Integration fixture cover" },
+          bytes,
+          declaredType: "image/png",
+        },
+        { database, storage: new LocalTestStorage() },
+      );
+      const image = await database.mediaAsset.findUniqueOrThrow({
+        where: { id: uploaded.id },
+      });
+      return { ...fixture, image };
+    }
     const fixture = await createFixture();
+    const id = randomUUID();
+    const processed = await processImage(
+      await sharp({
+        create: { width: 100, height: 150, channels: 3, background: "white" },
+      })
+        .png()
+        .toBuffer(),
+      "image/png",
+    );
+    const storage = new LocalTestStorage();
+    const renditions = [];
+    for (const image of processed) {
+      const key = `assets/${id}/${image.name}.webp`;
+      await storage.upload(key, image.bytes, image.contentType);
+      renditions.push({
+        name: image.name,
+        key,
+        bytes: image.bytes.byteLength,
+        width: image.width,
+        height: image.height,
+      });
+    }
     const image = await database.mediaAsset.create({
       data: {
+        id,
         uploadedById: fixture.actor.id,
-        bucket: "integration-only",
-        objectKey: `assets/${randomUUID()}/source.webp`,
+        bucket: "goody-verse-media",
+        objectKey: `assets/${id}/source.webp`,
         contentType: "image/webp",
-        bytes: 100,
+        bytes: processed[0].bytes.byteLength,
+        renditions,
         width: 100,
         height: 150,
         alt: "Integration fixture cover",

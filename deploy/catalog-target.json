@@ -1,0 +1,16 @@
+{
+  "siteId": "",
+  "appOrigin": "",
+  "supabaseProjectId": "",
+  "poolerHost": "",
+  "region": "ap-southeast-1",
+  "migrationHashes": {
+    "20261129130434_app_foundation": "180759775c39474b80e5f7266a12d95c7e84435bd304cf96fe1b9255e78975be",
+    "20261129130548_catalog_cms": "0243a3e74b3dde517f16d956d8ace8eb6d9945573a45a17a884977c0b5fc33fd",
+    "20261129130628_publication_integrity": "9da9396c62f23b256ed234f65ebd29bbd20d0388a1416eb5084822cd1672db8a",
+    "20261205000000_shopping_lists": "2bf59a07139e8c26151d8f62394465b337fd6fe0b3ddbaa44f4aa251d63a95f0",
+    "20261205000001_shopping_owner_guards": "925c2fcb30b3361d80ed4b61f9f290131b600c1f67d2e589174c72b24a73eb58",
+    "20261206000000_commerce_core": "9a1c753cf8917e65b1869629f96fa4728022167056ac1d6f16dadff7b02fdff3",
+    "20261208000000_catalog_upload_intents": "b896f765f52e577b46cdc4c832f903153e0e7d47c31d243eb3e4c56707fc2db2"
+  }
+}

@@ -33,8 +33,8 @@ try {
   >`SELECT current_user AS role,count(*) AS tables,count(*) FILTER (WHERE rowsecurity) AS secured FROM pg_tables WHERE schemaname='goody_verse' AND tablename<>'_prisma_migrations'`;
   if (
     identity?.role !== "goody_verse_runtime" ||
-    identity.tables !== 49n ||
-    identity.secured !== 49n
+    identity.tables !== 50n ||
+    identity.secured !== 50n
   )
     throw new Error();
   const readiness = await commerceReadiness(database);

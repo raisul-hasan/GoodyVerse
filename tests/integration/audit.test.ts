@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import { database, migrationConnection } from "./setup";
 
 describe("database access and append-only history", () => {
-  it("keeps all 49 application tables in the private schema with RLS enabled", async () => {
+  it("keeps all 50 application tables in the private schema with RLS enabled", async () => {
     const result = await migrationConnection.query<{
       tables: string;
       protected: string;
     }>(
       "SELECT count(*)::text AS tables, count(*) FILTER (WHERE relrowsecurity)::text AS protected FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='goody_verse' AND c.relkind='r' AND c.relname <> '_prisma_migrations'",
     );
-    expect(result.rows[0]).toEqual({ tables: "49", protected: "49" });
+    expect(result.rows[0]).toEqual({ tables: "50", protected: "50" });
   });
   it("denies schema creation, role administration and audit/history rewrites to runtime", async () => {
     const role = await migrationConnection.query<{

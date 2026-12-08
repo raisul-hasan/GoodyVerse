@@ -7,6 +7,7 @@ import type { AuthConfiguration } from "../config/env-schema";
 import { hashPassword, verifyPassword } from "./password";
 import { brand } from "../../config/brand";
 import { bootstrapAdminSchema } from "./schemas";
+import { hostedDeployment } from "../config/deployment";
 
 export const adminSessionSeconds = 12 * 60 * 60;
 export const sessionCookieName = "__Secure-goody-verse.session_token";
@@ -16,12 +17,31 @@ export async function createFirstDevelopmentAdministrator(
   transaction: Prisma.TransactionClient,
   input: unknown,
 ) {
+  return createFirstAdministrator(
+    transaction,
+    input,
+    "first-development-admin",
+  );
+}
+/** Operator script only; never exposed through a route or public registration. */
+export async function createFirstProductionAdministrator(
+  transaction: Prisma.TransactionClient,
+  input: unknown,
+) {
+  hostedDeployment();
+  return createFirstAdministrator(transaction, input, "first-production-admin");
+}
+async function createFirstAdministrator(
+  transaction: Prisma.TransactionClient,
+  input: unknown,
+  eventKey: "first-development-admin" | "first-production-admin",
+) {
   const parsed = bootstrapAdminSchema.safeParse(input);
   if (!parsed.success) throw new Error("Invalid private bootstrap input.");
   if (
     (await transaction.user.count({ where: { role: "admin" } })) ||
     (await transaction.bootstrapEvent.findUnique({
-      where: { key: "first-development-admin" },
+      where: { key: eventKey },
     }))
   )
     throw new Error("Bootstrap already completed.");
@@ -44,7 +64,7 @@ export async function createFirstDevelopmentAdministrator(
     },
   });
   await transaction.bootstrapEvent.create({
-    data: { key: "first-development-admin", userId: user.id },
+    data: { key: eventKey, userId: user.id },
   });
   // Fixed structural fields only; setup precedes the ordinary 2FA action guard.
   await transaction.auditLog.create({

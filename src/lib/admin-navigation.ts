@@ -13,6 +13,7 @@ export function isAdminPath(pathname: string): boolean {
 }
 export function adminNavigation(
   emailPreview = false,
+  catalogOnly = false,
 ): readonly AdminNavGroup[] {
   return [
     {
@@ -119,11 +120,22 @@ export function adminNavigation(
           : []),
       ],
     },
-  ];
+  ]
+    .filter((group) => !catalogOnly || group.label !== "Operations")
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => !catalogOnly || !item.href.startsWith("/admin/dev/"),
+      ),
+    }));
 }
-export function currentAdminPage(pathname: string, emailPreview = false) {
+export function currentAdminPage(
+  pathname: string,
+  emailPreview = false,
+  catalogOnly = false,
+) {
   return (
-    adminNavigation(emailPreview)
+    adminNavigation(emailPreview, catalogOnly)
       .flatMap((group) =>
         group.items.map((item) => ({ ...item, group: group.label })),
       )

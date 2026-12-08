@@ -5,6 +5,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/form-controls";
 import { FormField } from "../ui/form-field";
 import type { MediaItem } from "@/server/media/service";
+import { uploadAdminImage } from "@/lib/admin-upload";
 
 z.config({ jitless: true });
 const replySchema = z.strictObject({
@@ -59,12 +60,10 @@ export function FileUpload({
     onBusyChange?.(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/media", {
-        method: "POST",
-        body,
-        credentials: "same-origin",
-        cache: "no-store",
-      });
+      const response = await uploadAdminImage(
+        image,
+        JSON.parse(String(body.get("metadata"))),
+      );
       const result: unknown = await response.json();
       if (!response.ok) {
         const failure = z

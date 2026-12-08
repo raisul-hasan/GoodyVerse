@@ -24,8 +24,8 @@ export function browserTestDatabase() {
       if (
         marker.workspace !== resolve(".") ||
         marker.project !== "nsbxedrbzdqikjowbusp" ||
-        marker.port !== 55432 ||
-        target.port !== "55432"
+        marker.port !== 55433 ||
+        target.port !== "55433"
       )
         throw new Error("Browser fixture database ownership is unverified.");
     }

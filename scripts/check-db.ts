@@ -14,7 +14,7 @@ const envPath = resolve(workspace, ".env.local");
 const binaries = "C:/Program Files/PostgreSQL/18/bin";
 const setupRole = "goody_verse_test_setup";
 const runtimeRole = "goody_verse_runtime";
-const port = 55432;
+const port = 55433;
 const marker = { project: "nsbxedrbzdqikjowbusp", workspace, port };
 
 if (existsSync(envPath)) loadEnvFile(envPath);
@@ -53,7 +53,7 @@ function checkedTestUrl(raw: string | undefined, runtime: boolean) {
     url.protocol !== "postgresql:" ||
     url.hostname !== "127.0.0.1" ||
     url.port !== String(port) ||
-    url.pathname !== "/goody_verse_test" ||
+    url.pathname !== "/goody_verse_catalog_test" ||
     decodeURIComponent(url.username) !== (runtime ? runtimeRole : setupRole) ||
     !url.password ||
     url.search ||
@@ -232,7 +232,7 @@ async function verifyLocal() {
     if (
       !row ||
       row.current_user !== runtimeRole ||
-      row.current_database !== "goody_verse_test" ||
+      row.current_database !== "goody_verse_catalog_test" ||
       row.privileged
     )
       throw new Error("Runtime role is not restricted.");
@@ -272,7 +272,7 @@ async function setupLocal() {
     persist(
       "TEST_DIRECT_URL",
       localUrl(
-        "goody_verse_test",
+        "goody_verse_catalog_test",
         setupRole,
         randomBytes(32).toString("base64url"),
       ),
@@ -280,7 +280,7 @@ async function setupLocal() {
     persist(
       "TEST_DATABASE_URL",
       localUrl(
-        "goody_verse_test",
+        "goody_verse_catalog_test",
         runtimeRole,
         randomBytes(32).toString("base64url"),
       ),
@@ -366,16 +366,16 @@ async function setupLocal() {
       await client.query(ddl.rows[0].sql);
     }
     const databases = await client.query<{ datname: string }>(
-      "SELECT datname FROM pg_database WHERE datname IN ('goody_verse_test', 'goody_verse_shadow')",
+      "SELECT datname FROM pg_database WHERE datname IN ('goody_verse_catalog_test', 'goody_verse_catalog_shadow')",
     );
     const names = new Set(databases.rows.map((row) => row.datname));
-    if (!names.has("goody_verse_test"))
+    if (!names.has("goody_verse_catalog_test"))
       await client.query(
-        "CREATE DATABASE goody_verse_test OWNER goody_verse_test_setup",
+        "CREATE DATABASE goody_verse_catalog_test OWNER goody_verse_test_setup",
       );
-    if (!names.has("goody_verse_shadow"))
+    if (!names.has("goody_verse_catalog_shadow"))
       await client.query(
-        "CREATE DATABASE goody_verse_shadow OWNER goody_verse_test_setup",
+        "CREATE DATABASE goody_verse_catalog_shadow OWNER goody_verse_test_setup",
       );
   });
   await migrateLocal();
@@ -390,7 +390,7 @@ async function migrateLocal() {
       "migrate",
       "deploy",
       "--config",
-      resolve(workspace, "prisma7.config.ts"),
+      resolve(workspace, "prisma.catalog.config.ts"),
     ],
     { ...process.env, DIRECT_URL: process.env.TEST_DIRECT_URL },
     undefined,

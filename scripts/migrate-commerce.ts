@@ -14,6 +14,7 @@ const expected = [
   "20261205000000_shopping_lists",
   "20261205000001_shopping_owner_guards",
   migration,
+  "20261208000000_catalog_upload_intents",
 ];
 const tables = [
   "commerce_policies",
@@ -75,7 +76,7 @@ async function history(client: pg.Client) {
   );
   if (
     expected
-      .slice(0, -1)
+      .filter((name) => name !== migration)
       .some(
         (name) =>
           active.filter((row) => row.migration_name === name).length !== 1,
@@ -116,8 +117,8 @@ try {
   } else {
     if (
       url.hostname !== "127.0.0.1" ||
-      url.port !== "55432" ||
-      url.pathname !== "/goody_verse_test" ||
+      url.port !== "55433" ||
+      url.pathname !== "/goody_verse_catalog_test" ||
       decodeURIComponent(url.username) !== "goody_verse_test_setup"
     )
       throw new Error();
@@ -127,7 +128,7 @@ try {
     if (
       marker.project !== project ||
       marker.workspace !== resolve(".") ||
-      marker.port !== 55432
+      marker.port !== 55433
     )
       throw new Error();
   }
@@ -158,7 +159,7 @@ try {
   );
   if (
     identity.rows[0]?.database !==
-      (development ? "postgres" : "goody_verse_test") ||
+      (development ? "postgres" : "goody_verse_catalog_test") ||
     identity.rows[0]?.role !==
       (development ? "postgres" : "goody_verse_test_setup")
   )
@@ -183,7 +184,7 @@ try {
   }>(
     "SELECT count(*)::text AS count,count(*) FILTER (WHERE c.relrowsecurity)::text AS protected FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='goody_verse' AND c.relkind='r' AND c.relname<>'_prisma_migrations'",
   );
-  const expectedCount = applied ? "49" : "36";
+  const expectedCount = applied ? "50" : "36";
   if (
     inventory.rows[0]?.count !== expectedCount ||
     inventory.rows[0]?.protected !== expectedCount
@@ -208,7 +209,7 @@ try {
           "migrate",
           "deploy",
           "--config",
-          resolve("prisma7.config.ts"),
+          resolve("prisma.catalog.config.ts"),
         ],
         {
           env: {
@@ -273,7 +274,7 @@ try {
   const total = await connection.query<{ count: string; protected: string }>(
     "SELECT count(*)::text AS count,count(*) FILTER (WHERE c.relrowsecurity)::text AS protected FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='goody_verse' AND c.relkind='r' AND c.relname<>'_prisma_migrations'",
   );
-  if (total.rows[0]?.count !== "49" || total.rows[0]?.protected !== "49")
+  if (total.rows[0]?.count !== "50" || total.rows[0]?.protected !== "50")
     throw new Error();
   const sequence = await connection.query<{
     can_use: boolean;
@@ -311,7 +312,7 @@ try {
   console.log(
     "Commerce " +
       target +
-      " migration verified: 13 new private tables; all 49 RLS-protected; exact runtime grants; no browser/deletion grants; sequence usage only. All 36 prior record counts, stock and ledger fingerprints preserved.",
+      " migration verified: 13 new private tables; all 50 RLS-protected; exact runtime grants; no browser/deletion grants; sequence usage only. All 36 prior record counts, stock and ledger fingerprints preserved.",
   );
 } catch {
   console.error(

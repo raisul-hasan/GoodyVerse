@@ -18,7 +18,7 @@ process.env.TEST_STORAGE_MODE = "fake";
 const direct = new URL(process.env.TEST_DIRECT_URL ?? "");
 if (
   !["localhost", "127.0.0.1", "[::1]"].includes(direct.hostname) ||
-  direct.pathname !== "/goody_verse_test" ||
+  direct.pathname !== "/goody_verse_catalog_test" ||
   decodeURIComponent(direct.username) !== "goody_verse_test_setup"
 ) {
   throw new Error("Integration tests refuse shared/development databases.");
@@ -30,7 +30,7 @@ if (process.env.CI !== "true") {
   if (
     marker.workspace !== resolve(process.cwd()) ||
     marker.project !== "nsbxedrbzdqikjowbusp" ||
-    direct.port !== "55432"
+    direct.port !== "55433"
   ) {
     throw new Error("Integration database task ownership was not verified.");
   }

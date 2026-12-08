@@ -15,7 +15,7 @@ export function assertSameOrigin(request: Request, baseURL: string): void {
   }
 }
 
-/** Only the local TLS wrapper can sign the actual socket address; arbitrary X-Forwarded-For is ignored. */
+/** Only the owned TLS wrapper or provider Context.ip boundary signs addresses; forwarding headers are ignored. */
 export function verifiedClientAddress(
   request: Request,
   pepper: Uint8Array,
@@ -35,7 +35,7 @@ export function verifiedClientAddress(
       keyedDigest(`proxy-ip:v1:${address}:${time}:${nonce}`, pepper),
     )
   ) {
-    throw new Error("Open the secure local preview and try again.");
+    throw new Error("Open the secure shop page and try again.");
   }
   return address;
 }

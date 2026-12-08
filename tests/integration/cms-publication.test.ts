@@ -18,6 +18,8 @@ import {
   getPublishedStoreSettings,
 } from "../../src/server/cms/public";
 import type { CmsSaveInput } from "../../src/server/cms/schemas";
+import { uploadMedia } from "../../src/server/media/service";
+import { fixtureImage } from "../helpers/media";
 const identity = ({
   id,
   kind,
@@ -84,23 +86,17 @@ const menuInput = (): CmsSaveInput => ({
     { label: "Books", href: "/shop?type=book", parentId: null, isActive: true },
   ],
 });
-async function mediaFixture(actorId: string) {
-  const id = randomUUID();
-  await database.mediaAsset.create({
-    data: {
-      id,
-      bucket: "goody-verse-media",
-      objectKey: "assets/" + id + "/source.webp",
-      alt: "CMS integration fixture image",
-      width: 60,
-      height: 90,
-      contentType: "image/webp",
-      bytes: 70,
-      status: "ready",
-      uploadedById: actorId,
+async function mediaFixture(sessionId: string) {
+  const image = await uploadMedia(
+    sessionId,
+    {
+      metadata: { alt: "CMS integration fixture image" },
+      bytes: await fixtureImage(),
+      declaredType: "image/png",
     },
-  });
-  return id;
+    { database },
+  );
+  return image.id;
 }
 // Singleton navigation/settings keys are exercised in a rolled-back transaction,
 // preserving every existing fixture and avoiding cross-run cleanup.
@@ -391,7 +387,7 @@ describe("guarded CMS publication", () => {
   });
   it("freezes homepage ordering and cover/body metadata while edits remain private", async () => {
     const fixture = await createAssuredFixture();
-    const image = await mediaFixture(fixture.actor.id);
+    const image = await mediaFixture(fixture.session.id);
     const base = homepageInput();
     if (base.kind !== "homepage") throw new Error("Fixture kind");
     const input = {

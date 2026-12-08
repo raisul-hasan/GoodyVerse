@@ -11,7 +11,11 @@ import { LocalTestStorage } from "./providers/local-test-storage";
 import { SupabaseStorage } from "./providers/supabase-storage";
 import type { StorageProvider } from "./providers/storage-provider";
 
-type MediaServices = { database?: DatabaseClient; storage?: StorageProvider };
+type MediaServices = {
+  database?: DatabaseClient;
+  storage?: StorageProvider;
+  allocatedAssetId?: string;
+};
 export function getStorageProvider(): StorageProvider {
   return process.env.TEST_STORAGE_MODE === "fake"
     ? new LocalTestStorage()
@@ -59,7 +63,9 @@ export async function uploadMedia(
     assertTransactionAdmin(transaction, sessionId, "media.upload"),
   );
   const processed = await processImage(input.bytes, input.declaredType);
-  const id = randomUUID();
+  const id = services.allocatedAssetId
+    ? z.uuid().parse(services.allocatedAssetId)
+    : randomUUID();
   const source = processed[0];
   const renditions = processed.map((image) => ({
     name: image.name,

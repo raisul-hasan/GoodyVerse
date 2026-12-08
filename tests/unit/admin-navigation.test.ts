@@ -5,6 +5,22 @@ import {
   isAdminPath,
 } from "../../src/lib/admin-navigation";
 describe("admin navigation boundaries", () => {
+  it("hides unavailable catalog launch operations without changing legacy destinations", () => {
+    const links = adminNavigation(true, true).flatMap((group) =>
+      group.items.map((item) => item.href),
+    );
+    for (const href of [
+      "/admin/orders",
+      "/admin/commerce",
+      "/admin/delivery",
+      "/admin/dev/auth-mail",
+    ])
+      expect(links).not.toContain(href);
+    expect(links).toContain("/admin/products");
+    expect(links).toContain("/admin/inventory");
+    expect(links).toContain("/admin/content/homepage");
+    expect(currentAdminPage("/admin/orders", false, true)).toBeNull();
+  });
   it("identifies only the administration route boundary", () => {
     for (const route of [
       "/admin",

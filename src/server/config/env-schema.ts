@@ -1,12 +1,27 @@
 import { z } from "zod";
+import {
+  validateHostedEnvironment,
+  catalogTarget,
+} from "../../config/catalog-release";
 
 const environmentSchema = z
   .object({
     APP_ENV: z.enum(["local", "staging", "production"]).default("local"),
     NODE_ENV: z.enum(["development", "test", "production"]).optional(),
     APP_BUILD_TARGET: z
-      .enum(["default", "preview", "components", "check"])
+      .enum([
+        "default",
+        "preview",
+        "components",
+        "check",
+        "catalog-check",
+        "catalog",
+      ])
       .default("default"),
+    LAUNCH_MODE: z.enum(["development", "catalog"]).default("development"),
+    NEXT_PUBLIC_UPLOAD_TRANSPORT: z
+      .enum(["multipart", "signed"])
+      .default("multipart"),
     NEXT_PUBLIC_BASE_URL: z.url().default("http://localhost:3000"),
     PAYMENT_MODE: z.literal("sandbox").default("sandbox"),
     SMS_MODE: z.literal("sandbox").default("sandbox"),
@@ -36,8 +51,15 @@ const environmentSchema = z
 export type ApplicationEnvironment = z.infer<typeof environmentSchema>;
 
 const keySchema = z.string().refine((value) => {
-  const bytes = Buffer.from(value, "base64");
-  return bytes.length === 32 && bytes.toString("base64") === value;
+  try {
+    return (
+      /^[A-Za-z0-9+/]{43}=$/.test(value) &&
+      atob(value).length === 32 &&
+      btoa(atob(value)) === value
+    );
+  } catch {
+    return false;
+  }
 });
 const authConfigurationSchema = z.object({
   BETTER_AUTH_URL: z.url().refine((value) => {
@@ -102,8 +124,15 @@ export function parseCustomerConfiguration(
 
 export function parseAuthConfiguration(
   input: Readonly<Record<string, string | undefined>>,
+  targetInput: unknown = catalogTarget,
 ): AuthConfiguration {
-  const result = authConfigurationSchema.safeParse(input);
+  if (input.APP_ENV === "production")
+    validateHostedEnvironment(input, targetInput);
+  const schema =
+    input.APP_ENV === "production"
+      ? authConfigurationSchema.extend({ BETTER_AUTH_URL: z.url() })
+      : authConfigurationSchema;
+  const result = schema.safeParse(input);
   if (!result.success) {
     const names = [
       ...new Set(result.error.issues.map((issue) => String(issue.path[0]))),
@@ -126,7 +155,9 @@ export function parseDatabaseUrl(raw: string | undefined, test = false): URL {
   const local = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
   const approved = test
     ? local &&
-      url.pathname === "/goody_verse_test" &&
+      ((url.pathname === "/goody_verse_test" && url.port === "55432") ||
+        (url.pathname === "/goody_verse_catalog_test" &&
+          url.port === "55433")) &&
       user === "goody_verse_runtime"
     : url.hostname === "aws-0-ap-southeast-1.pooler.supabase.com" &&
       url.port === "5432" &&

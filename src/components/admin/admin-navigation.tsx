@@ -10,16 +10,18 @@ import { SignOutButton } from "./two-factor-form";
 function NavigationLinks({
   pathname,
   emailPreview,
+  catalogOnly,
   onNavigate,
 }: {
   pathname: string;
   emailPreview: boolean;
+  catalogOnly: boolean;
   onNavigate?: () => void;
 }) {
-  const active = currentAdminPage(pathname, emailPreview);
+  const active = currentAdminPage(pathname, emailPreview, catalogOnly);
   return (
     <nav aria-label="Administration" className="admin-navigation-groups">
-      {adminNavigation(emailPreview).map((group) => (
+      {adminNavigation(emailPreview, catalogOnly).map((group) => (
         <section className="admin-navigation-group" key={group.label}>
           <h2>{group.label}</h2>
           <ul>
@@ -44,9 +46,11 @@ function NavigationLinks({
 function MobileNavigation({
   pathname,
   emailPreview,
+  catalogOnly,
 }: {
   pathname: string;
   emailPreview: boolean;
+  catalogOnly: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -70,6 +74,7 @@ function MobileNavigation({
         <NavigationLinks
           pathname={pathname}
           emailPreview={emailPreview}
+          catalogOnly={catalogOnly}
           onNavigate={() => setOpen(false)}
         />
         <Link className="admin-storefront-link" prefetch={false} href="/">
@@ -82,21 +87,27 @@ function MobileNavigation({
 export function AdminNavigation({
   name,
   emailPreview,
+  catalogOnly,
   children,
 }: {
   name: string;
   emailPreview: boolean;
+  catalogOnly: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname() ?? "/admin";
-  const active = currentAdminPage(pathname, emailPreview);
+  const active = currentAdminPage(pathname, emailPreview, catalogOnly);
   return (
     <div className="admin-shell" data-admin-workspace="true">
       <aside className="admin-sidebar">
         <Link href="/admin" prefetch={false} className="admin-wordmark">
           Goody Verse<span>Shop workspace</span>
         </Link>
-        <NavigationLinks pathname={pathname} emailPreview={emailPreview} />
+        <NavigationLinks
+          pathname={pathname}
+          emailPreview={emailPreview}
+          catalogOnly={catalogOnly}
+        />
         <Link href="/" prefetch={false} className="admin-storefront-link">
           View storefront
         </Link>
@@ -108,6 +119,7 @@ export function AdminNavigation({
               key={pathname}
               pathname={pathname}
               emailPreview={emailPreview}
+              catalogOnly={catalogOnly}
             />
             <div>
               <span className="admin-context-group">

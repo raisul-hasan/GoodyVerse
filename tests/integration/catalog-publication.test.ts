@@ -33,6 +33,8 @@ import {
   getTaxonomyDraft,
 } from "../../src/server/catalog/taxonomy";
 import { adjustInventory } from "../../src/server/inventory/service";
+import { uploadMedia } from "../../src/server/media/service";
+import { fixtureCover } from "../helpers/media";
 
 describe("publication database integrity", () => {
   async function publishFixture() {
@@ -219,21 +221,16 @@ describe("guarded draft and publication services", () => {
     };
     const authorId = await createTaxonomy("author");
     const categoryId = await createTaxonomy("category");
-    const mediaId = randomUUID();
-    await database.mediaAsset.create({
-      data: {
-        id: mediaId,
-        bucket: "goody-verse-media",
-        objectKey: "assets/" + mediaId + "/source.webp",
-        contentType: "image/webp",
-        bytes: 123,
-        width: 600,
-        height: 900,
-        alt: "Service fixture cover",
-        status: "ready",
-        uploadedById: fixture.actor.id,
+    const image = await uploadMedia(
+      sessionId,
+      {
+        metadata: { alt: "Service fixture cover" },
+        bytes: await fixtureCover(1),
+        declaredType: "image/png",
       },
-    });
+      { database },
+    );
+    const mediaId = image.id;
     const created = await createProductDraft(sessionId, { type }, database);
     const initial = await getProductDraft(sessionId, created.id, database);
     const { schema: _schema, media: _media, ...fields } = initial.draft;

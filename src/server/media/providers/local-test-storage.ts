@@ -6,9 +6,23 @@ import { dirname, resolve } from "node:path";
 
 export class LocalTestStorage implements StorageProvider {
   private readonly objects = new Map<string, Uint8Array>();
+  private ownedIntegrationTest() {
+    if (process.env.NODE_ENV !== "test") return false;
+    try {
+      const url = new URL(process.env.TEST_DATABASE_URL ?? "");
+      return (
+        url.hostname === "127.0.0.1" &&
+        url.port === "55433" &&
+        url.pathname === "/goody_verse_catalog_test" &&
+        decodeURIComponent(url.username) === "goody_verse_runtime"
+      );
+    } catch {
+      return false;
+    }
+  }
   private builtBrowserTest() {
     return (
-      process.env.APP_BUILD_TARGET === "check" &&
+      ["check", "catalog-check"].includes(process.env.APP_BUILD_TARGET ?? "") &&
       process.env.BETTER_AUTH_URL === "https://127.0.0.1:3100" &&
       process.env.NEXT_PUBLIC_BASE_URL === "https://127.0.0.1:3100"
     );
@@ -37,11 +51,12 @@ export class LocalTestStorage implements StorageProvider {
       this.objects.has(key)
     )
       throw new Error("Private test upload rejected.");
-    if (this.builtBrowserTest()) {
+    if (this.builtBrowserTest() || this.ownedIntegrationTest()) {
       const path = resolve(".local/test-media", key);
       await mkdir(dirname(path), { recursive: true });
       await writeFile(path, bytes, { flag: "wx", mode: 0o600 });
-    } else this.objects.set(key, Uint8Array.from(bytes));
+    }
+    if (!this.builtBrowserTest()) this.objects.set(key, Uint8Array.from(bytes));
   }
   async download(key: string) {
     this.requireTest();

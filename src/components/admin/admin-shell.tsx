@@ -10,7 +10,11 @@ export function AdminShell({
   emailPreview?: boolean;
 }) {
   return (
-    <AdminNavigation name={name} emailPreview={emailPreview}>
+    <AdminNavigation
+      name={name}
+      emailPreview={emailPreview}
+      catalogOnly={process.env.LAUNCH_MODE === "catalog"}
+    >
       {children}
     </AdminNavigation>
   );

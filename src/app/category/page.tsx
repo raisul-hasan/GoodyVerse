@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   getPublishedCategories,
   getPublishedCategoryCounts,
@@ -60,12 +59,9 @@ export default async function CategoriesPage() {
                           {category.type === "book" ? "Books" : "Stationery"}
                         </p>
                         <h3>
-                          <Link
-                            prefetch={false}
-                            href={"/category/" + category.slug}
-                          >
+                          <a href={"/category/" + category.slug}>
                             {category.name}
-                          </Link>
+                          </a>
                         </h3>
                         <p className="muted">
                           {counts.get(category.id)?.[category.type ?? "all"] ??

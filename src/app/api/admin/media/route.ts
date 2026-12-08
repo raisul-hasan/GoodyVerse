@@ -35,6 +35,14 @@ export async function GET(request: Request) {
   }
 }
 export async function POST(request: Request) {
+  if (
+    process.env.APP_ENV === "production" ||
+    process.env.NEXT_PUBLIC_UPLOAD_TRANSPORT === "signed"
+  )
+    return Response.json(
+      { ok: false, error: "Use the private staged image upload." },
+      { status: 404, headers: privateHeaders },
+    );
   const configuration = getAuthConfiguration();
   try {
     assertSameOrigin(request, configuration.BETTER_AUTH_URL);

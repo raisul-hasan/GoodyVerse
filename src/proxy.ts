@@ -1,21 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { customerAccountsEnabled, checkoutEnabled } from "./server/config/env";
-import { getCustomerServices } from "./server/customer-auth/service";
-import { readCustomerSession } from "./server/customer-auth/session";
-import { randomBytes } from "node:crypto";
 import { parseEnvironment } from "./server/config/env-schema";
-import { readPasswordSession } from "./server/auth/admin-session";
-import { canPerformAdminAction } from "./server/auth/permissions";
-import { getPublishedPage } from "./server/cms/public";
-import { resolveOrderAuthority } from "./server/orders/access";
-import { readOrder } from "./server/orders/read";
-import { getDatabase } from "./server/db/client";
-import { CommerceError } from "./server/commerce/policy";
 import {
-  getPublishedProductBySlug,
-  getPublishedCategoryBySlug,
-  getPublishedCollectionSnapshot,
-} from "./server/catalog/public";
+  catalogFeatureDisabled,
+  validateHostedEnvironment,
+} from "./config/catalog-release";
+import {
+  guardDecisionSchema,
+  guardRequestSchema,
+  signGuardBody,
+} from "./server/http/guard-protocol";
 
 /** Reject before streaming starts: a rendered notFound() can otherwise send HTTP 200. */
 export async function proxy(request: NextRequest) {
@@ -34,7 +27,9 @@ export async function proxy(request: NextRequest) {
       },
     });
   }
-  const nonce = randomBytes(16).toString("base64");
+  const nonce = btoa(
+    String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))),
+  );
   const development = process.env.NODE_ENV === "development";
   const policy = [
     "default-src 'self'",
@@ -45,7 +40,7 @@ export async function proxy(request: NextRequest) {
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    `connect-src 'self'${development ? " ws: wss:" : ""}`,
+    `connect-src 'self'${development ? " ws: wss:" : ""}${environment.APP_ENV === "production" && request.nextUrl.pathname.startsWith("/admin") ? " " + process.env.SUPABASE_URL + "/storage/v1/object/upload/sign/goody-verse-quarantine/" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -55,135 +50,80 @@ export async function proxy(request: NextRequest) {
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", policy);
   let response = NextResponse.next({ request: { headers } });
-  const singleSegment = /^\/([^/]+)\/?$/.exec(request.nextUrl.pathname)?.[1];
-  const catalogPath = /^\/(product|category|collections)\/([^/]+)\/?$/.exec(
-    request.nextUrl.pathname,
-  );
-  const applicationEntrypoints = new Set([
-    "admin",
-    "sign-in",
-    "account",
-    "cart",
-    "favorites",
-    "checkout",
-    "track-order",
-    "order-confirmation",
-    "shop",
-    "sale",
-    "search",
-    "category",
-    "collections",
-    "robots.txt",
-    "favicon.ico",
-    "_not-found",
-  ]);
-  if (
-    (request.method === "GET" || request.method === "HEAD") &&
-    ((singleSegment && !applicationEntrypoints.has(singleSegment)) ||
-      catalogPath)
+  const path = request.nextUrl.pathname;
+  if (process.env.APP_ENV === "production")
+    validateHostedEnvironment(process.env);
+  if (environment.LAUNCH_MODE === "catalog" && catalogFeatureDisabled(path)) {
+    response = new NextResponse("Not found.", { status: 404 });
+  } else if (
+    path !== "/api/internal/request-guard" &&
+    (/^\/(?:admin|account|checkout|order-confirmation)(?:\/|$)/.test(path) ||
+      /^\/(?:product|category|collections)\/[^/]+\/?$/.test(path) ||
+      /^\/[^/]+\/?$/.test(path))
   ) {
     try {
-      const exists = catalogPath
-        ? await (catalogPath[1] === "product"
-            ? getPublishedProductBySlug(catalogPath[2])
-            : catalogPath[1] === "category"
-              ? getPublishedCategoryBySlug(catalogPath[2])
-              : getPublishedCollectionSnapshot(catalogPath[2]))
-        : await getPublishedPage(singleSegment!);
-      if (!exists) {
-        const destination = new URL("/_not-found", request.url);
-        if (
-          !["localhost", "127.0.0.1"].includes(destination.hostname) ||
-          !["3001", "3101"].includes(destination.port)
-        )
-          throw new Error("Unexpected local app origin.");
-        // TLS terminates at the approved loopback wrapper; Next's own backend is HTTP.
-        // Keep this an internal rewrite rather than proxying HTTPS to its HTTP port.
-        destination.protocol = "http:";
-        response = NextResponse.rewrite(destination, {
-          status: 404,
-          request: { headers },
-        });
-        response.headers.set("Cache-Control", "no-store");
+      const selected: Record<string, string> = {};
+      for (const name of [
+        "cookie",
+        "origin",
+        "sec-fetch-site",
+        "x-goody-verse-client-ip",
+        "x-goody-verse-client-time",
+        "x-goody-verse-client-nonce",
+        "x-goody-verse-client-proof",
+      ]) {
+        const value = request.headers.get(name);
+        if (value !== null) selected[name] = value;
       }
+      const body = JSON.stringify(
+        guardRequestSchema.parse({
+          pathname: path,
+          method: request.method,
+          headers: selected,
+        }),
+      );
+      let base = new URL(process.env.BETTER_AUTH_URL ?? "");
+      if (environment.APP_ENV === "local") {
+        base = new URL(request.url);
+        if (
+          !["127.0.0.1", "localhost"].includes(base.hostname) ||
+          !["3001", "3101"].includes(base.port)
+        )
+          throw new Error();
+        base.protocol = "http:";
+      }
+      const reply = await fetch(new URL("/api/internal/request-guard", base), {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(await signGuardBody(
+            body,
+            process.env.HOST_REQUEST_GUARD_KEY ?? "",
+          )),
+        },
+        body,
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!reply.ok) throw new Error();
+      const decision = guardDecisionSchema.parse(await reply.json());
+      if (decision.kind === "not-found")
+        response = decision.page
+          ? NextResponse.rewrite(new URL("/_not-found", base), { status: 404 })
+          : new NextResponse("Not found.", {
+              status: 404,
+              headers: { "Cache-Control": "no-store" },
+            });
+      else if (decision.kind === "unavailable") throw new Error();
+      else if (decision.kind === "redirect")
+        response = NextResponse.redirect(
+          new URL(decision.location, process.env.BETTER_AUTH_URL),
+        );
     } catch {
       response = new NextResponse(
         "The shop is temporarily unavailable. Please try again.",
         { status: 503, headers: { "Cache-Control": "no-store" } },
-      );
-    }
-  }
-  const unavailableInbox =
-    request.nextUrl.pathname.startsWith("/admin/dev/auth-mail") &&
-    !customerAccountsEnabled();
-  if (
-    request.nextUrl.pathname.replace(/\/$/, "") === "/checkout" &&
-    !checkoutEnabled()
-  )
-    response = new NextResponse("Not found.", { status: 404 });
-  const confirmation =
-    /^\/(?:order-confirmation|account\/orders)\/([^/]+)\/?$/.exec(
-      request.nextUrl.pathname,
-    );
-  if (confirmation && (request.method === "GET" || request.method === "HEAD")) {
-    try {
-      const authority = await resolveOrderAuthority(
-        request.headers,
-        getDatabase(),
-      );
-      await readOrder(authority, { id: confirmation[1] });
-    } catch (error) {
-      response = new NextResponse("Order unavailable.", {
-        status:
-          error instanceof CommerceError && error.status < 500 ? 404 : 503,
-      });
-    }
-  }
-  if (unavailableInbox)
-    response = new NextResponse("Not found.", { status: 404 });
-  if (
-    request.nextUrl.pathname === "/account" ||
-    request.nextUrl.pathname.startsWith("/account/")
-  ) {
-    try {
-      const session = customerAccountsEnabled()
-        ? await readCustomerSession(
-            request.headers,
-            await getCustomerServices(),
-          )
-        : null;
-      if (!session)
-        response = NextResponse.redirect(new URL("/sign-in", request.url));
-    } catch {
-      response = new NextResponse(
-        "Customer accounts are temporarily unavailable.",
-        { status: 503 },
-      );
-    }
-  }
-  if (
-    !unavailableInbox &&
-    (request.nextUrl.pathname === "/admin" ||
-      request.nextUrl.pathname.startsWith("/admin/"))
-  ) {
-    try {
-      const session = await readPasswordSession(request.headers);
-      const destination: string | null = !session
-        ? "/sign-in/admin"
-        : !session.user.twoFactorEnabled || !session.user.twoFactor?.verifiedAt
-          ? "/sign-in/admin/enroll"
-          : !canPerformAdminAction(
-                { user: session.user, session, assurance: session.assurance },
-                "catalog.read",
-              )
-            ? "/sign-in/admin/two-factor"
-            : null;
-      if (destination)
-        response = NextResponse.redirect(new URL(destination, request.url));
-    } catch {
-      response = new NextResponse(
-        "Admin is temporarily unavailable. Please try again.",
-        { status: 503 },
       );
     }
   }
@@ -197,7 +137,7 @@ export async function proxy(request: NextRequest) {
   );
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (
-    /^\/(?:admin|sign-in|account|cart|favorites|checkout|track-order|order-confirmation|api\/checkout|api\/orders|api\/addresses|api\/shopping|api\/auth|api\/admin|api\/customer-auth)/.test(
+    /^\/(?:admin|sign-in|account|cart|favorites|checkout|track-order|order-confirmation|api\/internal|api\/checkout|api\/orders|api\/addresses|api\/shopping|api\/auth|api\/admin|api\/customer-auth)/.test(
       request.nextUrl.pathname,
     )
   ) {
