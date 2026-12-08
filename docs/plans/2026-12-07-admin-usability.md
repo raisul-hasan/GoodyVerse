@@ -1,5 +1,7 @@
 # Plan: Make the admin panel clear, polished and easy to operate
 
+**Catalog release continuation, 2026-12-08:** The owner-approved catalog-launch plan incorporates the exact native category-card link correction from the proposed Amendment 3 on an isolated clean release branch. It preserves href/text/classes/content/services and all original browser assertions. Parent acceptance remains pending the release preparation report; no earlier failure was relabeled as a pass. See [the current plan](2026-12-08-catalog-launch.md) and release report for actual final evidence.
+
 **Date:** 2026-12-07 (Asia/Dhaka)
 **Milestone:** Focused admin usability correction across existing M5-M7/M16 surfaces, before catalog deployment. No full milestone completion is implied.
 **Branch:** feat/admin-usability, created from 3a2e96c. All pre-existing M9/owner changes remain preserved outside task commits.
@@ -130,8 +132,8 @@ Only technical fixtures in the owned isolated test database may be written throu
 
 ## 5. Dependencies
 
-| Package | Why | License | Size |
-|---|---|---|---|
+| Package            | Why                                                                     | License                     | Size                      |
+| ------------------ | ----------------------------------------------------------------------- | --------------------------- | ------------------------- |
 | None added/changed | Reuse installed Next.js/React, existing drawer/tabs/forms and token CSS | Existing lockfile unchanged | No new dependency payload |
 
 No icon, chart, animation, admin-template or UI-framework install. No package/lockfile/config-version change.
@@ -289,11 +291,11 @@ The additional recognition is structurally bounded as follows; it joins the exis
 
 ```ts
 error instanceof Error &&
-error.name === "DriverAdapterError" &&
-typeof error.cause === "object" &&
-error.cause !== null &&
-"kind" in error.cause &&
-error.cause.kind === "TransactionWriteConflict"
+  error.name === "DriverAdapterError" &&
+  typeof error.cause === "object" &&
+  error.cause !== null &&
+  "kind" in error.cause &&
+  error.cause.kind === "TransactionWriteConflict";
 ```
 
 Keep the existing maximum three total attempts and existing 10/20 ms backoff. Retry only the confirmed fully rolled-back conflict. Do not retry an unknown network/commit outcome, timeout, validation error, permission failure or stale-version business conflict. Every retried transaction still executes its existing ownership, version and idempotency checks. Preserve terminal failure handling and existing receipts. Do not suppress an error or change a browser assertion to make this pass.

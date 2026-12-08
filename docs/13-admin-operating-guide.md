@@ -1,5 +1,7 @@
 # 13. Admin operating guide (owner-facing acceptance walkthrough)
 
+**Catalog launch mode, 2026-12-08:** The prepared catalog profile retains Products, Authors/categories, Collections, Images, Inventory, Homepage, Pages, Menus, Store settings and Activity. Orders, checkout/delivery operations and development mail are unavailable. Follow [manual deployment](CATALOG_DEPLOYMENT.md) for first-admin setup and authenticator enrollment. Add real content through these forms, save a private draft, preview, then publish; public edits update without redeploy. Staged image transfers support JPEG/PNG/WebP up to 10,000,000 bytes and still require alt text. A failed or uncertain transfer stays private; check the media library before starting another upload. No merchant values or production products were entered by the agent.
+
 ## Admin workspace correction, 2026-12-07
 
 The owner approved the admin-usability plan and scoped private testing access. The correction is under verification and is not yet owner-accepted. It changes the working layout, not access rights, pricing, stock or publication rules.
@@ -16,7 +18,6 @@ The owner approved the admin-usability plan and scoped private testing access. T
 The public shop's header, announcement and footer are hidden in the admin workspace. Public pages retain their existing layout. The charcoal default, Paper & Pine alternate and centralized fonts remain unchanged. Real merchant entry still requires only the admin UI, with no SQL/CSV/redeployment for normal publication.
 
 **Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
-
 
 ## Working local app ? 2026-12-04
 

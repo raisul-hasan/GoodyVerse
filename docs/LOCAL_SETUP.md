@@ -1,6 +1,50 @@
 # Local setup — working-app batch in progress
 
-The frontend foundation and isolated security helpers are implemented. Database-backed admin/product/CMS routes are **not ready yet**. This is not a production shop and cannot accept orders.
+## Isolated catalog release, 2026-12-08
+
+Use `G:/GoodyVerse/.local/catalog-release` on `feat/catalog-launch`. Never run its 50-table client against the root's 55432/58-table database or deploy the unfinished M9 workspace. The release's owned PostgreSQL 18 test cluster is `127.0.0.1:55433`, with `goody_verse_catalog_test` and `goody_verse_catalog_shadow`. Existing databases/owner credentials are preserved; there is no reset command.
+
+After private local inputs and TLS artifacts are prepared under the approved scope:
+
+```powershell
+npm run db:setup:test
+npm run db:check:test
+npm run db:generate
+npm run lint
+npm run typecheck
+npm run test:unit
+npm run test:integration
+```
+
+Build each browser profile with its matching public URL. For the original local-feature suites:
+
+```powershell
+$env:APP_ENV='local'
+$env:APP_BUILD_TARGET='check'
+$env:NEXT_PUBLIC_BASE_URL='https://127.0.0.1:3100'
+npm run build
+npm run test:e2e
+npm run test:commerce
+npm run test:components
+```
+
+For the signed-upload catalog profile, in a separate terminal after stopping only the owned test preview:
+
+```powershell
+$env:APP_ENV='local'
+$env:APP_BUILD_TARGET='catalog-check'
+$env:LAUNCH_MODE='catalog'
+$env:NEXT_PUBLIC_BASE_URL='https://127.0.0.1:3100'
+$env:NEXT_PUBLIC_UPLOAD_TRANSPORT='signed'
+npm run build
+npm run test:catalog
+```
+
+To view that already-built profile, set `TEST_STORAGE_MODE=fake` and `BETTER_AUTH_URL=https://127.0.0.1:3100` in this same local test terminal, then run `npm run preview:https` and open `https://127.0.0.1:3100/shop`. It contains technical fixtures, not merchant inventory. Browser tests create fresh private fixture sign-ins; they do not reset the owner's development administrator. The original root owner's preview remains at `https://127.0.0.1:3000`.
+
+Do not run different profile builds/type generation simultaneously: Next writes one generated `next-env.d.ts`. Each profile otherwise keeps its build cache and strict generated-validator configuration separate. Never stage generated `next-env.d.ts` changes. Fake mode is forbidden in production. Production operators use [CATALOG_DEPLOYMENT.md](CATALOG_DEPLOYMENT.md), never the historical local activation commands below.
+
+Historical development instructions follow below. Admin/catalog/CMS functionality is implemented; the current bounded release is catalog-only and still requires the owner-run production setup/host verification described in CATALOG_DEPLOYMENT.md.
 
 ## Current preview
 

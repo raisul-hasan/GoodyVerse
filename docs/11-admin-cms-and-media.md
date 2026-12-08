@@ -1,7 +1,8 @@
 # 11. ADMIN-FIRST CONTENT, CATALOG, IMAGES AND PUBLISHING (critical architecture)
 
-**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+**Prepared catalog upload contract, 2026-12-08:** Production prepares one private random quarantine key, uploads through a two-hour write capability, then rechecks current admin/session/2FA before claiming and processing a 15-minute intent. Three outstanding intents/admin and the existing upload rate ceiling apply. Server validation/re-encoding and immutable processed objects remain; ready media can publish only through existing guarded content workflows. Stable asset identity, versioned claims, idempotent completion, audited state changes and safe unknown outcomes prevent duplicate/overwritten processed assets. Image reads retain current publication/preview authorization and private cache headers and return a bounded stream. Cleanup is off until the owner verifies the provider-only schedule, then removes only expired DB-owned raw keys after the expiry grace, retaining tombstones/audit. Metadata stays in PostgreSQL; raw/processed images are private objects. See [manual deployment](CATALOG_DEPLOYMENT.md).
 
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
 
 **Owner decision, 2026-11-23:** the live website must be manageable from the **protected admin panel**. The database is created and connected once; after that the owner enters and manages all actual product and site information through forms in `/admin`. An administrator should never need to manually write SQL, edit seed fixtures, deploy code or fill a CSV to add a book, image, category, price, collection, banner or page. CSV is an **optional** admin-only bulk convenience, never the required content pipeline. Every page queries persisted records instead of hard-coded objects.
 
@@ -13,32 +14,32 @@ No public create/edit/publish endpoints. No client-side DB credentials. No image
 
 ## 2. Admin-only privileges
 
-| Role | Product, taxonomy, inventory, media, site content **create/edit/publish** | Order fulfilment | Staff/settings/security |
-|---|---|---|---|
-| **Admin (owner or explicitly invited admin)** | YES, server-authorized per action | YES | YES, with high-impact confirmation |
-| Staff (optional and disabled by default until owner assigns) | **NO** | Only specific delegated view/confirm/pack/ship functions | NO |
-| Customer/guest | **NO** | Own cart/checkout/orders only | NO |
+| Role                                                         | Product, taxonomy, inventory, media, site content **create/edit/publish** | Order fulfilment                                         | Staff/settings/security            |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------- |
+| **Admin (owner or explicitly invited admin)**                | YES, server-authorized per action                                         | YES                                                      | YES, with high-impact confirmation |
+| Staff (optional and disabled by default until owner assigns) | **NO**                                                                    | Only specific delegated view/confirm/pack/ship functions | NO                                 |
+| Customer/guest                                               | **NO**                                                                    | Own cart/checkout/orders only                            | NO                                 |
 
 Delegated staff order transitions may **indirectly** create required audited inventory movements (for example cancel/refund/return), but they never get a direct/manual stock adjustment form. For every admin page, server action and upload-signing endpoint: check authenticated session, active role, 2FA completed, permission for the exact resource/action, then Zod-validate payload, mutate transactionally and write an append-only audit entry. **Hiding a button in the UI is not authorization.** Customers may submit reviews/questions; those go into a pending moderation queue, and only an admin can publish/approve them. A staff member may perform fulfillment actions only if explicitly enabled; never assign content-edit rights merely from `staff` role. Admin registration must never be publicly available: bootstrap first admin with a one-time approved privileged script or verified identity process, and require 2FA before production access. No default admin passwords.
 
 ## 3. Admin modules required for independent store management
 
-| Area | Admin creates/edits | Public reads |
-|---|---|---|
-| Products `/admin/products` | type book/stationery, title, slug, ISBN, author, publisher/brand where applicable, language, summary, rich description, page count, specs, tags, SEO, variant relations | `/shop`, `/product/[slug]`, search, related items, product cards |
-| Variants | SKU, edition, format, color/size, price, compare-at, sale eligibility, availability, low-stock warning, weight, inventory | selectors, availability and server pricing |
-| Media library `/admin/media` | uploads, alt text, focal point, captions, crop choice, usage, ordering, archive | product gallery, cover, collection/category tiles, hero and banners |
-| Taxonomy `/admin/catalog` | book genres, stationery kinds, nested categories, authors, tags; slugs, sort order, thumbnails | menus, category pages, filters/counts |
-| Collections `/admin/collections` | name, story, cover image, products, order, featured state | collections listing/detail, home sections |
-| Inventory `/admin/inventory` | stock receipts/adjustments with required reason and optional receipt reference | stock warning and sellability; only server ledger adjusts stock |
-| Homepage `/admin/content/homepage` | hero text/images/CTA, announcement, section order, visibility and schedule, featured products/categories, newsletter copy | `/` as published and scheduled |
-| Pages `/admin/content/pages` | About, Contact, FAQ, delivery, returns, terms, privacy; SEO and published status | corresponding public routes |
-| Navigation/footer `/admin/content/navigation` | ordered menu links, footer columns, social links, header announcement; safe internal/approved external URLs | shared header/footer |
-| Marketing `/admin/marketing` | sale campaigns, coupon codes, gift rules, featured badges; start/end, qualification, activation | sale, promo, cart, checkout — server computed |
-| Store settings `/admin/settings` | business name, address, contact, hours, delivery zones, policies, display preferences | appropriate site and checkout content |
-| Reviews/questions `/admin/moderation` | approve/reject/respond and manage visibility | published reviews and answers only |
-| Operations `/admin/orders` | fulfillment, manual orders, returns/refunds with restrictions | personal order states; no public mutation |
-| Brand preset | central app token configuration (owner-approved changes); optional future admin theme preview tool only if separately approved | consistent site branding |
+| Area                                          | Admin creates/edits                                                                                                                                                     | Public reads                                                        |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Products `/admin/products`                    | type book/stationery, title, slug, ISBN, author, publisher/brand where applicable, language, summary, rich description, page count, specs, tags, SEO, variant relations | `/shop`, `/product/[slug]`, search, related items, product cards    |
+| Variants                                      | SKU, edition, format, color/size, price, compare-at, sale eligibility, availability, low-stock warning, weight, inventory                                               | selectors, availability and server pricing                          |
+| Media library `/admin/media`                  | uploads, alt text, focal point, captions, crop choice, usage, ordering, archive                                                                                         | product gallery, cover, collection/category tiles, hero and banners |
+| Taxonomy `/admin/catalog`                     | book genres, stationery kinds, nested categories, authors, tags; slugs, sort order, thumbnails                                                                          | menus, category pages, filters/counts                               |
+| Collections `/admin/collections`              | name, story, cover image, products, order, featured state                                                                                                               | collections listing/detail, home sections                           |
+| Inventory `/admin/inventory`                  | stock receipts/adjustments with required reason and optional receipt reference                                                                                          | stock warning and sellability; only server ledger adjusts stock     |
+| Homepage `/admin/content/homepage`            | hero text/images/CTA, announcement, section order, visibility and schedule, featured products/categories, newsletter copy                                               | `/` as published and scheduled                                      |
+| Pages `/admin/content/pages`                  | About, Contact, FAQ, delivery, returns, terms, privacy; SEO and published status                                                                                        | corresponding public routes                                         |
+| Navigation/footer `/admin/content/navigation` | ordered menu links, footer columns, social links, header announcement; safe internal/approved external URLs                                                             | shared header/footer                                                |
+| Marketing `/admin/marketing`                  | sale campaigns, coupon codes, gift rules, featured badges; start/end, qualification, activation                                                                         | sale, promo, cart, checkout — server computed                       |
+| Store settings `/admin/settings`              | business name, address, contact, hours, delivery zones, policies, display preferences                                                                                   | appropriate site and checkout content                               |
+| Reviews/questions `/admin/moderation`         | approve/reject/respond and manage visibility                                                                                                                            | published reviews and answers only                                  |
+| Operations `/admin/orders`                    | fulfillment, manual orders, returns/refunds with restrictions                                                                                                           | personal order states; no public mutation                           |
+| Brand preset                                  | central app token configuration (owner-approved changes); optional future admin theme preview tool only if separately approved                                          | consistent site branding                                            |
 
 Core code routes, form schemas, templates and security logic are application code; **merchant content and catalog data** are stored in database. Do not pretend executable business logic or secrets are editable content.
 
@@ -104,6 +105,7 @@ Build admin permissions **before** exposing admin write operations. Build **admi
 ## 10. Owner decisions still required (do not guess)
 
 The owner must approve actual operating rules: delivery fees/zones, VAT, returns/refunds, gift promotion, COD fraud thresholds, live payment/courier/SMS account details, public contact and business info. The **starter design and admin-first model are already selected for the agent kit**; do not reopen them as blank initial questions. Changes requested later require a plan and approval.
+
 # Admin usability implementation note (2026-12-07)
 
 The approved presentation correction retains the existing admin-first database/storage contract. Grouped navigation, product sections, visual media cards and the homepage list/editor workspace make the current manual-entry actions easier to find. Save/preview/publish/archive and current server permission/2FA/audit checks remain distinct and authoritative. A client-side section selector or hidden public header is never an authorization check. No upload limit, storage policy, schema, business rule, merchant content or theme token is changed. Posted inventory movements remain immediate; draft content still needs deliberate publication.

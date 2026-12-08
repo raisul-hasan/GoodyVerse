@@ -1,11 +1,12 @@
 # 03. Architecture and conventions
 
+**Catalog release, 2026-12-08:** The approved isolated release adds an explicit production catalog profile for one Next.js frontend/backend on Netlify with separate private Supabase PostgreSQL/Storage. A reviewed manifest pins site/origin/project/pooler and seven canonical SQL identities. Production uses verified CA environment input and a restricted transaction-pool identity; privileged setup remains operator-only. Middleware imports only portable configuration/protocol code; its existing authoritative DB/session/publication decisions run behind a body-bound HMAC Node bridge. The provider boundary signs Context.ip, never browser forwarding claims. Customer/shopping/checkout remain closed in catalog mode. See [manual setup](CATALOG_DEPLOYMENT.md); no hosted operation has been performed.
+
 **Commerce-core implementation, 2026-12-06:** Published policy/delivery services feed the single pricing entry's catalog/cart/checkout cases. Checkout signs a five-minute review over current owner/cart/input/publication/policy/zone facts, then recalculates inside a serializable placement transaction. Phone COD-cap serialization precedes cart/version and sorted variant writes. All stock writers share `inventory/transactions.ts`; order creation, immutable items, receipt, unpaid COD payment, event and unsent outbox commit atomically. Only purchased rows in the acting cart are removed. Independent digest-only guest order cookies and current verified customer sessions authorize private reads; explicit verified-email-plus-capability claims replace guest access. Addresses remain owner-bound and archive without changing order facts. Admin fulfilment/cash settlement requires current exact permission and 2FA, with event/audit history. The local-only checkout switch stops new placement while existing authorized reads/cancellations/fulfilment remain available. No sender, gateway, courier worker or production runtime is enabled.
 
 **Customer development core, 2026-12-05:** `src/server/customer-auth` owns a separate Better Auth 1.7.28 provider, independent signing key, customer cookie and strict seven-action `/api/customer-auth/[action]` gateway. The original administrator provider, cookie and 2FA remain separate. Authoritative database reads guard `/account`; fixed sessions last at most 12 hours by default or seven days with Remember me, with no refresh/cache. App-owned hashed, purpose/email/security-version-bound proofs are consumed transactionally; recovery revokes only the target customer sessions. The typed `EmailProvider` currently has disabled/encrypted local preview implementations only. Supabase Auth, external email delivery, guest-order claiming and M15 account features are not enabled.
 
 **Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
-
 
 **Current working-app state, 2026-12-04 (supersedes dated status notes below):** Scoped admin catalog/media/inventory/CMS and core public Home/Shop/Search/Category/Collection/Product/editorial routes are implemented. Public reads use immutable selected revisions plus live stock/publication projections; no cross-request public cache or search provider is enabled. Publishing revalidates relevant layouts/routes; direct reads expose the current pointer without a deployment. Root/header/mobile/footer read published menu/contact content. The one-time development owner bootstrap is complete; the owner must enroll their authenticator privately. Full original milestones, commerce, fuzzy search, scheduled publication, production hosting and live services remain deferred. See the current batch report and PROGRESS for actual verification/acceptance state.
 
@@ -18,27 +19,29 @@
 **Checkpoint 3 backend update, 2026-12-01:** Catalog/taxonomy drafts and deliberate publication, stock movements, sole catalog pricing and guarded private media services/HTTP pass 156 units, 42 DB tests, 72 browser tests and strict checks/build. Saved-draft revisions and published pointers select their own membership; historical links never define public selection. Local test media is append-only and isolated. Admin forms, collections/CMS/public browsing, real owner bootstrap and cloud object smoke remain unfinished. The previous dated paragraph below describes checkpoint 2.
 
 **Working-app choice, approved 2026-11-28; state updated 2026-11-29:** Prisma 7.10.1 CLI/client/pg adapter, Better Auth 1.7.28 credentials/fixed sessions, and OTPAuth plus encrypted-factor/hashed-recovery/admin-assurance services. Three reviewed migrations are applied to the separate Singapore development project on PostgreSQL 17.12 and isolated PostgreSQL 18 tests. All 31 private app tables have RLS; restricted runtime/public-role checks pass. Secure-admin sign-in, enrollment/recovery/logout, exact-action guards, shared DB rate limits and overview/activity routes pass 34 integration tests, 54 browser tests and a strict production build. The explicitly approved Windows WebKit native SameSite comparison exception retains real cookie-header checks and adds native cross-origin 403/no-mutation verification; it does not establish Safari enforcement or unrun Linux CI. No merchant records or real owner admin exist yet. Storage uses standard server-side fetch to avoid the SDK's auth/DOM declaration conflict without weakening strict checks; actual upload/publication workflows remain pending. These partial results do not complete customer-auth, production or transaction requirements. See the [approved batch/amendments](plans/2026-11-28-working-app.md).
-| Layer | Choice |
-|---|---|
-| Framework | Next.js (App Router) with React and **TypeScript strict** |
-| Styling | Tailwind CSS driven by design tokens (CSS variables) |
-| Animation | Motion (Framer Motion) for component motion; CSS for simple effects |
-| Database | PostgreSQL (Supabase, **Singapore region**) |
-| ORM and migrations | Prisma **or** Drizzle (agent proposes one in M1 plan; owner approves) |
-| Validation | Zod |
-| Auth | Better Auth 1.7.28, approved for the existing administrator realm and separate local M4 customer realm |
-| Email | Resend or Postmark; templates with React Email |
-| SMS | Provider adapter (see `docs/07-integrations.md`) |
-| Storage | **Supabase Storage** is the proposed starting provider, integrated with Supabase Postgres; R2 behind an adapter if later approved. Media objects in storage, metadata in Postgres. |
-| Hosting | Vercel (production needs a paid plan once real orders arrive) |
-| Jobs | Vercel Cron calling secured route handlers; DB-backed queue for email/SMS |
-| Tests | Vitest (unit, integration), Playwright (end-to-end) |
-| Quality | ESLint, Prettier, TypeScript strict, GitHub Actions CI |
-| Errors and uptime | Sentry and an uptime monitor |
+
+| Layer              | Choice                                                                                                                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework          | Next.js (App Router) with React and **TypeScript strict**                                                                                                                          |
+| Styling            | Tailwind CSS driven by design tokens (CSS variables)                                                                                                                               |
+| Animation          | Motion (Framer Motion) for component motion; CSS for simple effects                                                                                                                |
+| Database           | PostgreSQL (Supabase, **Singapore region**)                                                                                                                                        |
+| ORM and migrations | Prisma **or** Drizzle (agent proposes one in M1 plan; owner approves)                                                                                                              |
+| Validation         | Zod                                                                                                                                                                                |
+| Auth               | Better Auth 1.7.28, approved for the existing administrator realm and separate local M4 customer realm                                                                             |
+| Email              | Resend or Postmark; templates with React Email                                                                                                                                     |
+| SMS                | Provider adapter (see `docs/07-integrations.md`)                                                                                                                                   |
+| Storage            | **Supabase Storage** is the proposed starting provider, integrated with Supabase Postgres; R2 behind an adapter if later approved. Media objects in storage, metadata in Postgres. |
+| Hosting            | Vercel (production needs a paid plan once real orders arrive)                                                                                                                      |
+| Jobs               | Vercel Cron calling secured route handlers; DB-backed queue for email/SMS                                                                                                          |
+| Tests              | Vitest (unit, integration), Playwright (end-to-end)                                                                                                                                |
+| Quality            | ESLint, Prettier, TypeScript strict, GitHub Actions CI                                                                                                                             |
+| Errors and uptime  | Sentry and an uptime monitor                                                                                                                                                       |
 
 Versions: latest stable at project start, pinned by the lockfile. Do not upgrade major versions without approval.
 
 ## Folder structure
+
 ```
 src/
   app/
@@ -64,9 +67,11 @@ src/
 tests/                   unit/, integration/, e2e/
 docs/  prompts/  design/
 ```
+
 Rules: pages and components import from `src/server` only through typed functions. Server functions validate input with Zod and return typed results. No business logic in components.
 
 ## Conventions
+
 - IDs: UUID. Timestamps: UTC `timestamptz`. Money: integer `_poisha`.
 - Server mutations use Server Actions or route handlers, each with: auth check, permission check, Zod validation, rate limit (where public), audit log (admin), typed result `{ ok: true, data } | { ok: false, error }`.
 - Public routes query **only published** DB records via server services. On admin publish/price/stock/image/banner/category/page changes invalidate relevant caches using the version-correct Next.js API (see official docs; do not assume older `revalidateTag` signatures). Preview, cart, checkout, account and admin data must be fresh and not publicly cached.
@@ -78,33 +83,38 @@ Rules: pages and components import from `src/server` only through typed function
 - Feature flags and modes: `PAYMENT_MODE`, `SMS_MODE`, `COURIER_MODE` = `sandbox` or `live`. Live mode requires explicit owner approval and a production environment.
 
 ## Environments
-| Env | Purpose | Data |
-|---|---|---|
-| local | development | dev-only clearly labeled demo fixtures or an empty DB; admin creates data through UI |
-| staging | previews, owner testing, sandbox integrations | fake test data and/or owner-entered admin data; never production personal data |
-| production | real customers | **only genuine admin-entered and published content**; bootstrap settings/admin by approved secure procedure, never sample catalog |
-Each environment has its **own database** and its own secrets. Migrations run automatically in CI/deploy for staging and production **only after owner approval** for each release.
+
+| Env                                                                                                                                                                                 | Purpose                                       | Data                                                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| local                                                                                                                                                                               | development                                   | dev-only clearly labeled demo fixtures or an empty DB; admin creates data through UI                                              |
+| staging                                                                                                                                                                             | previews, owner testing, sandbox integrations | fake test data and/or owner-entered admin data; never production personal data                                                    |
+| production                                                                                                                                                                          | real customers                                | **only genuine admin-entered and published content**; bootstrap settings/admin by approved secure procedure, never sample catalog |
+| Each environment has its **own database** and its own secrets. Migrations run automatically in CI/deploy for staging and production **only after owner approval** for each release. |
 
 ## Background jobs
-| Job | Schedule | Purpose |
-|---|---|---|
-| `notifications.process` | every minute | send queued email/SMS with retries |
-| `orders.release-unpaid` | every 5 minutes | cancel unpaid online orders past reservation expiry; return stock |
-| `bestsellers.compute` | daily (or weekly) | write `bestseller_snapshots` |
-| `sales.activate-expire` | every minute | (optional) cache invalidation at campaign start/end |
-| `carts.cleanup` | daily | remove old guest carts |
-| `otp.cleanup` | daily | remove expired OTPs and tokens |
-All job endpoints require `CRON_SECRET`.
+
+| Job                                      | Schedule          | Purpose                                                           |
+| ---------------------------------------- | ----------------- | ----------------------------------------------------------------- |
+| `notifications.process`                  | every minute      | send queued email/SMS with retries                                |
+| `orders.release-unpaid`                  | every 5 minutes   | cancel unpaid online orders past reservation expiry; return stock |
+| `bestsellers.compute`                    | daily (or weekly) | write `bestseller_snapshots`                                      |
+| `sales.activate-expire`                  | every minute      | (optional) cache invalidation at campaign start/end               |
+| `carts.cleanup`                          | daily             | remove old guest carts                                            |
+| `otp.cleanup`                            | daily             | remove expired OTPs and tokens                                    |
+| All job endpoints require `CRON_SECRET`. |
 
 ## Caching and images
+
 - Images: files go to guarded object storage through admin upload flow, while `media_assets` in PostgreSQL stores metadata/path/alt/usage. Serve optimized WebP/AVIF when supported; covers suggested 2:3. Do not store binary images in DB; reject unauthorized upload attempts.
 - Implement owner-controlled media library, draft-vs-public asset rules, integrity checks, orphan cleanup and revalidation as specified in `docs/11-admin-cms-and-media.md`.
 - Revalidate by tag when products, prices, stock, banners or collections change.
 
 ## Environment variables
+
 See `.env.example` (names only). The app validates variables required **for the enabled feature/provider/environment** at startup with Zod and refuses to boot in staging/production when required ones are missing. Do not demand live-payment credentials while only sandbox COD is enabled. Storage service credentials are server-only.
 
 ## Dependency policy
+
 Prefer few, well-maintained packages. Every new dependency needs: name, reason, license, size, and owner approval in a plan. Run the package audit in CI.
 
 ## Implemented M10 shopping boundary

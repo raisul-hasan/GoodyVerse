@@ -1,11 +1,13 @@
 # OWNER INPUTS (merchant-specific facts; agents ask when needed for the dependent milestone)
 
-**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
+**Manual catalog launch, 2026-12-08:** Owner selected Netlify plus a separate Singapore Supabase production project and will operate deployment personally. Production site/project/origin/pooler values remain unconfigured in the public manifest; this file records no invented IDs or credentials. Owner supplies those values and real products/photos/contact/legal/site content at the relevant manual setup steps. Payments, delivery pricing and future commerce details are not prerequisites for this browsing-only launch. See [the deployment guide](CATALOG_DEPLOYMENT.md).
 
+**Owner theme override, 2026-12-05:** The owner selected the supplied screenshot charcoal direction, approved the correction plan and separately approved theme changes. Default is `charcoal`; the exact prior `paper-pine` palette remains an alternate. Fraunces + DM Sans and admin-first publishing remain. `src/config/themes.ts` selects the preset; `src/styles/themes/` owns colors and `src/styles/tokens.css` owns shared dimensions. This supersedes earlier light-only styling statements, without changing approval/security rules or accepting incomplete milestones.
 
 Never write passwords, API keys or secrets in this file. Secrets go in `.env.local` or the hosting dashboard only.
 
 ## 1. Business identity
+
 - Shop name (exactly as on the trade license):
 - Brand name shown on the site: Goody Verse
 - Tagline: Books and stationery for people who write in the margins.
@@ -21,18 +23,20 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 - Trade license no. / TIN / BIN-VAT (for invoices; confirm what must print):
 
 ## 2. Domain and accounts (tick when done; never paste credentials)
-- [ ] Domain chosen: ______  registered: [ ]
+
+- [ ] Domain chosen: ______ registered: [ ]
 - [ ] GitHub private repo created
-- [ ] Vercel account    - [x] Supabase development project (Singapore)    - [ ] Cloudflare (DNS, storage)
+- [ ] Vercel account - [x] Supabase development project (Singapore) - [ ] Cloudflare (DNS, storage)
 - Development project created 2026-11-28 under the approved zero-cost setup: `goody-verse-dev`, ID `nsbxedrbzdqikjowbusp`. No production project/deployment or paid resource is approved by this entry.
 - [ ] Email sending service account (Resend / Postmark / other: ____)
-- [ ] SMS provider account (name: ____)   masking sender ID applied: [ ] approved: [ ]
-- [ ] SSLCommerz sandbox account   - [ ] SSLCommerz live application submitted   - [ ] live approved
-- [ ] Courier account(s): ____________   API access: [ ]
-- [ ] Google Cloud OAuth app   - [ ] Meta developer app (Facebook login + Pixel)
-- [ ] Google Analytics 4   - [ ] Search Console   - [ ] Sentry   - [ ] Uptime monitor
+- [ ] SMS provider account (name: ____) masking sender ID applied: [ ] approved: [ ]
+- [ ] SSLCommerz sandbox account - [ ] SSLCommerz live application submitted - [ ] live approved
+- [ ] Courier account(s): ____________ API access: [ ]
+- [ ] Google Cloud OAuth app - [ ] Meta developer app (Facebook login + Pixel)
+- [ ] Google Analytics 4 - [ ] Search Console - [ ] Sentry - [ ] Uptime monitor
 
 ## 3. Design decisions — STARTER ALREADY SELECTED BY OWNER REQUEST
+
 - **Selected client-changeable preset:** **charcoal**; exact **Paper & Pine** palette retained as an alternate (full values in `docs/05-design-system.md`). No need to ask for a new palette at kickoff.
 - **Selected fonts:** **Fraunces** (headings), **DM Sans** (body and UI). Centralized in one font module so client can change them later.
 - **Theme:** charcoal default explicitly selected; central Paper & Pine alternate retained. No public toggle or admin theme editor requested.
@@ -40,6 +44,7 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 - Logo files available (SVG/PNG): yes / no / to be designed (choose before final launch)
 
 ## 4. Business values (these override the defaults in docs/02-business-rules.md)
+
 - Delivery fee and days **inside Dhaka**: Tk 60, 1-2 days (from the design; confirm)
 - Delivery fee and days **outside Dhaka**: ______
 - Any remote-area surcharge: ______
@@ -59,6 +64,7 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 - Refund methods offered: ______
 
 ## 5. Content
+
 - About page story (or "agent drafts, owner edits"):
 - FAQ questions and answers (or "agent drafts"):
 - Policy pages: lawyer-checked? yes / no
@@ -69,6 +75,7 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 - Real review or quote for the home page (with permission): ______
 
 ## 6. Operations
+
 - Who confirms COD orders by phone:
 - Who packs orders:
 - Courier pickup arrangement:
@@ -76,6 +83,7 @@ Never write passwords, API keys or secrets in this file. Secrets go in `.env.loc
 - Optional fulfillment staff (name, delegated order permissions only; never content publishing):
 
 ## 7. Admin and publishing preferences (technical defaults already selected)
+
 - Preferred initial media provider: Supabase Storage, approved for the working-app development setup on 2026-11-28; the private development bucket was initialized and its real upload/download/privacy smoke verified on 2026-12-02.
 - Image size policy: owner approved 10 MB (10,000,000 bytes) per input image on 2026-11-28; decode/re-encode/pixel/metadata safeguards follow the approved working-app plan.
 - Homepage imagery/brand photography ready to upload from admin: yes / no
