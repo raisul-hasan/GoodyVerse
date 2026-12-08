@@ -262,3 +262,55 @@ No original browsing-helper change is proposed. Do not suppress or claim to repa
 - Roll back the one locator using a reviewed revert commit if needed. Preserve all records, original assertions, unrelated M9 work and owner changes. No deletion/reset.
 
 **Owner decision, 2026-12-08:** APPROVED for this single-file, single-selector amendment and unchanged full regression with retained diagnostics. Only the approved first quantity locator is changed.
+
+## 17. Plan Amendment 2: recognize rolled-back adapter transaction conflicts
+
+**Status: PROPOSED on 2026-12-08; not approved or implemented. Amendment 1 is applied in 91ea682.**
+
+### Goal and verified finding
+
+Allow an existing cart operation to recover from the specific database rollback already covered by its intended conflict-retry policy. The approved selector correction resolved the hidden-input ambiguity. Its six-project shopping run then had five passes and one Chromium mobile failure: cart add returned HTTP 503, so the drawer did not open.
+
+A direct service-level probe, without the UI, ran ten concurrent pairs of guarded cart-add requests. Five of twenty replies were HTTP 503. Every captured failure was an Error subclass named DriverAdapterError with cause.kind equal to TransactionWriteConflict and no top-level Prisma code. The installed adapter maps PostgreSQL 40001/40P01 to this kind. PostgreSQL logged a serialization rollback. The existing retryShoppingWrite function recognizes only P2034/P2002 and misses the raw adapter form surfaced at transaction completion. Private diagnostics record structural error fields and counts, never messages, SQL values, cookies or credentials.
+
+### Exact additional files and implementation
+
+Add only these existing files to the approved change inventory:
+
+- **src/server/shopping/owner.ts:** change only retryShoppingWrite's retryable-error recognition. Preserve P2034/P2002 behavior and additionally recognize an actual Error whose name is DriverAdapterError and whose non-null object cause has kind TransactionWriteConflict. No other functions in this file change.
+- **tests/unit/shopping.test.ts:** add regression coverage for that exact raw adapter shape, mixed recognized conflict forms, eventual success, exhaustion at the existing attempt limit, and immediate rejection of auth/business/version, timeout and unrelated adapter errors. Retain every existing test.
+- **tests/integration/shopping.test.ts:** add a controlled native PostgreSQL conflict probe using isolated technical fixture rows, plus concurrent independent-guest cart API coverage. Verify committed results, quantity/prices, one receipt per request, unchanged inventory and isolation. Retain existing same-cart races, ownership denials, merge and replay checks.
+
+The additional recognition is structurally bounded as follows; it joins the existing code checks without changing the retry loop:
+
+```ts
+error instanceof Error &&
+error.name === "DriverAdapterError" &&
+typeof error.cause === "object" &&
+error.cause !== null &&
+"kind" in error.cause &&
+error.cause.kind === "TransactionWriteConflict"
+```
+
+Keep the existing maximum three total attempts and existing 10/20 ms backoff. Retry only the confirmed fully rolled-back conflict. Do not retry an unknown network/commit outcome, timeout, validation error, permission failure or stale-version business conflict. Every retried transaction still executes its existing ownership, version and idempotency checks. Preserve terminal failure handling and existing receipts. Do not suppress an error or change a browser assertion to make this pass.
+
+### Database, dependencies, configuration and external services
+
+No schema, migration, RLS/grant, isolation-level, role/permission, price/discount/stock/order rule, dependency, environment value, live provider or resource change. Use only existing owned test-database fixtures and private test-artifact access. Any transaction-probe rows are isolated technical records; preserve them rather than deleting/resetting. No real merchant write, production/staging action, new host, paid resource, deployment, push or merge. The separate unfinished M9 promotions amendment remains unapproved and untouched.
+
+### Risks and validation
+
+Misclassifying an unknown failure as rolled back could repeat a committed action. Require the exact trusted error name and conflict kind, preserve the bounded attempt budget and verify idempotent receipts. Non-conflict and authority failures must still execute once and propagate normally.
+
+Run focused shopping units and real-database integration tests first, then all unit/integration tests, lint, strict types, formatting and the production build. Run the original guest-shopping journey across all six projects, followed by the full 192-check browser suite and unchanged checkout/component suites as required for the backend change. Preserve all workers, timeouts, browser projects, test retry settings and security checks. Retain a unique ignored output directory for each run. Keep the earlier intermittent Firefox category timeout recorded; investigate retained evidence if it recurs, without claiming it fixed or changing the helper under this amendment.
+
+Update the existing plan, report, PROGRESS and DECISIONS with actual results. Refresh only the existing ignored owner-preview snapshot with the approved helper and its unchanged six-migration development schema/client. No development migration. Request ACCEPTED only after required verification passes and the owner can review the actual panel.
+
+### Acceptance and rollback
+
+- The reproduced raw rollback is recognized within the existing bounded retry budget; unrelated failures are not retried.
+- Concurrent independent guest operations succeed with correct isolated cart results; same-cart/version races and replays preserve their existing guarantees.
+- Required suites pass without skipped/weakened checks or arbitrary sleeps. No unrelated M9/owner file changes.
+- Roll back only this bounded helper/test correction through reviewed revert commits if needed; no reset, deletion, history edit or data rollback.
+
+**Approval requested:** APPROVED for this exact helper-recognition and unit/integration-test scope. No backend fix has been applied.

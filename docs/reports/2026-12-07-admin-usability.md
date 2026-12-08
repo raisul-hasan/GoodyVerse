@@ -6,7 +6,7 @@
 
 **Date:** Updated 2026-12-08 (Asia/Dhaka)
 
-**Status:** Admin implementation is previewable; full verification is incomplete. Amendment 1 is approved/applied. A new backend-conflict amendment is proposed; no owner acceptance.
+**Status:** Admin implementation is previewable; full verification is incomplete. Amendment 1 is approved/applied. Plan Amendment 2 (section 17) awaits APPROVED for the reproduced backend conflict; no owner acceptance.
 
 ## 1. What was done (plain language)
 
