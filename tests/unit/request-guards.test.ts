@@ -4,6 +4,8 @@ import type { Context } from "@netlify/edge-functions";
 import boundary from "../../netlify/edge-functions/request-boundary";
 import scheduledCleanup from "../../netlify/functions/media-quarantine-cleanup";
 import { verifiedClientAddress } from "../../src/server/security/origin";
+import { NextRequest } from "next/server";
+import { proxy } from "../../src/proxy";
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -20,6 +22,29 @@ vi.mock("../../src/server/http/request-guards", () => ({
   evaluateRequestGuards: vi.fn(async () => ({ kind: "allow" })),
 }));
 describe("authenticated bounded Node guard bridge", () => {
+  it("forwards the same fresh security nonce and policy to a rendered not-found page", async () => {
+    vi.stubEnv("APP_ENV", "local");
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("LAUNCH_MODE", "development");
+    vi.stubEnv("BETTER_AUTH_URL", "https://127.0.0.1:3100");
+    vi.stubEnv("NEXT_PUBLIC_BASE_URL", "https://127.0.0.1:3100");
+    vi.stubEnv("HOST_REQUEST_GUARD_KEY", randomBytes(32).toString("base64"));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ kind: "not-found", page: true })),
+    );
+    const response = await proxy(
+      new NextRequest("http://127.0.0.1:3101/nonexistent-catalog-page"),
+    );
+    const policy = response.headers.get("content-security-policy");
+    const nonce = response.headers.get("x-middleware-request-x-nonce");
+    expect(response.status).toBe(404);
+    expect(nonce).toMatch(/^[A-Za-z0-9+/]{22}==$/);
+    expect(policy).toContain(`'nonce-${nonce}'`);
+    expect(
+      response.headers.get("x-middleware-request-content-security-policy"),
+    ).toBe(policy);
+  });
   it("replaces spoofed forwarding/proof headers with the provider's trusted IP signature", async () => {
     const secret = randomBytes(32).toString("base64");
     vi.stubGlobal("Netlify", { env: { get: () => secret } });

@@ -110,7 +110,10 @@ export async function proxy(request: NextRequest) {
       const decision = guardDecisionSchema.parse(await reply.json());
       if (decision.kind === "not-found")
         response = decision.page
-          ? NextResponse.rewrite(new URL("/_not-found", base), { status: 404 })
+          ? NextResponse.rewrite(new URL("/_not-found", base), {
+              status: 404,
+              request: { headers },
+            })
           : new NextResponse("Not found.", {
               status: 404,
               headers: { "Cache-Control": "no-store" },
