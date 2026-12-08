@@ -6,7 +6,7 @@
 
 **Date:** Updated 2026-12-08 (Asia/Dhaka)
 
-**Status:** Admin implementation and both approved amendments are implemented. Latest complete browser run: 191 passed / 1 failed (15.9m). Every admin/publishing check passes; one intermittent WebKit customer-journey browser-error assertion is under diagnosis. No owner acceptance.
+**Status:** Admin implementation is previewable. Final original suite: 191 passed / 1 failed (18.2m), solely Firefox desktop public category navigation. Amendment 3 is proposed for one additional category-page file and awaits APPROVED; no proposed source edit or owner acceptance.
 
 ## 1. What was done (plain language)
 
@@ -16,6 +16,8 @@
 - Made product saving, private preview and publication review easy to find. Details, Images, Variants, Inventory and Publication retain their existing fields and mounted state.
 - Separated Authors, Categories and Tags, improved product list/search/status presentation and made the image library easier to inspect.
 - Placed saved homepage sections beside the current editor on desktop. Content draft actions sit near the editor heading. Shared admin styling improves the remaining existing screens.
+- Fixed CMS action completion feedback and carried a confirmed new-draft save notice across its URL remount; fields, actions and confirmations remain.
+- Applied the separately approved exact quantity selector and narrow raw transaction-conflict recognition with regression tests.
 - Kept both approved themes, fonts, publication confirmations, permission/2FA/audit checks, database rules and installed packages unchanged.
 
 ## 2. Files changed
@@ -30,7 +32,7 @@ Two bounded amendments were explicitly approved on 2026-12-08: the exact visible
 
 ## 4. Test results
 
-Verified at the implementation checkpoint:
+Verified implementation checkpoints (backend logic unchanged after c0efab6; latest client code e54a26a):
 
 ```text
 Unit:        Test Files 24 passed (24); Tests 274 passed (274)
@@ -40,6 +42,10 @@ Contrast:    charcoal 37/37; paper-pine 37/37
 Privacy:     checkedTaskFiles 42; privateValueLeaks 0
 Checkout:    24 passed (3.2m)
 Components:  12 passed (49.0s)
+CMS/publish: 24 passed (7.2m), original six-project focused run
+Diagnostic:  192 passed (17.4m), original-assertion mirror, observers only
+Customer:    6 passed (41.0s), unmodified original spec, no observers
+Original:    1 failed; 191 passed (18.2m), final complete original command
 ```
 
 Lint and strict type-check exit successfully, including the latest image-search readiness change. The production build exits successfully. Browser verification is **not yet complete**:
@@ -54,7 +60,9 @@ After Amendment 1, the six-project shopping run was **5 passed / 1 failed (44.1s
 
 Amendment 2 was APPROVED and implemented in c0efab6. The helper now recognizes only the verified raw rollback form alongside its existing Prisma codes, preserving the attempt limit/backoff and denials. New tests cover bounded recovery, permanent failures, actual PostgreSQL rollbacks and independent guest writes. All 274 units, 124 DB tests, lint/types/format/build/contrast pass. The exact prior ten-pair reproduction now returns **20/20 HTTP 200, zero 503**. The original guest-shopping journey passes **all six projects (32.0s)**. The completed full run is **188 passed / 4 failed (19.9m)**, with every shopping/cart journey passing. Four publishing/navigation/load checks remain open. Read-only sampling found FC27 using about 6.2-6.87 CPU cores, and the owner was asked to pause it before a quieter rerun. That is a workload observation, not proof that every failure is environmental. No timeout or assertion was changed. Checkout and component reruns after the backend fix pass with the updated summaries above.
 
-The owner replied Ready and FC27 was confirmed stopped. A quiet affected-journey run passed 5/6; the remaining WebKit desktop trace identifies a successful CMS archive response being cancelled by navigation after premature success feedback. The already-listed CMS editor now tracks the action transition, queues new-draft navigation until it settles and keeps result/dialog updates together. A first focused run passed 22/24, exposing new-draft notices lost when the keyed editor remounts. The editor now hands off only the confirmed ID/version once within that browser tab; it stores no draft content or persistent data. Lint, strict types, formatting and production build pass. All original actions, fields, guards, confirmations, assertions and time limits remain. The corrected unchanged six-project focused run passes 24/24 (7.2m). The following complete run at e54a26a is **191 passed / 1 failed (15.9m)**. All admin/publishing and Firefox category checks pass. The WebKit desktop customer registration/verification/sign-in/reset/sign-out journey completes every functional/security assertion, then its final browser-error check reports an access-control error and a console error. Auth traces remain deliberately off to protect credentials/proofs. A private copy retains every original assertion/limit and adds only fixed static-route/status event labels, with no URLs, headers, bodies or proofs logged. Six diagnostic replays pass (38.6s). The expanded sample passes 24 journeys then has six sign-in failures (2.0m); a read-only test DB check confirms its login bucket reached 56 against the unchanged limit of 50. Those six diagnostic-load failures do not reproduce the access-control error; no bucket was reset or limit changed. A private mirror of all original WebKit desktop checks then passes 32/32 (3.1m) in the original file order, with identical assertions, limits and trace/privacy policies plus the route-only observers. A full six-project diagnostic mirror is next. The intermittent failure is not filtered, declared fixed or accepted.
+The owner replied Ready and FC27 was confirmed stopped. A quiet affected-journey run passed 5/6; the remaining WebKit desktop trace identifies a successful CMS archive response being cancelled by navigation after premature success feedback. The already-listed CMS editor now tracks the action transition, queues new-draft navigation until it settles and keeps result/dialog updates together. A first focused run passed 22/24, exposing new-draft notices lost when the keyed editor remounts. The editor now hands off only the confirmed ID/version once within that browser tab; it stores no draft content or persistent data. Lint, strict types, formatting and production build pass. All original actions, fields, guards, confirmations, assertions and time limits remain. The corrected unchanged six-project focused run passes 24/24 (7.2m). The following complete run at e54a26a is **191 passed / 1 failed (15.9m)**. All admin/publishing and Firefox category checks pass. The WebKit desktop customer registration/verification/sign-in/reset/sign-out journey completes every functional/security assertion, then its final browser-error check reports an access-control error and a console error. Auth traces remain deliberately off to protect credentials/proofs. A private copy retains every original assertion/limit and adds only fixed static-route/status event labels, with no URLs, headers, bodies or proofs logged. Six diagnostic replays pass (38.6s). The expanded sample passes 24 journeys then has six sign-in failures (2.0m); a read-only test DB check confirms its login bucket reached 56 against the unchanged limit of 50. Those six diagnostic-load failures do not reproduce the access-control error; no bucket was reset or limit changed. A private mirror of all original WebKit desktop checks then passes 32/32 (3.1m) in the original file order, with identical assertions, limits and trace/privacy policies plus the route-only observers. The full six-project diagnostic mirror then passes **192/192 (17.4m)** with zero unexpected auth diagnostics. Canonical comparison confirms all 11 mirrored files retain original logic except resolved import paths and passive safe observers. The unmodified original customer journey then passes **6/6 (41.0s)** without observers. Neither result is being substituted for the required original full command: a fresh complete original run was then started in .local/admin-original-final-20261208.log/results; its final result is recorded below. The intermittent failure is not filtered, declared fixed or accepted.
+
+The final complete original command has now finished **191 passed / 1 failed (18.2m)**. The sole failure is Firefox desktop in the existing book/collection journey after successful publication: clicking the public category leaves the URL on /category beyond five seconds. The retained trace proves a 200 category-detail RSC response in 172.683ms, 306,148 stored bytes, a terminal newline and zero Flight error rows. No framework root cause is claimed. Other five projects pass 32/32; Firefox desktop passes 31/32. The customer journey passes in this original run as well. All original assertions/settings remain. Amendment 3 proposes only native document links for the directory cards in src/app/category/page.tsx, keeping data/layout/style and all tests. That additional public file is outside the approved admin inventory; it has not been changed. Await APPROVED under AGENTS section 1.4.
 
 The latest admin working step is committed without claiming a green full regression or owner acceptance. The final full suite remains required after any approved correction. Private diagnostic logs remain ignored; nothing was deployed.
 
@@ -80,12 +88,13 @@ The owner preview is running from an ignored reviewed-source snapshot with e54a2
 - Isolated browser screenshots show technical test records and test-database counts. They are not the merchant's real catalog or trading statistics. No merchant content was entered automatically.
 - Existing result limits and horizontally scrollable data tables remain explicit. No invented pagination or analytics was introduced.
 - The existing Windows WebKit native SameSite reporting limitation remains the previously documented approved exception. This task makes no new security-test exception.
-- Full browser verification is outstanding. Do not infer completion from the passing targeted, checkout or component suites. The approved quantity selector is changed. The reproduced cart transaction-conflict defect is corrected and its six-browser journey passes; the intermittent Firefox public category click is not claimed fixed.
+- The final original browser suite is still red: 191/1 (18.2m), public Firefox category navigation. Diagnostic 192/192 and original focused 6/6 are not substituted for that result. Proposed native category-card navigation awaits separate amendment approval. No test wait, retry or error filter was changed.
+- An earlier original full run had an intermittent WebKit customer access-control/console error after functional/security completion. Diagnostic full 192/192, original customer 6/6 and the latest complete original customer cases all pass; no deterministic cause or auth fix is claimed.
 - Owner visual acceptance is still required. Data tables retain intentional local horizontal scrolling on narrow screens; the page itself does not overflow. The source snapshot build reports the expected multiple-lockfile warning from using installed parent dependencies; it compiled and type-checked successfully without a configuration change.
 
 ## 7. Proposed next step
 
-Amendment 2 was APPROVED on 2026-12-08 and is implemented in c0efab6. Checkout/component reruns and refreshed preview are complete. Await the workload response, rerun the affected browser journeys with retained diagnostics, then the complete browser suite. Then run the complete browser suite and issue the completion report for owner visual acceptance. Deployment preparation remains a separate later approved task. No deployment, push or merge occurred here.
+Await APPROVED for Amendment 3 in the existing admin-usability plan. It adds only the public category-directory source file for native card links, preserving every original test, appearance, service and data rule. After approval, implement the bounded change, run focused publishing and the full original suite with unchanged checks, refresh the existing owner preview and report for visual ACCEPTED. The plan explains the document-reload tradeoff and rollback. No extra source change is authorized now. Deployment preparation remains later work after this correction is accepted and the next task confirmed. No deployment, push or merge occurred.
 
 ## 8. Docs updated
 

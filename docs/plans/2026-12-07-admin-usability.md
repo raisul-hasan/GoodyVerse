@@ -318,3 +318,52 @@ Update the existing plan, report, PROGRESS and DECISIONS with actual results. Re
 - Roll back only this bounded helper/test correction through reviewed revert commits if needed; no reset, deletion, history edit or data rollback.
 
 **Owner decision, 2026-12-08:** APPROVED for this exact helper-recognition and unit/integration-test scope. Only the specified helper recognition and tests are changed.
+
+## 18. Plan Amendment 3: use native navigation for category-directory cards
+
+**Status: PROPOSED on 2026-12-08. Not approved or implemented. Stop before changing the additional application file. Existing plan and scoped private testing approvals remain valid only within their authorized boundaries.**
+
+### Goal, finding and limits
+
+Finish the retained public category-navigation regression without weakening its original five-second URL assertion or hiding errors. The admin correction is committed through e54a26a and the owner preview is refreshed. The full diagnostic mirror passes 192/192 (17.4m), with canonical comparison proving all 11 copied specs retain original logic except import resolution and passive safe route/status observers. The unmodified original customer journey passes all six browsers (41.0s).
+
+The required final original full command, without observers, reproduces the category problem in Firefox desktop's existing book/collection publication journey. Its retained trace in .local/admin-original-final-20261208-results shows the category-detail RSC request returned HTTP 200 in 172.683ms, with a stored 306,148-byte response ending in a newline and zero Flight error rows. The unchanged assertion still sees /category after five seconds. The original category card already has prefetch=false. Earlier original Firefox mobile category failures and passing isolated reproductions remain recorded. No backend timeout, failed response, hidden duplicate control or deterministic framework root cause is established by this evidence.
+
+Propose a bounded rendering/navigation choice: ordinary same-origin browser document navigation for this directory's category cards. This avoids depending on the observed stalled client-router commit for these links. It is a deliberately limited fallback, not a claim to repair Next.js globally or explain the separate earlier intermittent WebKit customer error. That customer error remains documented and unfiltered.
+
+The final original run is complete: **191 passed / 1 failed (18.2m)**. Its sole failure is the Firefox desktop category navigation above; all other projects pass 32/32. The original customer journey also passes in this run. The diagnostic mirror does not replace this failing original result. No application change for this amendment has been made. Present this bounded proposal and await APPROVED before editing the additional source file.
+
+### Exact additional application file
+
+Add only **src/app/category/page.tsx** to the allowed application inventory:
+
+- Remove its next/link import.
+- Replace only each directory card's Link element with an ordinary a element using exactly the existing /category/ + category.slug href and category.name text. Remove the now-inapplicable prefetch prop.
+- Preserve the same h3/card structure, grouping, image fields, labels, classes, empty state, server services, published-only filtering, grouped counts and metadata. No inline handler, timer, retry, client-side redirect, extra request or script is added.
+
+No test source file changes are proposed. Every original publication, data, permission, CSP, shopping and URL assertion remains. No longer timeout, skipped/filtered error, first()/index selector, arbitrary delay or test retry.
+
+Update only the existing task plan/report, PROGRESS and DECISIONS alongside that one source file. Verification artifacts remain owned, ignored and redacted. Any additional source file or behavior requires a separate reviewed amendment.
+
+### Database, dependencies, environment and services
+
+No schema, migration, query, count semantics, price/stock/order/promotion rule, auth/session/role/permission logic, theme token, font, package or lockfile change. No new environment variable, secret value, destination, resource, merchant write, message, paid action, deployment, push or merge. Existing scoped private local configuration/TLS/test-artifact access suffices; do not request it again. Preserve all 17 protected owner/M9 files and the original development schema/client. No cleanup, reset or deletion.
+
+### Tradeoff and verification
+
+Category-card activation reloads the document instead of using a client-side route transition. This may feel less seamless, while giving the browser direct ownership of navigation. Existing persisted cart/favorites/session cookies must remain correct across it. Same URLs, native keyboard/modifier-key behavior, accessible labels, published data, image layout and both palettes remain.
+
+1. Run lint, established strict type-check, formatting and production build after the bounded source edit; restore the owner's generated development imports afterward.
+2. Run the unchanged original book/collection publication journey in all six projects, then the complete original 192-check suite, using fresh retained output. Preserve two workers, zero test retries, all timeouts and original trace/privacy/security policies.
+3. Verify actual category-card mouse and keyboard Enter activation, browser Back, both themes and 360px/desktop using owned technical fixtures and the approved local tooling. Check no page-wide overflow or console/page errors and the same product/count result.
+4. Existing backend, checkout and component passing evidence remains; repeat or broaden only where a new change/failure creates a relevant concern. Do not touch their assertions or call a live provider.
+5. Refresh only the existing ignored owner snapshot from committed approved source after successful verification, preserving its six-migration/49-table development client. Recheck verified-CA anonymous sign-in/Shop 200 and protected admin redirect; never read/reset owner credentials.
+6. Record actual results and known limits, then request owner visual ACCEPTED only when required verification passes. This amendment does not accept the UI, M9 or any full original milestone, or authorize deployment preparation.
+
+### Acceptance and rollback
+
+The originally failing category journey and complete original suite must pass with unchanged checks. Category cards retain their displayed content, URLs, published counts, keyboard access and layout; persisted shopping remains correct. No unrelated owner/M9 edit enters the task commit. If the native choice does not resolve the observed regression, retain the evidence and stop for a further reviewed decision; do not expand the fix silently.
+
+Rollback only the bounded category-link change with a reviewed revert commit. Preserve records, media, history, branches, assertions and all unrelated files; no reset, deletion, migration rollback or force push.
+
+**Owner decision:** Await an explicit APPROVED for this amendment. AGENTS section 1.4 requires this because src/app/category/page.tsx and public category-card navigation are outside the original admin correction inventory; no additional permission gate is invented.
