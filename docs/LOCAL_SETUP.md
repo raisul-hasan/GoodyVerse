@@ -22,10 +22,26 @@ Build each browser profile with its matching public URL. For the original local-
 $env:APP_ENV='local'
 $env:APP_BUILD_TARGET='check'
 $env:NEXT_PUBLIC_BASE_URL='https://127.0.0.1:3100'
+$env:BETTER_AUTH_URL='https://127.0.0.1:3100'
+$env:TEST_STORAGE_MODE='fake'
 npm run build
 npm run test:e2e
 npm run test:commerce
-npm run test:components
+```
+
+The unchanged component suite uses the development server on port 3200. Keep it on the same owned test database with this explicit local profile; production and other origins are rejected. Restore the prior public URL/storage flag afterward:
+
+```powershell
+$componentOriginBefore=$env:NEXT_PUBLIC_BASE_URL
+$componentStorageBefore=$env:TEST_STORAGE_MODE
+try {
+  $env:NEXT_PUBLIC_BASE_URL='http://127.0.0.1:3200'
+  $env:TEST_STORAGE_MODE='fake'
+  npm run test:components
+} finally {
+  $env:NEXT_PUBLIC_BASE_URL=$componentOriginBefore
+  $env:TEST_STORAGE_MODE=$componentStorageBefore
+}
 ```
 
 For the signed-upload catalog profile, in a separate terminal after stopping only the owned test preview:
@@ -36,6 +52,12 @@ $env:APP_BUILD_TARGET='catalog-check'
 $env:LAUNCH_MODE='catalog'
 $env:NEXT_PUBLIC_BASE_URL='https://127.0.0.1:3100'
 $env:NEXT_PUBLIC_UPLOAD_TRANSPORT='signed'
+$env:BETTER_AUTH_URL='https://127.0.0.1:3100'
+$env:TEST_STORAGE_MODE='fake'
+$env:CUSTOMER_AUTH_ENABLED='false'
+$env:SHOPPING_ENABLED='false'
+$env:CHECKOUT_ENABLED='false'
+$env:AUTH_EMAIL_MODE='disabled'
 npm run build
 npm run test:catalog
 ```

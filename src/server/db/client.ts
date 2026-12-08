@@ -20,6 +20,9 @@ export function createDatabaseClient(test = false): PrismaClient {
       process.env.TEST_STORAGE_MODE !== "fake" ||
       !(
         process.env.NODE_ENV === "test" ||
+        (process.env.NODE_ENV === "development" &&
+          process.env.APP_BUILD_TARGET === "components" &&
+          process.env.NEXT_PUBLIC_BASE_URL === "http://127.0.0.1:3200") ||
         (["check", "catalog-check"].includes(
           process.env.APP_BUILD_TARGET ?? "",
         ) &&

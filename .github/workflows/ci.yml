@@ -116,6 +116,8 @@ jobs:
         run: npm run test:commerce
       - if: matrix.profile == 'components'
         run: npm run test:components
+        env:
+          NEXT_PUBLIC_BASE_URL: http://127.0.0.1:3200
 
       - name: Prepare verified pinned provider engine in an ignored folder
         if: matrix.profile == 'catalog'

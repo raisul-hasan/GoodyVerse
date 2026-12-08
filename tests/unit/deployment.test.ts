@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { createDatabaseClient } from "../../src/server/db/client";
 import { randomBytes, X509Certificate } from "node:crypto";
 import { rootCertificates } from "node:tls";
 import { checkCatalogRelease } from "../../scripts/check-catalog-release";
@@ -13,6 +14,37 @@ import {
   catalogFixtureEnvironment,
 } from "../helpers/catalog-deployment";
 describe("strict hosted catalog boundaries", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it("keeps the component development server on its exact loopback test profile and rejects production, remote and wrong database targets", async () => {
+    vi.stubEnv("APP_ENV", "local");
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("APP_BUILD_TARGET", "components");
+    vi.stubEnv("TEST_STORAGE_MODE", "fake");
+    vi.stubEnv("NEXT_PUBLIC_BASE_URL", "http://127.0.0.1:3200");
+    const url =
+      "postgresql://goody_verse_runtime:unit-fixture-only@127.0.0.1:55433/goody_verse_catalog_test";
+    vi.stubEnv("TEST_DATABASE_URL", url);
+    const client = createDatabaseClient(true);
+    await client.$disconnect();
+    for (const [name, value] of [
+      ["APP_ENV", "production"],
+      ["NODE_ENV", "production"],
+      ["TEST_STORAGE_MODE", "disabled"],
+      ["NEXT_PUBLIC_BASE_URL", "https://merchant.example"],
+      ["NEXT_PUBLIC_BASE_URL", "http://127.0.0.1:3201"],
+      ["TEST_DATABASE_URL", url.replace("127.0.0.1", "database.example")],
+      ["TEST_DATABASE_URL", url.replace("55433", "55432")],
+      [
+        "TEST_DATABASE_URL",
+        url.replace("goody_verse_catalog_test", "postgres"),
+      ],
+    ]) {
+      const before = process.env[name];
+      vi.stubEnv(name, value);
+      expect(() => createDatabaseClient(true)).toThrow();
+      vi.stubEnv(name, before);
+    }
+  });
   it("also closes encoded feature paths and rejects malformed encodings", () => {
     for (const path of [
       "/c%61rt",
