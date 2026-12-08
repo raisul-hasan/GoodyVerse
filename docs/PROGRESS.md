@@ -1,9 +1,10 @@
 # PROGRESS (project memory; agents update this at the end of every task)
 
-**Active task:** Approved admin usability correction and Amendments 1-2 implemented. Final original suite is 191 passed / 1 failed (18.2m), solely Firefox desktop public category navigation. Admin Amendment 3 is PROPOSED, not approved/applied: only src/app/category/page.tsx category-card native links. Await explicit APPROVED; no more application edits or unchanged browser reruns before that decision. No ACCEPTED, deployment or M9 continuation.
-**Active branch:** feat/admin-usability
+**Active task:** Manual-deployment preparation plan and all four local setup scopes are APPROVED (2026-12-08). Implementation in isolated G:/GoodyVerse/.local/catalog-release; original root remains feat/admin-usability with all protected M9/owner changes preserved. Hosted actions, production credentials, Git push and deployment remain owner-only. Four local checkpoints, one final preparation report/ACCEPTED; no original full-milestone acceptance inferred.
+**Active branch:** feat/catalog-launch in the release worktree (original root branch unchanged).
 **Active agent:** Codex
-**Last updated:** 2026-12-08 (Asia/Dhaka)
+**Current preparation checkpoint:** Approved Amendments 1/2/3 applied. The two publication fixture helpers now store real images through uploadMedia. Prior owned 55433 release-test cluster and private test inputs retained intact; fresh owned replacement initialized/migrated with seven reviewed migrations. Original 55432 cluster/owner preview untouched. Latest checks: lint, strict types, formatting, Next check-profile build, 302 units, 117 DB tests and both theme contrast suites (37/37 each) pass. Full original six-project browser suite running; commerce/components/full catalog suites pending. Prior browser failures and Windows offline packaging EPERM evidence retained. Linux packaging/live-host checks unrun and owner-only. Deployment guide prepared; report/final checks/commits in progress. No cloud operations, production inputs, push or deployment.
+**Last updated:** 2026-12-09 (Asia/Dhaka)
 
 Implementation commits: 164096a (workspace/editors), fa2b2ec (tablet clearance/CMS menu steps), b68a2c0 (image-search hydration/bounded prefetch), 91ea682 (approved exact visible quantity selector), c0efab6 (approved raw transaction-conflict recovery/tests), e54a26a (CMS action completion and new-draft notice handoff). Working/factual doc checkpoints include 76983c6. No new package, schema/migration, theme token, auth/role/permission/business policy, merchant content, push or deployment.
 
@@ -45,36 +46,35 @@ The milestone table preserves earlier M0 history and the owner's M1 acceptance o
 
 ## Milestone status
 
-| ID | Milestone | Status | Accepted on |
-|---|---|---|---|
-| M0 | Owner inputs and readiness | Accepted | 2026-11-23 |
-| M1 | Project scaffold and tooling | Accepted | 2026-11-28 |
-| M2 | Design tokens, fonts, responsive components | Partial in working-app batch; not accepted | |
-| M3 | Database, media storage foundation, safe fixtures | Working-app foundation verified; full milestone not accepted | |
-| M4 | Customer auth core | Local core accepted 2026-12-05; explicit browser guest claim accepted in commerce batch 2026-12-07; full M4 remains partial, including M13 real delivery/providers | |
-| M5 | Admin identity, 2FA, permissions | Working-app checkpoint verified; development owner bootstrapped; private authenticator enrollment pending; full milestone not accepted | |
-| M6 | Admin product/catalog/media/inventory | Working-app core checkpoint verified, including collections; full milestone not accepted | |
-| M7 | Admin content/CMS and site settings | Scoped CMS forms/public integration verified; full milestone not accepted | |
-| M8 | Catalog read/search/published cache | Scoped published listing/search/filter/pagination and public pages verified; full milestone not accepted | |
-| M9 | Pricing and promotions engine | Canonical catalog/cart/checkout VAT/delivery accepted in commerce batch 2026-12-07; full promotions remain incomplete | |
-| M10 | Cart and favorites | Scoped cart/favorites commerce coverage accepted 2026-12-07; no separate full-milestone acceptance inferred | |
-| M11 | Checkout, orders and stock | Scoped atomic COD placement/access/cancellation accepted 2026-12-07; full M11 remains partial | |
-| M12 | COD and sandbox payments | Scoped COD accounting accepted 2026-12-07; online sandbox payments not implemented | |
-| M13 | Email, SMS and social verification | Not started | |
-| M14 | Database-driven storefront pages | Core storefront pages implemented in working-app batch; full milestone not accepted | |
-| M15 | Customer account area | Counts/orders/addresses/explicit browser guest claim accepted 2026-12-07; profile/returns/etc. excluded and full milestone remains partial | |
-| M16 | Admin orders and returns | Admin fulfilment/manual tracking/COD collection accepted 2026-12-07; staff delegation/returns/invoices/etc. remain | |
-| M17 | Admin marketing, moderation, reports, optional import | Not started | |
-| M18 | Courier and fake-order protection | Not started | |
-| M19 | Purposeful motion and visual polish | Not started | |
-| M20 | SEO, analytics, accessibility, performance | Not started | |
-| M21 | Security hardening and full test suites | Not started | |
-| M22 | Real content entry through admin | Not started | |
-| M23 | Production deployment and backups | Not started | |
-| M24 | Launch and first two weeks | Not started | |
+| ID  | Milestone                                             | Status                                                                                                                                                             | Accepted on |
+| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| M0  | Owner inputs and readiness                            | Accepted                                                                                                                                                           | 2026-11-23  |
+| M1  | Project scaffold and tooling                          | Accepted                                                                                                                                                           | 2026-11-28  |
+| M2  | Design tokens, fonts, responsive components           | Partial in working-app batch; not accepted                                                                                                                         |             |
+| M3  | Database, media storage foundation, safe fixtures     | Working-app foundation verified; full milestone not accepted                                                                                                       |             |
+| M4  | Customer auth core                                    | Local core accepted 2026-12-05; explicit browser guest claim accepted in commerce batch 2026-12-07; full M4 remains partial, including M13 real delivery/providers |             |
+| M5  | Admin identity, 2FA, permissions                      | Working-app checkpoint verified; development owner bootstrapped; private authenticator enrollment pending; full milestone not accepted                             |             |
+| M6  | Admin product/catalog/media/inventory                 | Working-app core checkpoint verified, including collections; full milestone not accepted                                                                           |             |
+| M7  | Admin content/CMS and site settings                   | Scoped CMS forms/public integration verified; full milestone not accepted                                                                                          |             |
+| M8  | Catalog read/search/published cache                   | Scoped published listing/search/filter/pagination and public pages verified; full milestone not accepted                                                           |             |
+| M9  | Pricing and promotions engine                         | Canonical catalog/cart/checkout VAT/delivery accepted in commerce batch 2026-12-07; full promotions remain incomplete                                              |             |
+| M10 | Cart and favorites                                    | Scoped cart/favorites commerce coverage accepted 2026-12-07; no separate full-milestone acceptance inferred                                                        |             |
+| M11 | Checkout, orders and stock                            | Scoped atomic COD placement/access/cancellation accepted 2026-12-07; full M11 remains partial                                                                      |             |
+| M12 | COD and sandbox payments                              | Scoped COD accounting accepted 2026-12-07; online sandbox payments not implemented                                                                                 |             |
+| M13 | Email, SMS and social verification                    | Not started                                                                                                                                                        |             |
+| M14 | Database-driven storefront pages                      | Core storefront pages implemented in working-app batch; full milestone not accepted                                                                                |             |
+| M15 | Customer account area                                 | Counts/orders/addresses/explicit browser guest claim accepted 2026-12-07; profile/returns/etc. excluded and full milestone remains partial                         |             |
+| M16 | Admin orders and returns                              | Admin fulfilment/manual tracking/COD collection accepted 2026-12-07; staff delegation/returns/invoices/etc. remain                                                 |             |
+| M17 | Admin marketing, moderation, reports, optional import | Not started                                                                                                                                                        |             |
+| M18 | Courier and fake-order protection                     | Not started                                                                                                                                                        |             |
+| M19 | Purposeful motion and visual polish                   | Not started                                                                                                                                                        |             |
+| M20 | SEO, analytics, accessibility, performance            | Not started                                                                                                                                                        |             |
+| M21 | Security hardening and full test suites               | Not started                                                                                                                                                        |             |
+| M22 | Real content entry through admin                      | Not started                                                                                                                                                        |             |
+| M23 | Production deployment and backups                     | Not started                                                                                                                                                        |             |
+| M24 | Launch and first two weeks                            | Not started                                                                                                                                                        |             |
 
 ## Task log (newest first)
-
 
 ### 2026-12-07 - M9 pricing/validation foundation verified
 
@@ -82,16 +82,13 @@ Added the internal offers case to the single pricing entry, preserving all exist
 
 Full unit suite: 246 passed / 23 files (2.09s). Strict types/lint pass after correcting a negative test to pass an untrusted value through a variable without bypassing TypeScript; runtime rejection assertion remains intact. No new package, published offer, merchant data or database schema applied yet. Owned development preview was stopped before application edits; retained isolated PostgreSQL remains. Pricing/persistence foundation and admin/public integration continue under the existing approved M9 plan/scopes, with no intermediate acceptance gate.
 
-
 ### 2026-12-07 - All four M9 scoped actions APPROVED; implementation begins
 
 Owner explicitly replied APPROVED for all four scoped actions. The plan, proposed mechanics and exact section 14 business/permission, private handling, reviewed forward-migration/constraint and guarded stock/code/fixture scopes are now authorized. Created feat/offers-promotions from accepted commerce handoff b863441, preserving owner generated-file edits. Implement the bounded plan, verify working increments and commit; one final M9 report/ACCEPTED gate. No new package/host/paid resource/live provider/message, deployment/push or historical migration edit. No repeated permission request unless scope actually changes.
 
-
 ### 2026-12-07 - M9 offer plan APPROVED; four new-task sensitive scopes pending
 
 Owner replied approved to docs/plans/2026-12-07-offers-promotions.md. Record adoption of the plan scope and explicitly proposed mechanics, alongside the three earlier confirmed policies. Plan approval does not itself grant section 1.7 permission for financial/admin-action changes, private configuration, reviewed constraint/migration application and guarded stock/code/fixture operations. Request those four scopes once as listed in plan section 14; do not repeat a scope after it is explicitly granted unless the boundary changes. No implementation, branch switch, secret/configuration read, dependency, database action, resource, message, push or deployment has started. Actual branch remains feat/commerce-core with planning docs uncommitted; owner next-env changes remain untouched. Create feat/offers-promotions and begin approved work after the separate scopes are authorized.
-
 
 ### 2026-12-07 - Owner selected next task; M9 offer plan drafted, implementation not approved
 
@@ -99,13 +96,11 @@ After ACCEPTED, owner requested continuing to the next task. Reviewed remaining 
 
 Draft: docs/plans/2026-12-07-offers-promotions.md, following the provided template, with exact source inventory, nine proposed private tables (49 to 58), legacy history/receipt compatibility, paid+gift same-SKU aggregation, authoritative filtering before pagination, risks/tests/rollback and new-task sensitive gates. No implementation, branch switch, app/configuration/secret read, package change, DB connection/migration, resource, real message, push or deployment. Existing accepted commerce state and owner next-env edits remain intact. Planning docs are uncommitted on the actual branch and will move to the proposed task branch only after approval. Await APPROVED for this plan, then its explicit new sensitive scopes before affected actions.
 
-
 ### 2026-12-07 - Owner ACCEPTED the local COD commerce batch
 
 Owner replied accepted to the final commerce report. Acceptance covers only docs/plans/2026-12-06-commerce-core.md, its five approved amendments and documented local COD scope: cart/favorites, configured checkout/atomic orders/stock, protected order access/tracking, account orders/addresses/explicit guest claims and guarded admin rules/delivery/fulfilment/COD accounting. Verified results remain 224 units, 107 DB tests, 180 original browser cases, 24 commerce cases, 12 components, build/lint/types/format/contrast/privacy and actual desktop/360px preview. No code or application/data/configuration changed to record acceptance.
 
 Preserve every excluded original requirement and partial milestone status. Actual ordering still needs owner-published merchant policy/legal/COD areas and real catalog/stock through admin. Do not begin another task, milestone, provider integration, production action, push or deployment without a confirmed next task and its applicable approval. The prior preview location/run instructions remain in the report; no new runtime/secret check is needed for this documentation-only acceptance record. Owner next-env changes remain untouched and unstaged.
-
 
 ### 2026-12-07 - Local COD commerce batch verified; owner acceptance pending
 
@@ -119,7 +114,6 @@ Final private scan includes every owned retained preview key set: 57 built and 9
 
 Preview running: https://127.0.0.1:3000 (owned Next backend 3001); owned isolated PostgreSQL retained. Run later with `npm run dev:https` from G:\GoodyVerse; owner uses /sign-in/admin with private authenticator, then Products/Content/Commerce/Delivery/Orders. Owner next-env development imports restored and excluded from commits. Full report: docs/reports/2026-12-06-commerce-core.md. Wait for ACCEPTED or fixes, then a confirmed next task; do not begin another milestone/batch or production work.
 
-
 ### 2026-12-07 - Final suites pass; exact local activation guard corrected and checkout switch enabled
 
 Complete original baseline **180 passed (11.9m)**, final commerce **24 passed (2.1m)** including the extended saved-address purchase, components **12 passed (28.3s)**. Unit 224/20, integration 107/17, build, lint/types/format and both 37/37 theme contrasts pass at the recorded points. Private scan now includes every owner-verified retained preview run's rotated keys, plus current commerce trace directory; zero public/source private-value matches or credential/sensitive commerce traces. Synthetic test-image packaging limitation remains documented.
@@ -128,11 +122,9 @@ Initial activation correctly stopped without writing: BETTER_AUTH_URL is deliber
 
 The guarded actual development activation now exits 0 and changes only CHECKOUT_ENABLED=true in the ignored private local file. Verified actual readiness is false: no published commerce policy/current legal pair/COD delivery area. No merchant values or data were entered. Ordering honestly remains unavailable until the owner publishes actual settings via admin. Actual read-only desktop/360px HTTPS preview, final docs/commit and one batch acceptance report remain. Refresh lint/types/format after the operational helper correction; no repeated unchanged full suite is needed for a CLI-only table-inventory predicate already exercised against actual metadata. Preserve all failed/interrupted artifacts and owner generated imports.
 
-
 ### 2026-12-07 - Complete original baseline passes all 180 cases without source or test changes
 
 The controlled complete baseline exits 0: **180 passed**, all six projects, original two workers, zero retries, no assertion/timeout/security change. All four previously failing Firefox workflows pass unchanged after the owner paused heavy apps; record the environment change and retain the earlier 176/4 (19.8m) and interrupted 110-case evidence. The grouped category fix remains c5dd262. This supports a load contribution to the UI deadlines, not a new code fix or proof that every past failure had one cause. No shopping P2028/503 appears in the successful full run. New commerce suite, components, final scans, actual local activation/preview and report are next under existing approvals; no intermediate acceptance gate.
-
 
 ### 2026-12-07 - Firefox UI deadlines failed under changed machine load; controlled quiet-run verification pending
 
@@ -140,18 +132,15 @@ The restarted full run recorded four Firefox failures: category navigation staye
 
 Read-only process diagnosis found no obsolete task browser/Next process to remove. A separate app consumed 5.59 CPU cores out of 12 during a two-second sample; total utilization was 78 percent. The owner explicitly paused heavy apps when asked. Read-only follow-up measured total CPU 24 percent and the previously heavy process absent. No unrelated app was closed by the agent; no code, test assertion, pool/timeout/retry/security option was changed. That full run completed 176 passed / 4 failed (19.8m), all failures in Firefox, with all WebKit cases passing. Its log/results are retained. One controlled complete 180-case run is now in progress under the verified quieter environment, with identical source/configuration and a separate .local/commerce-a5-quiet-baseline-results directory. If a failure repeats, diagnose it as unresolved instead of retrying unchanged. All prior approvals remain; no checkout activation or acceptance claim.
 
-
 ### 2026-12-07 - Resume after tool interruption; preserve incomplete 110-case evidence
 
 The tool/turn interruption stopped the original full browser run after 110 passing cases and zero recorded failures, without a completed suite summary. It is not a full pass. Test PostgreSQL and preview had stopped; read-only verification returned ECONNREFUSED. Restarted only the existing owner-marked local cluster through the approved setup helper, preserving records/history/applied migrations, then verified ownership/loopback/SCRAM/restricted role and wrong-password denial. No other PostgreSQL instance, reset, file/data deletion, source change or new approval scope. Restarted the entire original 180-case suite with unchanged configuration in .local/commerce-a5-resumed-baseline-results and its separate log; retain the interrupted log/results. No checkout activation until successful complete exits. Grouped-count fix remains committed c5dd262; owner generated imports remain unstaged.
-
 
 ### 2026-12-07 - Amendment 5 implemented; focused original workflows 6/6; complete baseline running
 
 Owner APPROVED Amendment 5. Added the one static tagged Prisma grouped category-count read, output validation and one-pass lookup; /category replaces only its per-category count fan-out. Existing markup/navigation/tokens and individual count service remain. Added three integration regressions for type/empty counts, multiple variants, draft/privacy/activation/future/archive transitions and duplicate/missing/non-array snapshot membership. Default book fixture behavior and every existing assertion remain. First focused integration run caught the new empty category fixture using forbidden null type; corrected it to the existing book type without changing application rules or assertions. Focused catalog suite 19 passed (7.42s), full DB **107 passed / 17 files (51.58s)**, unit **224 passed / 20 files**, build/lint/types/source-format and **37/37 contrast pairs in each preset** pass.
 
 Implemented read-only service probe matches all **1,474** retained category counts with **zero differences**; grouped read plus concurrent transaction succeeds in **44 ms**. All six previously affected original Chromium desktop/mobile editorial CMS, two-variant publishing and authored-layout workflows now pass, zero retries; original tests unchanged. Complete original 180-case baseline is now running in a separate retained artifact directory, with original two workers and all six projects. No blind unchanged retry, fixture cleanup, pool/timeout/security change or migration edit. Private scan: 57 public files, 65 server traces, 419 source files, zero configured-private-value matches/credential traces/sensitive commerce traces; 15 synthetic-image trace groups remain the documented development packaging limitation. No activation or final acceptance yet; checkout remains off pending actual full-suite exits. Earlier failed evidence remains.
-
 
 ### 2026-12-07 - Amendment 4 verified; category-count fan-out independently reproduces shopping failure
 
@@ -259,7 +248,6 @@ Owner replied `approved` to `docs/plans/2026-12-06-commerce-core.md`. This adopt
 
 Ask once for the four separate section 1.7 scopes in plan section 14: exact business/permission/guest-boundary implementation, narrow private configuration/artifact handling, reviewed test/development migration and explicit inventory guest provenance, and actor-owned checkout/stock/address/claim/COD operations. These are pending; no source, schema, environment, service, dependency or branch change has begun. Preserve existing owner next-env diff. Implementation branch remains proposed feat/commerce-core after these approvals.
 
-
 ### 2026-12-06 - Owner requested remaining feature development; commerce-core plan drafted
 
 - Owner asked to start the remaining frontend/backend/database features after receiving the feature inventory. Prepared `docs/plans/2026-12-06-commerce-core.md` using all 15 template sections. This is planning permission, not literal APPROVED for implementation.
@@ -268,13 +256,11 @@ Ask once for the four separate section 1.7 scopes in plan section 14: exact busi
 - All previous M10 code/history/approvals and the owner's unstaged next-env diff are preserved on feat/cart-favorites. Proposed implementation branch is feat/commerce-core after approval. Plan approval and a new separately scoped section 1.7 gate are required; old permissions do not carry to new business/security/DB actions.
 - Online gateway, real messaging/courier, full promotions/profile/returns/marketing and production deployment remain explicit subsequent batches. The broad goal is retained; this first batch does not claim the whole shop launch-ready.
 
-
 ### 2026-12-06 - M10 saved at the exact visual-file approval gate
 
 - Unchanged visual diagnostic: first two Chromium-desktop repetitions hit the existing 240-second timeout. Trace `queryCount` proves global `.product-card img` captured **18** matches instead of nine; the hidden React transport copy was removed and the loop then waited for vanished index 9. The remaining mobile pair was stopped; no assertion/timeout/source was altered. Added this evidence and the exact actual-main image scoping to proposed Amendment 4 alongside the unchanged 32?44px hero bounds.
 - `tests/e2e/storefront-design.spec.ts` remains untouched. Latest source fix is `dcb27d1`; all four strict WebKit customer repetitions and all 30 shopping browser cases pass after it. Latest unit/DB/lint/types/build/format and private-artifact scans pass as recorded below. Full suite has not passed yet; do not mark M10 complete/accepted or enable shopping.
 - No command session is running for further task work. Final next steps require literal APPROVED for Amendment 4 (the owner only said continue): apply its active-main image collection and visible/polled hero measurement in the single additional file, run visual checks then full 180 browsers, finally enable approved local flag and restart/check the real preview. Keep original four scoped permissions and Amendments 1?3; no new policy/dependency/migration. Restore owner dev imports after framework commands; never stage next-env.
-
 
 ### 2026-12-06 - M10 WebKit read lifetime fixed; unchanged visual diagnostic running
 
@@ -284,31 +270,25 @@ Ask once for the four separate section 1.7 scopes in plan section 14: exact busi
 - Amendment 4 remains PROPOSED, not approved: owner said `continue`, which does not satisfy the explicit word gate. A clarified async question is pending. `tests/e2e/storefront-design.spec.ts` is untouched. Independently authorized unchanged visual repetitions are running (Chromium desktop/mobile twice; log `.local/shopping-unchanged-visual-diagnostic.log`, exec session 7762). Do not apply Amendment 4 without literal APPROVED. If the unchanged workflow and a fresh complete suite pass, no extra-file edit is needed; otherwise preserve the approval gate and diagnose.
 - Development shopping flag is still disabled and setup-shopping has not run. The real preview is not restarted. Final full verification, development-mode checks and report submission remain. Owner's `next-env.d.ts` imports were restored to `.next/dev/types/`, unstaged; framework tests may regenerate them again. No push/deploy/live message, merchant fixture or next milestone.
 
-
 ### 2026-12-06 - M10 Amendment 4 proposed; visual bounds retained
 
 Fresh full regression revealed a Chromium-mobile hero measurement returning NaN immediately after streamed navigation. Original 32?44px bounds remain. Propose adding the previously unlisted storefront-design spec only to scope the actual main/hero heading, wait for visibility and poll the existing computed-size lower bound before checking the original upper bound. No changes to this spec pending APPROVED. Earlier parallel failure was initially missed in progress commentary; full run is not green. Publishing fixes pass 14/14; full approved run continues collecting results. Local enablement/report/acceptance remain pending.
-
 
 ### 2026-12-05 - M10 amended publishing checks verified
 
 All 14 affected Chromium-mobile/Firefox-desktop publishing cases pass (2.3m) after the approved semantic scoping and real-image scroll preparation. Strict lint/types/format pass. All original expectations, projects, timeouts and security checks remain. A fresh full 180-case run is in progress; previous failed/interrupted artifacts remain. No local shopping flag or acceptance yet.
 
-
 ### 2026-12-05 - M10 Amendment 3 approved
 
 Owner explicitly approved the target-image scroll preparation. Add it before existing preview/gallery byte-load predicates in the same two specs; no assertion/timeout/browser/security change. The earlier full run was interrupted after reproducing the known failure, with artifacts retained. Run affected regressions, then a fresh complete suite before enablement/report.
-
 
 ### 2026-12-05 - M10 Amendment 3 proposed; image assertions retained
 
 Amendment 2 text scoping resolved hidden-transport matches. Targeted publishing run: 13 passed/1 failed (Firefox editorial lazy image); the unchanged case passed two isolated repeats, then reproduced in the full regression. Trace shows a lazy image with no image request and retained test menus pushing content below the viewport. Propose scrolling the target image into view before the unchanged loaded-byte predicate, only in the same two specs. No scroll or application/media/security change is made pending APPROVED. Full approved regression continues to collect remaining results; local shopping stays disabled. Draft report explicitly remains incomplete.
 
-
 ### 2026-12-05 - M10 Amendment 2 approved
 
 Owner replied `approved` to the concrete two-file regression amendment. Scope exact positive page-text checks to the single actual main region while retaining strict text/visibility, all negative/leak/security checks and all browser projects. Run affected cases and the full suite before local enablement/report. Original four scoped approvals remain valid.
-
 
 ### 2026-12-05 - M10 shopping saved; stop at proposed Amendment 2
 
@@ -317,13 +297,11 @@ Owner replied `approved` to the concrete two-file regression amendment. Scope ex
 - Proposed Amendment 2 in the shopping plan adds only `tests/e2e/admin-cms.spec.ts` and `tests/e2e/admin-publishing.spec.ts` for active-main scoping of exact-text checks. Those files remain unchanged pending explicit APPROVED; original inventory said to leave them unchanged. After approval: affected regressions, full 180 browser cases and final report/preview. No owner acceptance yet.
 - Development shopping flag remains disabled; `scripts/setup-shopping.ts` has not run. Development migrations are already verified; no new migration, merchant content, package, push/deploy or real message. Preserve the owner's unstaged `next-env.d.ts` imports to `.next/dev/types/`. No new milestone is authorized.
 
-
 ### 2026-12-05 - M10 UI and customer hooks under final verification
 
 - Cart/favorites pages, drawer, actual header counts, option controls and limited customer merge/logout hooks are implemented under the original approvals. Local flag remains disabled until final browser checks pass. No merchant content, new package, production target or live message is added.
 - Latest checks: 177 unit tests, 82 real DB tests and 37 contrast pairs in each preset pass; lint/types/build pass. New capacity rollback/live-stock merge tests retain both lists and the inventory ledger.
 - Focused shopping flow initially passed 10/10. Full regression exposed Zod initialization probing eval before client configuration (fixed by configuring the shared schema before construction) and transient duplicate hidden React streaming nodes. Existing publishing/security assertions remain unchanged; hydration-safe background updates and viewer-keyed form/capability state are under verification. Do not claim final browser completion or owner acceptance yet.
-
 
 ### 2026-12-05 - M10 private server foundation verified
 
@@ -350,13 +328,11 @@ Owner replied `approved` to the concrete two-file regression amendment. Scope ex
 - Created `feat/cart-favorites` from accepted handoff `799b96b`, preserving the owner's unstaged `next-env.d.ts` diff. Only plan/memory documentation is saved at this gate. No application code, schema, private configuration, database connection/migration or service mutation has begun.
 - Request the four separate section 1.7 approvals specified in the plan before their affected work. No package, paid resource, real message, push or deployment is included. The accepted M4 core and its original remaining dependencies stay unchanged.
 
-
 ### 2026-12-05 - Owner accepted local customer accounts
 
 - Owner replied `accepted` to the verified customer account report. Acceptance applies only to `docs/plans/2026-12-05-customer-accounts.md`: local registration, verification, sign-in/out, recovery, private inbox and auth landing. Implementation: `3911b65`, `3b681f6`; final report/memory: `ad32afb`.
 - Preserve actual passing evidence: 168 unit, 67 integration, 150 browser and 12 component tests, plus build/lint/types/format and both preset contrast checks. Original M4 remains partial for M11 guest claims and M13 delivery/bot prerequisites; M15 is not completed.
 - Acceptance bookkeeping changes only PROGRESS, DECISIONS, the approved plan and report. Preserve the owner's unstaged `next-env.d.ts` diff. No source/configuration/database change, secret access, push or deployment; wait for the owner to confirm the next task.
-
 
 ### 2026-12-05 - Local customer core verified; awaiting owner acceptance
 
@@ -366,20 +342,17 @@ Owner replied `approved` to the concrete two-file regression amendment. Scope ex
 - Private setup generated independent customer/envelope keys and preserved existing credentials/scaffold URL values. The stopped owned test PostgreSQL helper was restarted without resetting records. No new package/schema/Supabase Auth/RLS/grant/resource, real message, merchant seed, cleanup, push, merge or deployment. Preserve the owner's unstaged `next-env.d.ts` dev imports.
 - Original M4 remains partial: guest-order claiming needs M11; real mail/bot/phone/social setup remains M13. `/account` is an auth landing, not M15. Await scoped `ACCEPTED`, then a confirmed next task before further planning/implementation.
 
-
 ### 2026-12-05 - M4 customer accounts implementation authorized
 
 - Owner approved the customer-accounts plan, then explicitly approved all four section 1.7 actions. Local encrypted email preview and 12-128-character customer passwords adopted. Work on feat/customer-accounts from d40df33; preserve the owner next-env.d.ts change.
 - Backend working step: 168 units / 12 files, 64 integration tests / 8 files, strict types, lint and formatting pass. Separate customer provider/cookie, authoritative session checks, hashed single-use proof transactions, scoped recovery and encrypted preview adapter are implemented. The separate customer forms, account guard and protected inbox are now implemented. Private local setup succeeded without printing values or changing existing credentials. Full browser and component verification is in progress. The stopped owned PostgreSQL helper was restarted without resetting its records.
 - No new dependency, schema, real email/provider, deployment or original milestone completion. Guest-order claim remains dependent on M11; real delivery/bot integration remains M13.
 
-
 ### 2026-12-05 - Owner accepted the charcoal storefront correction
 
 - Owner replied **Accepted** after the final correction report. Mark only the scope of `docs/plans/2026-12-04-charcoal-storefront-correction.md` accepted. Implementation is saved in 6285a01, functional work in 2346aae and the verified handoff in a116c17.
 - Preserve the original milestone table: this sign-off does not accept entire partially covered M2-M9/M14 milestones or authorize a new task. Cart, customer accounts, checkout, payments and other feature-map gaps remain unfinished; actual merchant content remains owner-entered through admin.
 - Acceptance bookkeeping changes documentation only. Retain the verified test results and the owner's unstaged next-env.d.ts change. No application/database/configuration change, push or deployment. Wait for the owner to confirm the next task before planning it.
-
 
 ### 2026-12-05 - Charcoal correction verified; awaiting owner visual review
 
@@ -389,7 +362,6 @@ Owner replied `approved` to the concrete two-file regression amendment. Scope ex
 - Real development preview runs at **https://127.0.0.1:3000**, private owner sign-in at **/sign-in/admin**. Real merchant content remains empty/unseeded and must be entered through admin. Technical image/category/CMS/product fixtures exist only in the owned isolated test environment; records/assets/history are retained. No new dependency, schema change, private environment inspection, paid service, cleanup, push, merge or deployment.
 - All 67 task paths match the approved inventory; private-pattern scan found no matches in task files or 32 public JS/CSS assets. Preserve the owner's next-env.d.ts dev-import diff outside commits. Verified correction saved as **6285a01** on feat/charcoal-storefront-correction (functional step **2346aae**). Original milestones stay partial/unaccepted; wait for ACCEPTED and then a confirmed next task.
 
-
 ### 2026-12-05 - Charcoal correction implemented; final browser regression running
 
 - Central charcoal/Paper & Pine presets, typed selector and gray button roles implemented under the separate approval. Each palette passes 37 contrast pairs; no font/package/schema/security changes.
@@ -397,7 +369,6 @@ Owner replied `approved` to the concrete two-file regression amendment. Scope ex
 - Current build/types/lint/format pass; 161 units / 10 files, 59 integration tests / 7 files and 12 component checks pass. Focused populated form-authored layout run: 2 passed (1.1m). First full run: 131 passed, one new Firefox-mobile fixture navigation failed with NS_BINDING_ABORTED during an immediate full-page goto after publication. The fixture now waits for publication completion and follows Products / Add product UI links; focused verification is running before the final full run. Do not claim completion yet.
 - Reproduced/fixed Firefox minimum grid-track overflow on a long collection title and native search Escape consumption. No check was weakened. Refreshed real development preview at https://127.0.0.1:3000; all five public entry pages read HTTP 200, charcoal, no overflow/console errors. Screenshots use isolated technical form uploads, never development merchant seeding.
 - All 67 current task paths match the approved inventory. Generic private-pattern scan found no matches in changed files or 32 public JS/CSS assets. Keep next-env.d.ts owner change excluded, original milestone statuses unaccepted/partial, and no push/deployment.
-
 
 ### 2026-12-05 - Separate theme approval received
 
