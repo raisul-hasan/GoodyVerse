@@ -222,7 +222,7 @@ Images still use the existing private object store and database metadata; no upl
 
 ## 16. Plan Amendment 1: select the visible product quantity control
 
-**Status: PROPOSED; not approved or applied. Original plan and private testing approvals remain valid within their existing scope.**
+**Status: APPROVED by the owner on 2026-12-08. Exact single-selector implementation and verification in progress. Original private testing approvals remain valid within their existing scope.**
 
 ### Evidence and reason
 
@@ -261,4 +261,4 @@ No original browsing-helper change is proposed. Do not suppress or claim to repa
 - Continue only within the existing private environment/TLS/test-artifact approval and owned isolated database. No new dependency, schema, environment value, service, theme token, auth/permission/business rule, merchant write, message, paid resource, deployment, push or merge.
 - Roll back the one locator using a reviewed revert commit if needed. Preserve all records, original assertions, unrelated M9 work and owner changes. No deletion/reset.
 
-**Approval requested:** APPROVED for this single-file, single-selector amendment and the unchanged full regression with retained diagnostics. No amendment implementation has occurred.
+**Owner decision, 2026-12-08:** APPROVED for this single-file, single-selector amendment and unchanged full regression with retained diagnostics. Only the approved first quantity locator is changed.

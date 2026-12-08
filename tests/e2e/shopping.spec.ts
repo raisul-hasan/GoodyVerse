@@ -32,7 +32,10 @@ test("guest uses published options, persistent favorites, drawer, quantities and
     }),
   ).toHaveAttribute("aria-pressed", "true");
   await page
-    .getByLabel(`Quantity for ${product.input.title}`, { exact: true })
+    .getByRole("spinbutton", {
+      name: `Quantity for ${product.input.title}`,
+      exact: true,
+    })
     .fill("2");
   const add = page.getByRole("button", { name: "Add to cart", exact: true });
   await add.click();

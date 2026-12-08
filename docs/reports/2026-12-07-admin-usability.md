@@ -4,9 +4,9 @@
 
 **Branch:** feat/admin-usability
 
-**Date:** 2026-12-07 (Asia/Dhaka)
+**Date:** Updated 2026-12-08 (Asia/Dhaka)
 
-**Status:** Admin implementation is previewable; full verification is incomplete. Plan Amendment 1 awaits APPROVED. Not owner-accepted.
+**Status:** Admin implementation is previewable; full verification is incomplete. Amendment 1 is approved/applied. A new backend-conflict amendment is proposed; no owner acceptance.
 
 ## 1. What was done (plain language)
 
@@ -48,7 +48,9 @@ Lint and strict type-check exit successfully, including the latest image-search 
 - Second complete run: **187 passed / 5 failed (13.0m)**. Two original shopping tests matched both a visible quantity input and a temporary hidden Next.js streaming copy. One WebKit publishing run reported speculative requests from the two homepage creation links. Two new WebKit image-search checks typed before hydration attached the search handler.
 - Fixed the latter admin causes within the approved files: disabled unnecessary homepage prefetching and reused the existing hydration-readiness pattern to keep image search disabled until interactive.
 - Subsequent focused run: **17 passed / 1 failed (2.9m)**. All 12 new admin usability checks pass. The original book/collection publication journey passes five browser projects; Firefox mobile timed out on a public category link after publication had succeeded. The unchanged original browsing helper with every original retained fixture value then passed six isolated Firefox mobile repetitions. The intermittent timeout is recorded, not claimed fixed; no assertion, timeout or retry was changed.
-- A separate six-attempt quantity diagnostic reproduced exactly one visible input plus an invisible copy under `S:0`; the hidden copy disappeared after four sampled animation frames. The guest cart still had zero lines. The proposed correction belongs in the original shopping spec, which is outside the approved file inventory and remains unchanged pending an amendment.
+- A separate six-attempt quantity diagnostic reproduced exactly one visible input plus an invisible copy under `S:0`; the hidden copy disappeared after four sampled animation frames. The guest cart still had zero lines. Amendment 1 was approved on 2026-12-08 and that exact selector correction is now applied.
+
+After Amendment 1, the six-project shopping run was **5 passed / 1 failed (44.1s)**. Lint, strict types and formatting pass. The hidden-input ambiguity is resolved. Chromium mobile then failed because cart add returned HTTP 503. A direct service-level reproduction ran ten concurrent pairs: **5 of 20 requests returned 503**, each with DriverAdapterError / cause.kind TransactionWriteConflict and no top-level Prisma code. The current helper recognizes only P2034/P2002, so it misses this database-confirmed rollback shape. Backend source and tests remain unchanged pending the additional amendment. This is an actual recovery defect; the failure is not filtered or declared passing.
 
 The latest admin working step is committed without claiming a green full regression or owner acceptance. The final full suite remains required after any approved correction. Private diagnostic logs remain ignored; nothing was deployed.
 
@@ -74,12 +76,12 @@ The owner preview is running from an ignored reviewed-source snapshot of b68a2c0
 - Isolated browser screenshots show technical test records and test-database counts. They are not the merchant's real catalog or trading statistics. No merchant content was entered automatically.
 - Existing result limits and horizontally scrollable data tables remain explicit. No invented pagination or analytics was introduced.
 - The existing Windows WebKit native SameSite reporting limitation remains the previously documented approved exception. This task makes no new security-test exception.
-- Full browser verification is outstanding. Do not infer completion from the passing targeted, checkout or component suites. The original quantity selector is unchanged; the intermittent Firefox public category click is not claimed fixed.
+- Full browser verification is outstanding. Do not infer completion from the passing targeted, checkout or component suites. The approved quantity selector is changed. A newly reproduced cart transaction-conflict defect needs correction; the intermittent Firefox public category click is not claimed fixed.
 - Owner visual acceptance is still required. Data tables retain intentional local horizontal scrolling on narrow screens; the page itself does not overflow. The source snapshot build reports the expected multiple-lockfile warning from using installed parent dependencies; it compiled and type-checked successfully without a configuration change.
 
 ## 7. Proposed next step
 
-Review section 16 (Plan Amendment 1) in the plan and obtain APPROVED before changing the original shopping spec. Then run the complete browser suite and issue the completion report for owner visual acceptance. Deployment preparation remains a separate later approved task. No deployment, push or merge occurred here.
+Review Plan Amendment 2 and obtain APPROVED before changing the backend conflict recognizer or its unit/integration tests. Then run the complete browser suite and issue the completion report for owner visual acceptance. Deployment preparation remains a separate later approved task. No deployment, push or merge occurred here.
 
 ## 8. Docs updated
 
