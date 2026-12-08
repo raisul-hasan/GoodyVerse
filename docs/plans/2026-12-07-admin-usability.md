@@ -220,6 +220,10 @@ This directly improves existing /admin product/catalog/collection/media/inventor
 
 Images still use the existing private object store and database metadata; no upload-size/storage-policy change or cleanup. Charcoal, exact Paper & Pine, centralized fonts/tokens and reduced motion remain. The owner continues all normal merchandising/content entry entirely through the admin UI.
 
+### In-scope editor lifecycle correction found during verification, 2026-12-08
+
+With FC27 confirmed stopped, five of six affected journeys passed unchanged. The retained WebKit desktop trace pinpoints a CMS archive action returning 200, immediate success feedback, and subsequent navigation cancelling its still-finishing response. Within the already-listed content-editor.tsx and existing action-safety scope, track server-action completion separately from URL navigation, keep completion feedback pending until the action transition settles, and queue the new draft URL afterward. Apply result/dialog updates atomically in the action transition so focus can return to an enabled control. Keep all server actions, inputs, confirmations, permissions, versions, timeouts and assertions unchanged. No additional file, API or business rule is introduced. The first transition-only rerun passed 22 of 24 checks; two new-draft checks exposed the keyed editor remount clearing its confirmed saved notice. Carry only the returned draft ID/version in a single per-tab notice handoff, consume it when that exact saved editor mounts, and keep all draft content out of the handoff. No persistent storage or server request state is written. Lint/types/format/build pass; the corrected unchanged six-project run passes 24/24 (7.2m). Full regression is next.
+
 ## 16. Plan Amendment 1: select the visible product quantity control
 
 **Status: APPROVED by the owner on 2026-12-08. Exact single-selector implementation and verification in progress. Original private testing approvals remain valid within their existing scope.**

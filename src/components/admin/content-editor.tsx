@@ -506,6 +506,13 @@ function cmsInputFromState(state: CmsState): CmsSaveInput {
 const subscribeHydration = () => () => {};
 const clientHydrated = () => true;
 const serverHydrated = () => false;
+const cmsDraftSavedMessage =
+  "Content draft saved. The public version is unchanged.";
+// A new draft URL remounts the editor. Carry only its confirmed notice, not content.
+const pendingCmsSaveNotice: { value: { id: string; version: number } | null } =
+  {
+    value: null,
+  };
 export function CmsEditor({
   kind,
   initial,
@@ -529,14 +536,27 @@ export function CmsEditor({
   const [dirty, setDirty] = useState(false);
   const [pending, setPending] = useState(false);
   const [navigating, startNavigation] = useTransition();
+  const [actionPending, startAction] = useTransition();
   const hydrated = useSyncExternalStore(
     subscribeHydration,
     clientHydrated,
     serverHydrated,
   );
-  const busy = pending || navigating || !hydrated;
+  const busy = pending || actionPending || navigating || !hydrated;
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(() => {
+    const notice = pendingCmsSaveNotice.value;
+    return typeof window !== "undefined" &&
+      initial &&
+      notice?.id === initial.id &&
+      notice.version === initial.version
+      ? cmsDraftSavedMessage
+      : "";
+  });
+  useEffect(() => {
+    if (initial?.id === pendingCmsSaveNotice.value?.id)
+      pendingCmsSaveNotice.value = null;
+  }, [initial?.id, initial?.version]);
   const [operation, setOperation] = useState<"publish" | "archive" | null>(
     null,
   );
@@ -544,6 +564,14 @@ export function CmsEditor({
   const [leavePath, setLeavePath] = useState<string | null>(null);
   const trigger = useRef<HTMLElement>(null);
   const imageTrigger = useRef<HTMLButtonElement>(null);
+  const nextNavigation = useRef<string | null>(null);
+  useEffect(() => {
+    if (pending || actionPending || navigating || !nextNavigation.current)
+      return;
+    const path = nextNavigation.current;
+    nextNavigation.current = null;
+    startNavigation(() => router.push(path));
+  }, [pending, actionPending, navigating, router, startNavigation]);
   const title =
     "title" in draft
       ? draft.title
@@ -604,65 +632,77 @@ export function CmsEditor({
     setStatus(state.status);
     setDirty(false);
   }
-  async function save() {
-    setPending(true);
-    setError("");
-    setMessage("");
-    try {
-      const result = await saveCmsAction(draft);
-      if (!result.ok) throw new Error(result.error);
-      apply(result.data);
-      setMessage("Content draft saved. The public version is unchanged.");
-      if (!draft.id) {
-        const id = result.data.id;
-        startNavigation(() =>
-          router.push(
+  function save() {
+    startAction(async () => {
+      setPending(true);
+      setError("");
+      setMessage("");
+      try {
+        const result = await saveCmsAction(draft);
+        if (!result.ok) throw new Error(result.error);
+        if (!draft.id)
+          pendingCmsSaveNotice.value = {
+            id: result.data.id,
+            version: result.data.version,
+          };
+        startAction(() => {
+          apply(result.data);
+          setMessage(cmsDraftSavedMessage);
+        });
+        if (!draft.id) {
+          const id = result.data.id;
+          nextNavigation.current =
             kind === "page"
               ? "/admin/content/pages/" + id
               : kind === "navigation"
                 ? "/admin/content/navigation?edit=" + id
                 : kind === "settings"
                   ? "/admin/settings"
-                  : "/admin/content/homepage?kind=" + kind + "&edit=" + id,
-          ),
+                  : "/admin/content/homepage?kind=" + kind + "&edit=" + id;
+        }
+      } catch (failure) {
+        setError(
+          failure instanceof Error
+            ? failure.message
+            : "Content could not be saved.",
         );
+      } finally {
+        setPending(false);
       }
-    } catch (failure) {
-      setError(
-        failure instanceof Error
-          ? failure.message
-          : "Content could not be saved.",
-      );
-    } finally {
-      setPending(false);
-    }
+    });
   }
-  async function publish() {
+  function publish() {
     if (!draft.id || !operation) return;
-    setPending(true);
-    setError("");
-    try {
-      const result = await publishCmsAction({
-        kind: draft.kind,
-        id: draft.id,
-        version: draft.version,
-        operation,
-      });
-      if (!result.ok) throw new Error(result.error);
-      apply(result.data);
-      setOperation(null);
-      setMessage(
-        operation === "publish" ? "Content published." : "Content archived.",
-      );
-    } catch (failure) {
-      setError(
-        failure instanceof Error
-          ? failure.message
-          : "Publication could not complete.",
-      );
-    } finally {
-      setPending(false);
-    }
+    startAction(async () => {
+      setPending(true);
+      setError("");
+      try {
+        const result = await publishCmsAction({
+          kind: draft.kind,
+          id: draft.id,
+          version: draft.version,
+          operation,
+        });
+        if (!result.ok) throw new Error(result.error);
+        startAction(() => {
+          apply(result.data);
+          setOperation(null);
+          setMessage(
+            operation === "publish"
+              ? "Content published."
+              : "Content archived.",
+          );
+        });
+      } catch (failure) {
+        setError(
+          failure instanceof Error
+            ? failure.message
+            : "Publication could not complete.",
+        );
+      } finally {
+        setPending(false);
+      }
+    });
   }
   return (
     <section className="form-stack admin-cms-editor">
@@ -721,7 +761,7 @@ export function CmsEditor({
           {error}
         </p>
       )}
-      {message && <p role="status">{message}</p>}
+      {message && !pending && !actionPending && <p role="status">{message}</p>}
       <fieldset disabled={busy} className="form-stack">
         <legend className="sr-only">Content draft fields</legend>
         {draft.kind === "navigation" ? (
