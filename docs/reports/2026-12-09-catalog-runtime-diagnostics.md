@@ -4,7 +4,7 @@
 **Branch:** feat/catalog-launch
 **Worktree:** G:/GoodyVerse/.local/catalog-release
 **Date:** 2026-12-09 (Asia/Dhaka)
-**Status:** Owner waived further approval pauses for this repair. Edge environment reader repair passes local unit/integration/build/Deno checks; full browser verification in progress. Initial reference-code commit is 7d5b3e3; subsequent repair commit pending. Not pushed or deployed. Earlier unexplained WebKit failure remains retained.
+**Status:** LOCAL REPAIR VERIFIED. Runtime source commit ad443b3; initial reference-code commit 7d5b3e3. Final component-profile correction and verification documentation follow in the final local commit. Owner waived further approval pauses for this repair. Not pushed or deployed; live confirmation remains owner-operated. Earlier WebKit failure is retained as not reproduced, not claimed fixed.
 
 ## 1. What was done
 
@@ -24,6 +24,7 @@ The error response retains nonce CSP, frame/permissions/content-type protection,
 - tests/unit/deployment.test.ts: missing/mismatched/forbidden/invalid input cases, optional provider identity checks and non-disclosure. The blank-manifest test now explicitly supplies a blank fixture so the owner's completed default manifest does not invalidate that test.
 - tests/unit/request-guards.test.ts: denial before guard dispatch, private response/security headers and no value reflection, normal valid routing and unchanged unknown-exception propagation.
 - tests/e2e/customer-auth.spec.ts: retain passive fixed-category observer events in the original customer journey. All original interactions, assertions, limits and error rejection remain; its source prefix/suffix around the insertion were verified against HEAD.
+- playwright.components.config.ts: explicitly select fake storage and the existing exact loopback origin so the component test server uses the owned test database without external shell flags.
 - docs/CATALOG_DEPLOYMENT.md: reference mapping and owner-only troubleshooting steps.
 - This report, approved plan and PROGRESS/DECISIONS memory.
 
@@ -33,7 +34,7 @@ Amendments 4/5 and the owner's explicit instruction to fix this issue without mo
 
 ## 4. Test results
 
-Completed results:
+Initial reference-code checkpoint results (superseded by the final current results below):
 
 ```text
 Lint: exit 0, zero warnings.
@@ -47,11 +48,37 @@ paper-pine: 37/37 contrast pairs passed.
 Optimized local check build: compiled, TypeScript passed, 45/45 pages generated; exit 0.
 ```
 
-After the runtime-reader repair: complete units **342/342 in 29 files**, lint/types pass, integration **117/117 in 19 files (58.40s)**, optimized local check build/TypeScript/**45 pages** pass. Installed official Deno 2.9.8 synthetic source proof: **5/5**, with no network permission or production inputs. The actual compiled Next middleware also runs in that engine: **3/3**, accepting valid Edge API settings with stale Node app settings, returning `GV-CFG-09-MISSING` for a missing hosted storage origin, and `GV-CFG-22-UNAVAILABLE` for a throwing API reader. All fetches are blocked in that proof and no network permission is granted. Missing/stale Node app values do not mask missing hosted keys or provider identity conflicts. The original full browser suite with preserved assertions and added safe observers is running; remaining suite results are pending. New evidence uses .local/catalog-runtime-repair-* logs; ignored source and compiled Deno proof scripts remain local.
+After the runtime-reader repair: complete units **342/342 in 29 files**, lint/types pass, integration **117/117 in 19 files (58.40s)**, optimized local check build/TypeScript/**45 pages** pass. Installed official Deno 2.9.8 synthetic source proof: **5/5**, with no network permission or production inputs. The actual compiled Next middleware also runs in that engine: **3/3**, accepting valid Edge API settings with stale Node app settings, returning `GV-CFG-09-MISSING` for a missing hosted storage origin, and `GV-CFG-22-UNAVAILABLE` for a throwing API reader. All fetches are blocked in that proof and no network permission is granted. Missing/stale Node app values do not mask missing hosted keys or provider identity conflicts. The final original and remaining browser results are recorded below. New evidence uses .local/catalog-runtime-repair-* logs; ignored source and compiled Deno proof scripts remain local.
 
-Original browser run: **191 passed, 1 failed (7.2m)**. The unchanged customer-auth.spec.ts:61 customer registration/verification/login/reset/sign-out journey failed only on WebKit desktop at its final no-browser-errors assertion (line 228). Captured entry: `Unexpected browser error (access control; other route).` The original test intentionally keeps token-bearing error payloads/URLs private, so the failing request is not identified. Failure evidence: .local/catalog-runtime-original-e2e.log and its new .local/catalog-runtime-original-results output directory. No assertion, browser, retry, timeout, security header or application source has been changed to suppress this failure. The test is not claimed passing.
+Final current results:
 
-The sequential verification command stopped on that failure. Commerce/component suites and the signed catalog build/browser suite have **not run for this change**. Do not substitute earlier preparation results.
+```text
+Lint: exit 0; zero warnings.
+Type-check: exit 0; both optimized builds also pass TypeScript.
+Format: All matched files use Prettier code style! (exit 0).
+Unit: Test Files 29 passed (29); Tests 342 passed (342).
+Integration: Test Files 19 passed (19); Tests 117 passed (117); 58.40s.
+Original browser suite: 192 passed (9.7m).
+Commerce browser suite: 24 passed (2.6m).
+Component browser suite: 12 passed (33.9s).
+Signed-upload catalog suite: 24 passed (1.6m).
+Both optimized local builds: exit 0; 45/45 pages generated in each.
+charcoal: 37/37 contrast pairs passed.
+paper-pine: 37/37 contrast pairs passed.
+Installed Deno source proof: 5/5 passed; no network.
+Compiled Next middleware on Deno: 4/4 passed; no network.
+Private-value scan: 479 tracked files, 3018 generated files; 0 matches.
+Trace scan: 136 manifests; 0 private local/env/test file references.
+Canonical migration hashes: 7 verified; no database/network operation.
+```
+
+The extended compiled Deno proof additionally verifies the real middleware's canonical guard destination and body-bound HMAC signature using the Edge API key, then resolves Next's relative redirect header to the exact approved origin/admin sign-in path. Initial extended proof harness attempts needed a module-import correction, Fetch-compatible Request normalization and relative redirect handling; no product source was changed for those harness expectations. Final proof is .local/catalog-runtime-compiled-deno-proof-v4.cjs. No network permission or production input was used.
+
+Original passing verification is the real original suite with safe passive diagnostics added, not a mirror substituted for its result. All original assertions and limits remain. It produced no pageerror recurrence; the earlier 191/1 result remains retained and its exact prior cause is still unproven. The signed suite exercises actual 10 MB uploads, private drafts, publication, image visibility, revisions and archive in both themes across desktop/mobile Chromium/Firefox/WebKit.
+
+Initial original browser run: **191 passed, 1 failed (7.2m)**. The unchanged customer-auth.spec.ts:61 customer registration/verification/login/reset/sign-out journey failed only on WebKit desktop at its final no-browser-errors assertion (line 228). Captured entry: `Unexpected browser error (access control; other route).` The original test intentionally keeps token-bearing error payloads/URLs private, so the failing request is not identified. Failure evidence: .local/catalog-runtime-original-e2e.log and its new .local/catalog-runtime-original-results output directory. No assertion, browser, retry, timeout, security header or application source has been changed to suppress this failure. The test is not claimed passing.
+
+That initial sequential verification command stopped on the failure. After the owner's execution override and the runtime repair, the fresh original/commerce/components/signed catalog runs all pass as recorded in the final current results above. These are new results for this repair, not earlier preparation results.
 
 Approved Amendment 5 observation:
 
@@ -68,14 +95,15 @@ Retained failed attempts and their diagnosis:
 - First integration: 115 passed, 2 failed in the unchanged media-upload-intent cleanup tests. Read-only owned-database inspection found 32 pending eligible fixtures older than an hour. Those old records consume the service's bounded five-object batch; the two tests assume their own new expired fixture is the only eligible one. Preserved the entire stopped cluster with its local input copy at .local/test-postgres-retained-runtime-20261209-dba75dc1; no history was deleted. Fresh owned 55433 cluster runs the original assertions/limits and passes 117/117. Failure evidence: .local/catalog-runtime-integration.log; passing evidence: .local/catalog-runtime-integration-fresh.log.
 - First formatting check: filesystem EPERM while enumerating an owned ignored PostgreSQL directory. The exact unchanged command passes with the required filesystem access; no ignore/rule change. Logs: .local/catalog-runtime-format.log and .local/catalog-runtime-format-elevated.log.
 - First local build: Next worker rejected --env-file inherited from the diagnostic build invocation in NODE_OPTIONS. Reran the normal Next build with its standard local environment loading, without an application or security change; compilation, types and 45 pages pass. Logs: .local/catalog-runtime-build-check.log and .local/catalog-runtime-build-check-pass2.log.
+- First current component command: server startup timed out with an invalid ordinary runtime URL, before any cases ran. Its profile omitted TEST_STORAGE_MODE=fake and the exact loopback public origin; previous successful commands supplied them externally. Added those two explicit local fixture settings without changing guards/assertions/timeouts; all 12 cases pass. Failed log: .local/catalog-runtime-repair-components.log; passing log: .local/catalog-runtime-repair-components-pass2.log.
 
 ## 5. How you can check it by hand
 
-After local verification is complete and you review the diagnostic commit, you alone may publish it:
+The local repair is verified. You alone publish it:
 
-1. In G:/GoodyVerse/.local/catalog-release, inspect git status and the reviewed branch/commit. The agent has not pushed or deployed this change.
-2. Push only the reviewed feat/catalog-launch branch if you intend its Netlify production auto-deploy to run. Confirm the resulting deployment includes this diagnostic commit, not the previous successful build.
-3. Open https://goodyverse.netlify.app directly. If the existing mismatch persists, expect a short unavailable message with a reference such as GV-CFG-07-MISMATCH and HTTP 503. Copy only that reference, or its X-Goody-Verse-Config-Error header, back to the developer. The Next.js Middleware Handler log should show the same reference.
+1. Open PowerShell and run Set-Location G:\GoodyVerse\.local\catalog-release. The agent has not pushed or deployed this change.
+2. Run git push origin feat/catalog-launch when you intend the configured Netlify production auto-deploy to run. Confirm the resulting deployment includes runtime repair ad443b3 and the final follow-up commit. If auto-deploy does not start, deploy the latest branch commit. Do not retry a saved old deployment snapshot.
+3. Open https://goodyverse.netlify.app directly. The repaired reader should use the existing hosted application settings. If an additional mismatch persists, expect a short unavailable message with a fixed reference and HTTP 503. Copy only that reference or its X-Goody-Verse-Config-Error header back to the developer. The Next.js Middleware Handler log should show the same reference. No new dashboard keys or production migrations/bootstrap are required by this code change.
 4. Use the reference table in CATALOG_DEPLOYMENT.md to identify the first failing comparison. Do not edit reserved provider SITE_ID/URL or remove validation to bypass the rejection.
 5. If the site loads, report that result; do not corrupt a production setting to manufacture a failure. Test /admin sign-in, 2FA, real product upload and deliberate publication only under the existing manual hosting checklist.
 
@@ -87,7 +115,7 @@ No production credentials or .local/catalog-production.env were read. No app acc
 
 ## 7. Proposed next step
 
-Continue the current deployment repair under the owner's explicit waiver of further approval pauses, with every security/test assertion intact. Finish the original and remaining suites, retain and diagnose any failures, and report actual results. The original customer journey now carries the passive safe observers directly, so its verification is not replaced by a mirror. After local verification, the owner redeploys the reviewed runtime repair and checks the canonical URL; any remaining fixed reference identifies the next actual hosted discrepancy. No full-milestone acceptance or hosted verification is inferred.
+Owner pushes/redeploys the verified local repair and checks the canonical URL and admin sign-in/upload/publication flow. Any remaining fixed reference identifies the next actual hosted discrepancy. No further implementation approval pause is required for this repair under the owner's override; the existing owner-only deployment boundary remains. No full-milestone acceptance or hosted verification is inferred.
 
 ## 8. Docs updated
 
@@ -97,6 +125,6 @@ Continue the current deployment repair under the owner's explicit waiver of furt
 
 ## Admin/publishing/branding verification
 
-No editor, publication, storage, permissions, 2FA or branding behavior was changed. Invalid hosted configuration still denies the request before application data; original permission-negative/guard checks remain. Both palettes pass their unchanged contrast checks. Original browser coverage includes desktop and 360px projects in Chromium/Firefox/WebKit, but its full result is 191/1 as recorded above. Broader suites remain pending. No real merchant content was entered and no manual SQL/CSV content workflow was introduced.
+No editor, publication, storage, permissions, 2FA or branding behavior was changed. Invalid hosted configuration still denies the request before application data; original permission-negative/guard checks remain. Both palettes pass their unchanged contrast checks. Final original and catalog browser results pass desktop and 360px projects in Chromium/Firefox/WebKit; signed image publication and guest visibility are exercised in both presets. No real merchant content was entered and no manual SQL/CSV content workflow was introduced.
 
-Final owner acceptance is not requested while required verification remains failed/incomplete.
+Local verification is complete. Owner live deployment/check and original milestone sign-offs remain separate; no acceptance is inferred from the instruction to proceed without approval pauses.

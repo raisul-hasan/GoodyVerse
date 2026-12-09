@@ -14,6 +14,8 @@ export default defineConfig({
     env: {
       APP_ENV: "local",
       APP_BUILD_TARGET: "components",
+      TEST_STORAGE_MODE: "fake",
+      NEXT_PUBLIC_BASE_URL: baseURL,
       NEXT_TELEMETRY_DISABLED: "1",
     },
   },
