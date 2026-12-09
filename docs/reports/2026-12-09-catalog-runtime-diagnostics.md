@@ -1,5 +1,36 @@
 # Report: Hosted middleware environment repair and safe references
 
+**Latest live outcome, 2026-12-09:** Owner screenshot proves d5fe7dc is Live in Production but still displays GV-CFG-07-MISMATCH. The previous local proofs did not resolve the actual hosted mismatch. Current follow-up source 9efc59f adds fixed structural Diagnostic codes for the rejected URL without exposing any values or relaxing any acceptance rule. This is diagnostic delivery, not a claim that the live site is repaired. Owner publication and the new Diagnostic code remain required. The earlier verified local repair record below is retained history.
+
+Current diagnostic verification: LOCAL DIAGNOSTIC VERIFIED; LIVE MISMATCH UNRESOLVED.
+
+```text
+Lint: exit 0, zero warnings.
+Format: All matched files use Prettier code style! (exit 0).
+Unit: Test Files 29 passed (29); Tests 370 passed (370); 6.78s.
+Fresh integration: Test Files 19 passed (19); Tests 117 passed (117); 100.33s.
+Both optimized builds: compiled, TypeScript passed, 45/45 pages each; exit 0.
+Actual compiled Next middleware on installed Deno: 16/16 passed; no network.
+Original browser suite: 192 passed (11.4m).
+Commerce browser suite: 24 passed (2.7m).
+Component browser suite: 12 passed (40.6s).
+Signed-upload catalog suite: 24 passed (1.7m).
+Final private-value scan: 479 tracked + 3018 generated files; 0 matches.
+Trace scan: 136 manifests; 0 private local/env/test references.
+```
+
+All four browser commands exited 0 with the original assertions, projects, workers, retries and timeouts. Generated route imports were restored to exact committed bytes after the compilers finished. No hosted outcome or original milestone acceptance is inferred. The final scan follows the signed suite's last local key generation; no production/operator file was read. Signed publication works at desktop and 360px in both presets across Chromium/Firefox/WebKit using owned local fixtures only.
+
+Evidence: .local/catalog-url-detail-* artifacts. The new fifteen classifier cases and four real proxy cases retain rejection, reference, no-store/security protection and non-disclosure even for synthetic credentials/paths/queries. Existing wrong-site, missing-context, HMAC, role and 2FA checks are unchanged. Only the expected fixed diagnostic suffix/header is added to the existing exact URL-error response assertion; no original negative assertion is removed. The original log contains the same fixed reference only; no value-bearing logging is added. Both configured application URLs must still exactly match HTTPS. No production operator file or account state is accessed.
+
+Retained local attempts: the first integration run was 115/117 (63.88s), failing the same two bounded cleanup-fixture cases on retained state; in-memory ownership/loopback/data-directory verification observed two older pending/failed intents, without claiming that state subset was the entire cleanup queue. All old data and a private local-input copy are retained at .local/test-postgres-retained-url-detail-20261209-zditwws5.djq under approved Amendment 3. Fresh cluster setup verifies ownership/SCRAM/restricted roles, applies the seven existing migrations, and the unchanged integration suite passes. The outer setup orchestrator did not return after setup completion; stopped only its exact task-identified process and ran verification separately, leaving the database/server and unrelated processes untouched. The first optimized build caught a missing Record annotation in the new test fixture getter; corrected that annotation and both builds pass, with final 370-unit rerun. Automatic approval review rejected an attempted direct marker print before execution because it could disclose private data; used a separately reviewed in-memory ownership check printing only booleans/counts, with no disclosure or bypass. These are retained attempts, not hidden passing results.
+
+Manual diagnostic handoff: from G:\GoodyVerse\.local\catalog-release, owner runs git push origin feat/catalog-launch, deploys the latest commit (including 9efc59f), opens https://goodyverse.netlify.app and supplies only the displayed `Diagnostic: GV-URL-...` code alongside the existing reference. Leave dashboard variables unchanged for this diagnostic step. No production migration or bootstrap. A live GV-URL-HTTP observation would establish the HTTP category; it is still only a hypothesis before that observation. The agent cannot inspect the protected host through public requests (Netlify 401), and browser control is unavailable. No Netlify account token, account API or access-protection change is authorized or used.
+
+---
+
+**Historical checkpoint report below:** retained local verification of the earlier runtime repairs. Its local success did not resolve the screenshot-confirmed live mismatch; use the current diagnostic outcome and handoff above.
+
 **Plan:** docs/plans/2026-12-08-catalog-launch.md, approved Amendment 4
 **Branch:** feat/catalog-launch
 **Worktree:** G:/GoodyVerse/.local/catalog-release
