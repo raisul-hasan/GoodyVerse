@@ -129,6 +129,8 @@ Netlify's runtime override belongs in its UI/API environment settings, not `netl
 
 ## 6. Push and connect the release branch
 
+The prepared source branch was pushed to GitHub at your explicit request on 2026-12-09. It is visible at https://github.com/raisul-hasan/GoodyVerse/tree/feat/catalog-launch. The commands below still apply after you enter and review your real public production target values; push that configuration update before connecting Netlify. GitHub check results must still be reviewed.
+
 After reviewing the prepared commit, commit only your public manifest changes and push the release branch yourself:
 
 ```powershell
