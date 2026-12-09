@@ -45,15 +45,8 @@ export function readProxyEnvironment(): {
       if (!site.url)
         throw new HostedCatalogConfigurationError("GV-CFG-07-MISSING");
       snapshot.SITE_ID = site.id;
-      // Netlify may report its main site metadata with HTTP despite HTTPS serving.
-      // Interpret only the plain provider root form; the strict validator still
-      // binds the resulting HTTPS origin and site UUID to the reviewed target.
-      snapshot.URL =
-        /^http:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.netlify\.app\/?$/.test(
-          site.url,
-        )
-          ? "https:" + site.url.slice("http:".length)
-          : site.url;
+      // Shared validation treats the raw URL consistently in Edge and Node.
+      snapshot.URL = site.url;
     } else {
       // These reserved variables are the documented metadata API in Node functions.
       snapshot.SITE_ID = process.env.SITE_ID;

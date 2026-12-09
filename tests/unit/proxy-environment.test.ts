@@ -30,14 +30,16 @@ describe("explicit proxy runtime environment", () => {
     vi.stubEnv("URL", undefined);
   }
   it.each(["", "/"])(
-    "interprets only the trusted plain HTTP provider root as HTTPS (%s)",
+    "validates trusted plain HTTP provider metadata without changing HTTPS app URLs (%s)",
     (suffix) => {
       hosted(catalogFixtureEnvironment(), {
         id: catalogFixtureTarget.siteId,
         url: catalogFixtureTarget.appOrigin.replace("https:", "http:") + suffix,
       });
       const snapshot = readProxyEnvironment();
-      expect(snapshot.values.URL).toBe(catalogFixtureTarget.appOrigin + suffix);
+      expect(snapshot.values.URL).toBe(
+        catalogFixtureTarget.appOrigin.replace("https:", "http:") + suffix,
+      );
       expect(snapshot.values.BETTER_AUTH_URL).toBe(
         catalogFixtureTarget.appOrigin,
       );
@@ -115,12 +117,12 @@ describe("explicit proxy runtime environment", () => {
     for (const [name, value] of Object.entries(catalogFixtureEnvironment()))
       vi.stubEnv(name, value);
     vi.stubEnv("URL", url);
-    expect(() =>
+    expect(
       validateHostedEnvironment(
         readProxyEnvironment().values,
         catalogFixtureTarget,
       ),
-    ).toThrow(expect.objectContaining({ reference: "GV-CFG-07-MISMATCH" }));
+    ).toEqual(catalogFixtureTarget);
   });
   it("uses only the allowlisted local Node inputs when the host API is absent", () => {
     vi.stubGlobal("Netlify", undefined);

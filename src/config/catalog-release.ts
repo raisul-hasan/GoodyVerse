@@ -160,8 +160,15 @@ export function validateHostedEnvironment(
   for (const name of Object.keys(expected) as (keyof typeof expected)[]) {
     const value = input[name];
     if ((name === "SITE_ID" || name === "URL") && value === undefined) continue;
-    // Provider APIs may serialize the same approved origin with its root slash.
-    if (name === "URL" && value === target.appOrigin + "/") continue;
+    // Provider URL is identity metadata, not an application request destination.
+    // Netlify reports HTTP in both Edge context and Node; bind the exact host/root.
+    if (
+      name === "URL" &&
+      (value === target.appOrigin + "/" ||
+        value === target.appOrigin.replace(/^https:/, "http:") ||
+        value === target.appOrigin.replace(/^https:/, "http:") + "/")
+    )
+      continue;
     if (value !== expected[name])
       throw new HostedCatalogConfigurationError(
         `${hostedConfigurationReferences[name]}-${value === undefined || value === "" ? "MISSING" : "MISMATCH"}`,

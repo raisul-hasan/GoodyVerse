@@ -25,10 +25,88 @@ import {
   verifyGuardBody,
 } from "../../src/server/http/guard-protocol";
 import { POST } from "../../src/app/api/internal/request-guard/route";
+import {
+  getEnvironment,
+  getAuthConfiguration,
+} from "../../src/server/config/env";
+import {
+  hostedDeployment,
+  productionDatabaseUrl,
+} from "../../src/server/config/deployment";
+import { evaluateRequestGuards } from "../../src/server/http/request-guards";
 vi.mock("../../src/server/http/request-guards", () => ({
   evaluateRequestGuards: vi.fn(async () => ({ kind: "allow" })),
 }));
 describe("authenticated bounded Node guard bridge", () => {
+  it("completes navigation through the real signed Node POST with HTTP metadata in both runtimes and HTTPS destinations", async () => {
+    useHostedFixture();
+    const key = randomBytes(32).toString("base64");
+    const input: Record<string, string | undefined> = {
+      ...catalogFixtureEnvironment(),
+      HOST_REQUEST_GUARD_KEY: key,
+    };
+    for (const name of [
+      "BETTER_AUTH_SECRET",
+      "ADMIN_2FA_ENCRYPTION_KEY",
+      "RECOVERY_CODE_PEPPER",
+      "RATE_LIMIT_PEPPER",
+    ])
+      input[name] = randomBytes(32).toString("base64");
+    input.URL = catalogFixtureTarget.appOrigin.replace("https:", "http:");
+    for (const [name, value] of Object.entries(input)) vi.stubEnv(name, value);
+    vi.stubGlobal("Netlify", {
+      context: { site: { id: catalogFixtureTarget.siteId, url: input.URL } },
+      env: { get: (name: string) => input[name] },
+    });
+    const fetcher = vi.fn<typeof fetch>(async (url, init) => {
+      expect(String(url)).toBe(
+        catalogFixtureTarget.appOrigin + "/api/internal/request-guard",
+      );
+      return POST(new Request(url, init));
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    for (const path of [
+      "/shop",
+      "/category",
+      "/collections",
+      "/product/fixture",
+      "/admin",
+    ]) {
+      vi.mocked(evaluateRequestGuards).mockImplementationOnce(
+        async (request) => {
+          expect(request.pathname).toBe(path);
+          expect(getEnvironment().APP_ENV).toBe("production");
+          expect(getAuthConfiguration().BETTER_AUTH_URL).toBe(
+            catalogFixtureTarget.appOrigin,
+          );
+          expect(hostedDeployment()).toEqual(catalogFixtureTarget);
+          expect(
+            productionDatabaseUrl(
+              `postgresql://goody_verse_runtime.${catalogFixtureTarget.supabaseProjectId}:synthetic-fixture@${catalogFixtureTarget.poolerHost}:6543/postgres`,
+            ).hostname,
+          ).toBe(catalogFixtureTarget.poolerHost);
+          return path === "/admin"
+            ? { kind: "redirect", location: "/sign-in/admin" }
+            : { kind: "allow" };
+        },
+      );
+      const response = await proxy(
+        new NextRequest(catalogFixtureTarget.appOrigin + path),
+      );
+      expect(response.status).toBe(path === "/admin" ? 307 : 200);
+      if (path === "/admin")
+        expect(response.headers.get("location")).toBe(
+          catalogFixtureTarget.appOrigin + "/sign-in/admin",
+        );
+      expect(response.headers.get("x-goody-verse-config-error")).toBeNull();
+    }
+    expect(fetcher).toHaveBeenCalledTimes(5);
+    expect(log).not.toHaveBeenCalled();
+    expect(getAuthConfiguration().BETTER_AUTH_URL.startsWith("https://")).toBe(
+      true,
+    );
+  });
   function useHostedFixture() {
     for (const [name, value] of Object.entries(catalogFixtureEnvironment()))
       vi.stubEnv(name, value);

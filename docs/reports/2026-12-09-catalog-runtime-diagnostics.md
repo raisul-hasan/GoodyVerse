@@ -1,5 +1,30 @@
 # Report: Hosted middleware environment repair and safe references
 
+## Current correction: one metadata policy for Edge and Node
+
+The owner reports the homepage loads after 3b528cc, while navigation still fails. The previous correction was incomplete: it transformed Edge metadata only, leaving direct Node production config/auth/deployment/database/storage/preflight callers on the old comparison. The shared validator now accepts only the exact reviewed provider root with HTTP or HTTPS and an optional root slash. This field is metadata, never a request destination. The Edge reader retains raw trusted context; its duplicate scheme conversion is removed. Pinned site UUID/hostname and all configured application/auth/Supabase HTTPS URLs remain enforced. Wrong hosts/sites, credentials, explicit ports, paths, query/fragment, whitespace and alternate spelling stay denied. No auth/role/cookie/origin/HMAC protection changes, dependency, schema or new variable.
+
+Regression: the actual proxy sends an HTTPS signed request into the real Node POST handler with HTTP provider metadata in both contexts. Its decision fixture executes actual getEnvironment, getAuthConfiguration, hostedDeployment and restricted productionDatabaseUrl parsing on /shop, /category, /collections, /product/fixture and /admin. HMAC verification is real; no database connection or external service is used. Admin redirect remains the canonical HTTPS sign-in URL. Shared preflight also accepts both supported HTTP metadata root strings. Unsafe metadata and HTTP application/auth URL denials retain their original assertions. This tests the backend boundary missed by the earlier Edge-only proof; page content/permissions remain covered by the existing unchanged integration/UI baseline, not inferred from a mocked publication lookup.
+
+```text
+Unit: Test Files 29 passed (29); Tests 387 passed (387); 3.03s.
+Integration: Test Files 19 passed (19); Tests 117 passed (117); 75.40s.
+Lint: exit 0, zero warnings.
+Format: All matched files use Prettier code style! (exit 0).
+Both optimized builds: compiled, TypeScript passed, 45/45 pages each; exit 0.
+Compiled Edge middleware on installed Deno: 16/16 passed offline.
+Private scan: 479 tracked + 3016 generated files; 0 active private values.
+Trace scan: 136 manifests; 0 private local/env/test references.
+```
+
+Evidence: .local/catalog-shared-metadata-* artifacts; no new local test failure or database reset. Generated route imports restored to exact committed bytes. Existing pg deprecation warnings remain in the integration log. Prior local UI baseline 252/252 at c3a8b33/9efc59f is prior evidence, not a fresh current browser result. No browser or test setting is changed/suppressed; current regression directly exercises the affected hosted/backend boundary. Changed source is catalog-release.ts and proxy-environment.ts, with three unit specs plus existing guide/plan/memory/report. No production operator inputs, account/API/resource changes, source push or deployment.
+
+Owner check: push latest feat/catalog-launch from G:\GoodyVerse\.local\catalog-release, let Netlify deploy that commit, then open https://goodyverse.netlify.app and navigate Shop, Categories, Collections, a published product and /admin. Keep all current HTTPS environment values unchanged. Live success remains owner-verified; no approval pause or milestone acceptance is inferred.
+
+---
+
+## Previous Edge-only correction (retained history)
+
 ## Current correction: confirmed HTTP provider metadata
 
 The owner supplied `GV-URL-HTTP` from the published diagnostic. The Edge reader now interprets only a literal plain HTTP root on a lowercase valid netlify.app hostname, with optional root slash, as HTTPS before the existing strict validator binds the exact reviewed origin and site UUID. The validator itself is unchanged. This repairs the confirmed metadata mismatch; it does not change application transport. Wrong hosts/sites, missing context, credentials, explicit ports including :80, paths, queries, fragments, whitespace and alternate spellings remain rejected. Configured public/auth URLs, signed guard requests, CSP, sessions/cookies and origin protections remain HTTPS. Reserved Node metadata checks stay unchanged, including raw HTTP rejection. No variable changes, dependencies, migrations, production inputs or hosted operations.

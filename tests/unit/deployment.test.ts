@@ -28,7 +28,11 @@ describe("strict hosted catalog boundaries", () => {
       "GV-URL-CREDENTIALS",
     ],
     ["https://private-unit-marker.netlify.app", "GV-URL-HOST"],
-    [catalogFixtureTarget.appOrigin.replace("https:", "http:"), "GV-URL-HTTP"],
+    [
+      catalogFixtureTarget.appOrigin.replace("https:", "http:") +
+        "/private-unit-marker",
+      "GV-URL-HTTP",
+    ],
     [catalogFixtureTarget.appOrigin.replace("https:", "ftp:"), "GV-URL-SCHEME"],
     [catalogFixtureTarget.appOrigin + ":443/", "GV-URL-PORT"],
     [catalogFixtureTarget.appOrigin + ":8443/", "GV-URL-PORT"],
@@ -138,6 +142,19 @@ describe("strict hosted catalog boundaries", () => {
     expect(checkCatalogRelease(environment, catalogFixtureTarget)).toEqual(
       catalogFixtureTarget,
     );
+    for (const suffix of ["", "/"])
+      expect(
+        checkCatalogRelease(
+          {
+            ...environment,
+            SITE_ID: catalogFixtureTarget.siteId,
+            URL:
+              catalogFixtureTarget.appOrigin.replace("https:", "http:") +
+              suffix,
+          },
+          catalogFixtureTarget,
+        ),
+      ).toEqual(catalogFixtureTarget);
     expect(() =>
       checkCatalogRelease(
         {
@@ -223,7 +240,7 @@ describe("strict hosted catalog boundaries", () => {
         poolerHost: "",
       }),
     ).toThrow("Complete and verify"));
-  it("accepts only the same provider origin's optional root slash and keeps application URLs exact", () => {
+  it("accepts only exact HTTP/HTTPS provider root metadata and keeps application URLs HTTPS", () => {
     expect(
       validateHostedEnvironment(
         {
@@ -233,6 +250,18 @@ describe("strict hosted catalog boundaries", () => {
         catalogFixtureTarget,
       ),
     ).toEqual(catalogFixtureTarget);
+    for (const suffix of ["", "/"])
+      expect(
+        validateHostedEnvironment(
+          {
+            ...catalogFixtureEnvironment(),
+            URL:
+              catalogFixtureTarget.appOrigin.replace("https:", "http:") +
+              suffix,
+          },
+          catalogFixtureTarget,
+        ),
+      ).toEqual(catalogFixtureTarget);
     for (const URL of [
       catalogFixtureTarget.appOrigin + "/path",
       catalogFixtureTarget.appOrigin + "?query=value",
@@ -241,7 +270,11 @@ describe("strict hosted catalog boundaries", () => {
       catalogFixtureTarget.appOrigin + "/%2e",
       catalogFixtureTarget.appOrigin + ".evil.invalid/",
       catalogFixtureTarget.appOrigin + ":443/",
-      catalogFixtureTarget.appOrigin.replace("https:", "http:"),
+      catalogFixtureTarget.appOrigin.replace("https:", "http:") + "/private",
+      catalogFixtureTarget.appOrigin.replace("https:", "http:") + ":80/",
+      catalogFixtureTarget.appOrigin.replace("https:", "http:") +
+        "/?private=synthetic",
+      "http://wrong-site.netlify.app/",
       catalogFixtureTarget.appOrigin.replace(
         "https://",
         "https://user:synthetic@",
@@ -266,6 +299,16 @@ describe("strict hosted catalog boundaries", () => {
           catalogFixtureTarget,
         ),
       ).toThrow(expect.objectContaining({ reference }));
+    for (const name of ["NEXT_PUBLIC_BASE_URL", "BETTER_AUTH_URL"])
+      expect(() =>
+        validateHostedEnvironment(
+          {
+            ...catalogFixtureEnvironment(),
+            [name]: catalogFixtureTarget.appOrigin.replace("https:", "http:"),
+          },
+          catalogFixtureTarget,
+        ),
+      ).toThrow();
   });
   it("accepts a consistent explicitly reviewed target", () =>
     expect(
