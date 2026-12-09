@@ -72,7 +72,10 @@ describe("authenticated bounded Node guard bridge", () => {
           reference,
         );
         expect(body).toBe(
-          `The shop is temporarily unavailable. Reference: ${reference}.`,
+          `The shop is temporarily unavailable. Reference: ${reference}.${name === "URL" ? " Diagnostic: GV-URL-HOST." : ""}`,
+        );
+        expect(response.headers.get("x-goody-verse-config-detail")).toBe(
+          name === "URL" ? "GV-URL-HOST" : null,
         );
         expect(response.headers.get("cache-control")).toBe(
           "private, no-store, max-age=0",
@@ -102,6 +105,53 @@ describe("authenticated bounded Node guard bridge", () => {
           `[catalog-configuration] ${reference}`,
         ]),
       );
+    },
+  );
+  it.each([
+    [catalogFixtureTarget.appOrigin.replace("https:", "http:"), "GV-URL-HTTP"],
+    [
+      "https://private-unit-marker.netlify.app/?secret=synthetic",
+      "GV-URL-HOST",
+    ],
+    [catalogFixtureTarget.appOrigin + "/private-unit-marker", "GV-URL-PATH"],
+    [catalogFixtureTarget.appOrigin + ":443/", "GV-URL-PORT"],
+  ])(
+    "exposes only a fixed detail for rejected trusted Edge URL metadata (%s)",
+    async (url, detail) => {
+      useHostedFixture();
+      const input: Record<string, string | undefined> =
+        catalogFixtureEnvironment();
+      vi.stubGlobal("Netlify", {
+        context: { site: { id: catalogFixtureTarget.siteId, url } },
+        env: { get: (name: string) => input[name] },
+      });
+      const fetcher = vi.fn();
+      vi.stubGlobal("fetch", fetcher);
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      const response = await proxy(
+        new NextRequest(catalogFixtureTarget.appOrigin + "/admin"),
+      );
+      expect(response.status).toBe(503);
+      expect(response.headers.get("x-goody-verse-config-error")).toBe(
+        "GV-CFG-07-MISMATCH",
+      );
+      expect(response.headers.get("x-goody-verse-config-detail")).toBe(detail);
+      expect(await response.text()).toBe(
+        `The shop is temporarily unavailable. Reference: GV-CFG-07-MISMATCH. Diagnostic: ${detail}.`,
+      );
+      expect(response.headers.get("cache-control")).toBe(
+        "private, no-store, max-age=0",
+      );
+      expect(response.headers.get("content-security-policy")).toContain(
+        "default-src 'self'",
+      );
+      expect(
+        JSON.stringify([...response.headers]) + JSON.stringify(log.mock.calls),
+      ).not.toContain("private-unit-marker");
+      expect(log.mock.calls).toEqual([
+        ["[catalog-configuration] GV-CFG-07-MISMATCH"],
+      ]);
+      expect(fetcher).not.toHaveBeenCalled();
     },
   );
   it("preserves normal routing and security for valid hosted configuration", async () => {

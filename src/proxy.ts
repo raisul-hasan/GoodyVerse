@@ -80,12 +80,15 @@ export async function proxy(request: NextRequest) {
     const reference = configurationFailure.reference;
     console.error(`[catalog-configuration] ${reference}`);
     response = new NextResponse(
-      `The shop is temporarily unavailable. Reference: ${reference}.`,
+      `The shop is temporarily unavailable. Reference: ${reference}.${configurationFailure.detail ? ` Diagnostic: ${configurationFailure.detail}.` : ""}`,
       {
         status: 503,
         headers: {
           "Content-Type": "text/plain; charset=utf-8",
           "X-Goody-Verse-Config-Error": reference,
+          ...(configurationFailure.detail
+            ? { "X-Goody-Verse-Config-Detail": configurationFailure.detail }
+            : {}),
         },
       },
     );

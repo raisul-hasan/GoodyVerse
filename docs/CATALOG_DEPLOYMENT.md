@@ -203,6 +203,25 @@ The proxy reads a fixed allowlist of application settings through `Netlify.env.g
 
 The reference identifies the first failed check. `MISSING` means undefined or empty for a required value (or empty for a present provider value); `MISMATCH` means a value does not exactly equal the approved configuration. `FORBIDDEN` means a prohibited input is present, even if empty. `INVALID` means the reviewed target schema or CA encoding is invalid. CA certificate validation by the separate build preflight remains unchanged. Other exceptions, including earlier general environment-schema failures, retain their existing handling.
 
+A rejected provider URL also shows a fixed `Diagnostic` code in the page and `X-Goody-Verse-Config-Detail` header. The existing `GV-CFG-07-MISMATCH` reference and log record stay unchanged. These categories classify the first structural difference; they never print the actual URL or any of its components, and never permit a rejected configuration:
+
+| Diagnostic | Meaning |
+| --- | --- |
+| `GV-URL-TYPE` | Provider metadata is not a string |
+| `GV-URL-MALFORMED` | Metadata cannot be parsed as an absolute URL |
+| `GV-URL-WHITESPACE` | Metadata contains whitespace |
+| `GV-URL-CREDENTIALS` | URL contains user information |
+| `GV-URL-HOST` | Hostname differs from the approved site |
+| `GV-URL-HTTP` | Matching hostname is reported with HTTP |
+| `GV-URL-SCHEME` | Matching hostname uses another non-HTTPS scheme |
+| `GV-URL-PORT` | URL contains an explicit port, including a default port |
+| `GV-URL-PATH` | URL has a non-root path |
+| `GV-URL-QUERY` | URL contains a query delimiter |
+| `GV-URL-FRAGMENT` | URL contains a fragment delimiter |
+| `GV-URL-SERIALIZATION` | Another noncanonical spelling differs from the accepted exact strings |
+
+Copy only the reference and Diagnostic code after deploying the diagnostic commit. In particular, HTTP metadata is a hypothesis until `GV-URL-HTTP` is observed on the hosted instance. Do not change the configured HTTPS public/auth URLs to HTTP. Screenshot-confirmed production commit d5fe7dc still rejected the URL; its local passing tests did not establish the actual hosted metadata value.
+
 | Prefix | Check |
 | --- | --- |
 | `GV-CFG-00` | Public deployment target schema |

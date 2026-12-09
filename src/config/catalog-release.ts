@@ -64,10 +64,55 @@ export const hostedConfigurationReferences = {
 type ConfigurationReference =
   `${(typeof hostedConfigurationReferences)[keyof typeof hostedConfigurationReferences]}-${"MISSING" | "MISMATCH" | "FORBIDDEN" | "INVALID" | "UNAVAILABLE"}`;
 
+const providerUrlDetails = {
+  type: "GV-URL-TYPE",
+  malformed: "GV-URL-MALFORMED",
+  whitespace: "GV-URL-WHITESPACE",
+  credentials: "GV-URL-CREDENTIALS",
+  hostname: "GV-URL-HOST",
+  http: "GV-URL-HTTP",
+  scheme: "GV-URL-SCHEME",
+  port: "GV-URL-PORT",
+  path: "GV-URL-PATH",
+  query: "GV-URL-QUERY",
+  fragment: "GV-URL-FRAGMENT",
+  serialization: "GV-URL-SERIALIZATION",
+} as const;
+type ProviderUrlDetail =
+  (typeof providerUrlDetails)[keyof typeof providerUrlDetails];
+
+/** Classify rejected metadata only; no supplied URL component can leave this function. */
+function providerUrlMismatchDetail(
+  value: unknown,
+  approvedOrigin: string,
+): ProviderUrlDetail {
+  if (typeof value !== "string") return providerUrlDetails.type;
+  if (/\s/.test(value)) return providerUrlDetails.whitespace;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return providerUrlDetails.malformed;
+  }
+  if (url.username || url.password) return providerUrlDetails.credentials;
+  if (url.hostname !== new URL(approvedOrigin).hostname)
+    return providerUrlDetails.hostname;
+  if (url.protocol === "http:") return providerUrlDetails.http;
+  if (url.protocol !== "https:") return providerUrlDetails.scheme;
+  // URL.port drops explicit default ports; classify the raw authority as well.
+  if (url.port || /^https:\/\/[^/?#]*:\d+(?=[/?#]|$)/i.test(value))
+    return providerUrlDetails.port;
+  if (url.pathname !== "/") return providerUrlDetails.path;
+  if (value.includes("?")) return providerUrlDetails.query;
+  if (value.includes("#")) return providerUrlDetails.fragment;
+  return providerUrlDetails.serialization;
+}
+
 export class HostedCatalogConfigurationError extends Error {
   constructor(
     readonly reference: ConfigurationReference,
     message = "Invalid hosted catalog configuration; check the documented variable names and target.",
+    readonly detail?: ProviderUrlDetail,
   ) {
     super(message);
     this.name = "HostedCatalogConfigurationError";
@@ -120,6 +165,10 @@ export function validateHostedEnvironment(
     if (value !== expected[name])
       throw new HostedCatalogConfigurationError(
         `${hostedConfigurationReferences[name]}-${value === undefined || value === "" ? "MISSING" : "MISMATCH"}`,
+        undefined,
+        name === "URL" && value !== undefined && value !== ""
+          ? providerUrlMismatchDetail(value, target.appOrigin)
+          : undefined,
       );
   }
   if (input.TEST_STORAGE_MODE !== undefined)

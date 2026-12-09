@@ -16,6 +16,59 @@ import {
 } from "../helpers/catalog-deployment";
 describe("strict hosted catalog boundaries", () => {
   afterEach(() => vi.unstubAllEnvs());
+  it.each([
+    [42, "GV-URL-TYPE"],
+    ["not-a-url-private-unit-marker", "GV-URL-MALFORMED"],
+    [catalogFixtureTarget.appOrigin + "\n", "GV-URL-WHITESPACE"],
+    [
+      catalogFixtureTarget.appOrigin.replace(
+        "https://",
+        "https://private-unit-marker:synthetic@",
+      ),
+      "GV-URL-CREDENTIALS",
+    ],
+    ["https://private-unit-marker.netlify.app", "GV-URL-HOST"],
+    [catalogFixtureTarget.appOrigin.replace("https:", "http:"), "GV-URL-HTTP"],
+    [catalogFixtureTarget.appOrigin.replace("https:", "ftp:"), "GV-URL-SCHEME"],
+    [catalogFixtureTarget.appOrigin + ":443/", "GV-URL-PORT"],
+    [catalogFixtureTarget.appOrigin + ":8443/", "GV-URL-PORT"],
+    [catalogFixtureTarget.appOrigin + "/private-unit-marker", "GV-URL-PATH"],
+    [
+      catalogFixtureTarget.appOrigin + "/?private-unit-marker=synthetic",
+      "GV-URL-QUERY",
+    ],
+    [catalogFixtureTarget.appOrigin + "/?", "GV-URL-QUERY"],
+    [
+      catalogFixtureTarget.appOrigin + "/#private-unit-marker",
+      "GV-URL-FRAGMENT",
+    ],
+    [catalogFixtureTarget.appOrigin + "/#", "GV-URL-FRAGMENT"],
+    [catalogFixtureTarget.appOrigin + "/%2e", "GV-URL-SERIALIZATION"],
+  ])(
+    "classifies rejected provider URL metadata without returning its value (%s)",
+    (value, detail) => {
+      const input = { ...catalogFixtureEnvironment() };
+      // Simulate malformed provider runtime data without weakening the typed application contract.
+      Reflect.set(input, "URL", value);
+      let caught: unknown;
+      try {
+        validateHostedEnvironment(input, catalogFixtureTarget);
+      } catch (error) {
+        caught = error;
+      }
+      expect(caught).toBeInstanceOf(HostedCatalogConfigurationError);
+      if (!(caught instanceof HostedCatalogConfigurationError))
+        throw Error("Expected fixed rejection.");
+      expect(caught.reference).toBe("GV-CFG-07-MISMATCH");
+      expect(caught.detail).toBe(detail);
+      expect(
+        caught.message + caught.stack + JSON.stringify(caught),
+      ).not.toContain("private-unit-marker");
+      expect(JSON.stringify(caught)).not.toContain(
+        catalogFixtureTarget.appOrigin,
+      );
+    },
+  );
   it("keeps the component development server on its exact loopback test profile and rejects production, remote and wrong database targets", async () => {
     vi.stubEnv("APP_ENV", "local");
     vi.stubEnv("NODE_ENV", "development");
