@@ -4,9 +4,9 @@
 **Branch:** feat/catalog-launch
 **Worktree:** G:/GoodyVerse/.local/catalog-release
 **Date:** 2026-12-09 (Asia/Dhaka)
-**Status:** LOCAL REPAIR VERIFIED. Runtime source commit ad443b3; initial reference-code commit 7d5b3e3. Final component-profile correction and verification documentation follow in the final local commit. Owner waived further approval pauses for this repair. Not pushed or deployed; live confirmation remains owner-operated. Earlier WebKit failure is retained as not reproduced, not claimed fixed.
+**Status:** LOCAL PROVIDER-URL REPAIR VERIFIED. Current source commit 972e134; earlier runtime source ad443b3, component-profile follow-up a0ef20c and initial reference-code commit 7d5b3e3 are retained history. Owner waived further approval pauses for this repair. Current correction is not pushed or deployed; live confirmation remains owner-operated. Earlier WebKit failure is retained as not reproduced, not claimed fixed.
 
-**Provider URL follow-up (current):** Owner subsequently deployed that version and received `GV-CFG-07-MISMATCH`. The correction now requires the authoritative Edge `Netlify.context.site.id/url`, rather than conflating application-env/Node-shim aliases with provider identity. Node metadata checks remain in Node. Only the approved provider origin's equivalent trailing root slash is accepted; configured public/auth strings and all different origins/paths/queries/credentials/ports remain denied. Current follow-up verification: lint, 351 units, 117 integrations (58.10s), both optimized 45-page builds and offline Deno source 5/5 plus actual compiled middleware 11/11 pass. Browser suites are in progress; previous repair results below are historical until replaced by the final follow-up results. No source push, app deployment or production input is performed by the agent.
+**Provider URL follow-up (current):** Owner subsequently deployed the earlier version and received `GV-CFG-07-MISMATCH`. The correction now requires the authoritative Edge `Netlify.context.site.id/url`, rather than conflating application-env/Node-shim aliases with provider identity. Node metadata checks remain in Node. Only the approved provider origin's equivalent trailing root slash is accepted; configured public/auth strings and all different origins/paths/queries/credentials/ports remain denied. Final follow-up verification: lint/types/format, 351 units, 117 integrations (58.10s), all 252 browser checks, both optimized 45-page builds and offline Deno source 5/5 plus actual compiled middleware 11/11 pass. Current exact summaries are below; earlier checkpoint evidence stays explicitly historical. No source push, app deployment or production input is performed by the agent.
 
 ## 1. What was done
 
@@ -60,21 +60,25 @@ Final current results:
 Lint: exit 0; zero warnings.
 Type-check: exit 0; both optimized builds also pass TypeScript.
 Format: All matched files use Prettier code style! (exit 0).
-Unit: Test Files 29 passed (29); Tests 342 passed (342).
-Integration: Test Files 19 passed (19); Tests 117 passed (117); 58.40s.
-Original browser suite: 192 passed (9.7m).
-Commerce browser suite: 24 passed (2.6m).
-Component browser suite: 12 passed (33.9s).
-Signed-upload catalog suite: 24 passed (1.6m).
+Unit: Test Files 29 passed (29); Tests 351 passed (351); 2.97s.
+Integration: Test Files 19 passed (19); Tests 117 passed (117); 58.10s.
+Original browser suite: 192 passed (7.9m).
+Commerce browser suite: 24 passed (2.0m).
+Component browser suite: 12 passed (26.9s).
+Signed-upload catalog suite: 24 passed (1.2m).
 Both optimized local builds: exit 0; 45/45 pages generated in each.
-charcoal: 37/37 contrast pairs passed.
-paper-pine: 37/37 contrast pairs passed.
+charcoal: prior unchanged-palette verification, 37/37 contrast pairs passed.
+paper-pine: prior unchanged-palette verification, 37/37 contrast pairs passed.
 Installed Deno source proof: 5/5 passed; no network.
-Compiled Next middleware on Deno: 4/4 passed; no network.
+Compiled Next middleware on Deno: 11/11 passed; no network.
 Private-value scan: 479 tracked files, 3018 generated files; 0 matches.
 Trace scan: 136 manifests; 0 private local/env/test file references.
-Canonical migration hashes: 7 verified; no database/network operation.
+Canonical migration hashes: 7 previously verified; no schema/migration change.
 ```
+
+Current evidence: .local/catalog-provider-context-* logs, results and private-scan JSON. The compiled proof .local/catalog-provider-context-compiled-proof.cjs exercises unrelated Node/env aliases with correct context, root-slash equivalence, the canonical destination/body-bound HMAC/redirect, missing or wrong trusted context, unsafe provider URLs, configured public-URL slash rejection, missing application key and reader failure. Its Request/fetch/AsyncLocalStorage shims implement the offline harness only; no production input or network permission. Both optimized builds compile and pass TypeScript before generating 45/45 pages. The source proof is .local/catalog-provider-context-source-proof.ts. All current browser results use original assertions, timeouts, workers, retries and projects; no replacement mirror is counted.
+
+The following extended-proof and failure notes retain the earlier repair's evidence:
 
 The extended compiled Deno proof additionally verifies the real middleware's canonical guard destination and body-bound HMAC signature using the Edge API key, then resolves Next's relative redirect header to the exact approved origin/admin sign-in path. Initial extended proof harness attempts needed a module-import correction, Fetch-compatible Request normalization and relative redirect handling; no product source was changed for those harness expectations. Final proof is .local/catalog-runtime-compiled-deno-proof-v4.cjs. No network permission or production input was used.
 
@@ -106,7 +110,7 @@ Retained failed attempts and their diagnosis:
 The local repair is verified. You alone publish it:
 
 1. Open PowerShell and run Set-Location G:\GoodyVerse\.local\catalog-release. The agent has not pushed or deployed this change.
-2. Run git push origin feat/catalog-launch when you intend the configured Netlify production auto-deploy to run. Confirm the resulting deployment includes runtime repair ad443b3 and the final follow-up commit. If auto-deploy does not start, deploy the latest branch commit. Do not retry a saved old deployment snapshot.
+2. Run git push origin feat/catalog-launch when you intend the configured Netlify production auto-deploy to run. Confirm the resulting deployment includes provider-context repair 972e134 and the final verification documentation commit. If auto-deploy does not start, deploy the latest branch commit. Do not retry a saved old deployment snapshot.
 3. Open https://goodyverse.netlify.app directly. The repaired reader should use the existing hosted application settings. If an additional mismatch persists, expect a short unavailable message with a fixed reference and HTTP 503. Copy only that reference or its X-Goody-Verse-Config-Error header back to the developer. The Next.js Middleware Handler log should show the same reference. No new dashboard keys or production migrations/bootstrap are required by this code change.
 4. Use the reference table in CATALOG_DEPLOYMENT.md to identify the first failing comparison. Do not edit reserved provider SITE_ID/URL or remove validation to bypass the rejection.
 5. If the site loads, report that result; do not corrupt a production setting to manufacture a failure. Test /admin sign-in, 2FA, real product upload and deliberate publication only under the existing manual hosting checklist.
