@@ -4,7 +4,7 @@
 **Branch:** feat/catalog-launch
 **Worktree:** G:/GoodyVerse/.local/catalog-release
 **Date:** 2026-12-09 (Asia/Dhaka)
-**Status:** Diagnostic implementation committed as 7d5b3e3; full regression verification paused on an unexplained WebKit error. Not complete, pushed or deployed. Proposed Amendment 5 needs approval before additional observer files are created.
+**Status:** Diagnostic implementation committed as 7d5b3e3; full regression verification paused on an unexplained WebKit error. Approved Amendment 5's passive observers passed without reproducing it. Proposed Amendment 6 awaits approval for one broader full-workload observation. Not complete, pushed or deployed.
 
 ## 1. What was done
 
@@ -45,7 +45,17 @@ Optimized local check build: compiled, TypeScript passed, 45/45 pages generated;
 
 Original browser run: **191 passed, 1 failed (7.2m)**. The unchanged customer-auth.spec.ts:61 customer registration/verification/login/reset/sign-out journey failed only on WebKit desktop at its final no-browser-errors assertion (line 228). Captured entry: `Unexpected browser error (access control; other route).` The original test intentionally keeps token-bearing error payloads/URLs private, so the failing request is not identified. Failure evidence: .local/catalog-runtime-original-e2e.log and its new .local/catalog-runtime-original-results output directory. No assertion, browser, retry, timeout, security header or application source has been changed to suppress this failure. The test is not claimed passing.
 
-The sequential verification command stopped on that failure. Commerce/component suites and the signed catalog build/browser suite have **not run for this change**. Do not substitute earlier preparation results. Proposed Amendment 5 adds only a passive diagnostic mirror to identify the request without logging private values or editing original tests; implementation waits for owner approval.
+The sequential verification command stopped on that failure. Commerce/component suites and the signed catalog build/browser suite have **not run for this change**. Do not substitute earlier preparation results.
+
+Approved Amendment 5 observation:
+
+```text
+Isolated observed WebKit desktop journey: 1 passed (12.4s).
+Observed journey across all six original projects, two workers: 6 passed (24.9s).
+Access-control/pageerror events in both observations: none reproduced.
+```
+
+The passive mirror preserves original source before and after the listener insertion exactly apart from relative import relocation. Proof is retained in .local/catalog-runtime-observer-source-proof.json. Only expected protected-account redirects and credential rejections, plus cancelled same-origin shopping reads, were observed. The cancellations are not proof of the original error's cause, especially because the original classified it as `other route`. Original failure remains unexplained, not fixed or superseded by these passing mirrors. Logs: .local/catalog-runtime-observer-pass2.log and .local/catalog-runtime-observer-concurrent.log. The first harness launch ran no tests due to a relative import error; its log and initial source are retained, and only the harness import paths were corrected before actual observation.
 
 Retained failed attempts and their diagnosis:
 
@@ -71,7 +81,7 @@ No production credentials or .local/catalog-production.env were read. No app acc
 
 ## 7. Proposed next step
 
-Approve the separately proposed passive WebKit observer scope in Amendment 5, identify the access-control request, and resume required verification only when its failure is explained. Any corrective product/auth change outside the diagnostic plan requires a concrete new approved amendment. After successful local verification, the owner publishes the reviewed runtime diagnostic commit manually and returns the hosted safe reference. No code is being represented as launch-ready or fully verified while the original browser suite fails.
+Approve the proposed Amendment 6 for one observed full-workload reproduction with the exact original test inventory and settings, using the passive customer mirror only in that separate diagnostic profile. Identify the access-control request and resume required verification only when the original failure is explained. Any corrective product/auth change requires a concrete new approved amendment. After successful local verification, the owner publishes the reviewed runtime diagnostic commit manually and returns the hosted safe reference. No code is represented as launch-ready or fully verified while the original browser suite remains failed/unexplained.
 
 ## 8. Docs updated
 
