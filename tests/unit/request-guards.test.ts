@@ -145,6 +145,76 @@ describe("authenticated bounded Node guard bridge", () => {
     ).rejects.toBe(unexpected);
     expect(fetcher).not.toHaveBeenCalled();
   });
+  it("uses the Edge application environment for validation, CSP and the authenticated guard bridge", async () => {
+    useHostedFixture();
+    const key = randomBytes(32).toString("base64");
+    const input: Record<string, string | undefined> = {
+      ...catalogFixtureEnvironment(),
+      HOST_REQUEST_GUARD_KEY: key,
+    };
+    vi.stubEnv("APP_ENV", "local");
+    vi.stubEnv("BETTER_AUTH_URL", "https://stale.invalid");
+    vi.stubEnv("HOST_REQUEST_GUARD_KEY", "wrong-node-key");
+    vi.stubGlobal("Netlify", { env: { get: (name: string) => input[name] } });
+    const fetcher = vi.fn<typeof fetch>(async (_url, init) => {
+      expect(
+        await verifyGuardBody(
+          String(init?.body),
+          new Headers(init?.headers),
+          key,
+        ),
+      ).toBe(true);
+      return Response.json({ kind: "allow" });
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const response = await proxy(
+      new NextRequest(catalogFixtureTarget.appOrigin + "/admin"),
+    );
+    expect(response.status).toBe(200);
+    expect(fetcher.mock.calls[0]?.[0]).toEqual(
+      new URL("/api/internal/request-guard", catalogFixtureTarget.appOrigin),
+    );
+    expect(response.headers.get("content-security-policy")).toContain(
+      input.SUPABASE_URL +
+        "/storage/v1/object/upload/sign/goody-verse-quarantine/",
+    );
+    expect(response.headers.get("content-security-policy")).not.toContain(
+      "stale.invalid",
+    );
+  });
+  it("denies missing Edge APP_ENV and API failures before application routing", async () => {
+    useHostedFixture();
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const input: Record<string, string | undefined> = {
+      ...catalogFixtureEnvironment(),
+      APP_ENV: undefined,
+    };
+    vi.stubGlobal("Netlify", { env: { get: (name: string) => input[name] } });
+    const missing = await proxy(
+      new NextRequest(catalogFixtureTarget.appOrigin),
+    );
+    expect(missing.status).toBe(503);
+    expect(missing.headers.get("x-goody-verse-config-error")).toBe(
+      "GV-CFG-01-MISSING",
+    );
+    vi.stubGlobal("Netlify", {
+      env: {
+        get: () => {
+          throw Error("private-unit-marker");
+        },
+      },
+    });
+    const broken = await proxy(new NextRequest(catalogFixtureTarget.appOrigin));
+    expect(broken.status).toBe(503);
+    expect(broken.headers.get("x-goody-verse-config-error")).toBe(
+      "GV-CFG-22-UNAVAILABLE",
+    );
+    expect(await broken.text()).not.toContain("private-unit-marker");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("private-unit-marker");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it("forwards the same fresh security nonce and policy to a rendered not-found page", async () => {
     vi.stubEnv("APP_ENV", "local");
     vi.stubEnv("NODE_ENV", "production");

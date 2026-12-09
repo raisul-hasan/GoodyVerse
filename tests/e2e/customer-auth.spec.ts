@@ -65,6 +65,86 @@ test("customer registers, verifies, signs in, resets password and signs out thro
   test.setTimeout(90_000);
   const input = customer();
   const errors: string[] = [];
+  // Passive observer: fixed categories only. No raw errors, URLs, tokens or payloads.
+  const routeCodes: Readonly<Record<string, string>> = {
+    "/": "home",
+    "/account": "account",
+    "/sign-in": "sign-in",
+    "/sign-in/verify-email": "verify-email-page",
+    "/sign-in/reset-password": "reset-password-page",
+    "/api/customer-auth/register": "register-api",
+    "/api/customer-auth/verify-email": "verify-email-api",
+    "/api/customer-auth/sign-in": "sign-in-api",
+    "/api/customer-auth/sign-out": "sign-out-api",
+    "/api/customer-auth/request-password-reset": "request-reset-api",
+    "/api/customer-auth/reset-password": "reset-password-api",
+    "/api/customer-auth/session": "customer-session-api",
+  };
+  function classify(raw: string) {
+    try {
+      const value = new URL(raw, origin);
+      return {
+        sameOrigin: value.origin === origin,
+        route:
+          routeCodes[value.pathname] ??
+          (value.pathname.startsWith("/_next/")
+            ? "next-asset"
+            : value.pathname.startsWith("/api/shopping/")
+              ? "shopping-api"
+              : value.pathname.startsWith("/api/customer-auth/")
+                ? "other-customer-api"
+                : "other"),
+      };
+    } catch {
+      return { sameOrigin: false, route: "unparseable" };
+    }
+  }
+  page.on("pageerror", (failure) => {
+    const addresses = (
+      failure.message.match(/https?:\/\/[^\s"'<>]+/g) ?? []
+    ).slice(0, 5);
+    console.log(
+      JSON.stringify({
+        observer: "pageerror",
+        stage: classify(page.url()).route,
+        category: /access control/i.test(failure.message)
+          ? "access-control"
+          : "runtime",
+        fetchBlocked: /Fetch API cannot load/i.test(failure.message),
+        addresses: addresses.map(classify),
+      }),
+    );
+  });
+  page.on("requestfailed", (request) => {
+    const reason = request.failure()?.errorText ?? "";
+    console.log(
+      JSON.stringify({
+        observer: "requestfailed",
+        stage: classify(page.url()).route,
+        ...classify(request.url()),
+        navigation: request.isNavigationRequest(),
+        category: /cancel|abort/i.test(reason)
+          ? "cancelled"
+          : /access control/i.test(reason)
+            ? "access-control"
+            : /certificate|tls|ssl/i.test(reason)
+              ? "tls"
+              : "network",
+      }),
+    );
+  });
+  page.on("response", (response) => {
+    if (response.status() < 300) return;
+    console.log(
+      JSON.stringify({
+        observer: "response",
+        stage: classify(page.url()).route,
+        ...classify(response.url()),
+        status: response.status(),
+      }),
+    );
+  });
+
   page.on("pageerror", (failure) => {
     // Useful categories only: never retain credentials, proof URLs or error payloads.
     const kind = /access control/i.test(failure.message)

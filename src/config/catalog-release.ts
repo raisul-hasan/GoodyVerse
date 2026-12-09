@@ -59,9 +59,10 @@ export const hostedConfigurationReferences = {
   COURIER_MODE: "GV-CFG-19",
   TEST_STORAGE_MODE: "GV-CFG-20",
   DATABASE_CA_CERT_BASE64: "GV-CFG-21",
+  RUNTIME_ENVIRONMENT: "GV-CFG-22",
 } as const;
 type ConfigurationReference =
-  `${(typeof hostedConfigurationReferences)[keyof typeof hostedConfigurationReferences]}-${"MISSING" | "MISMATCH" | "FORBIDDEN" | "INVALID"}`;
+  `${(typeof hostedConfigurationReferences)[keyof typeof hostedConfigurationReferences]}-${"MISSING" | "MISMATCH" | "FORBIDDEN" | "INVALID" | "UNAVAILABLE"}`;
 
 export class HostedCatalogConfigurationError extends Error {
   constructor(

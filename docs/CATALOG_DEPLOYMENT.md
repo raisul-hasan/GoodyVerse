@@ -199,6 +199,8 @@ Retain the last known-good deployment/commit and seven migration identities. If 
 
 The approved runtime diagnostic change preserves the exact hosted configuration checks. If one fails in the request proxy, it returns HTTP 503 with a short unavailable message and a fixed reference such as `GV-CFG-07-MISMATCH`. The same reference appears in `X-Goody-Verse-Config-Error` and in the Next.js Middleware Handler log as `[catalog-configuration] GV-CFG-07-MISMATCH`. No actual or expected environment values are returned or logged. The response retains CSP/security headers, noindex and private/no-store caching; it does not call the Node guard or proceed to application data.
 
+The proxy reads a fixed allowlist of application settings through `Netlify.env.get` when that Edge API is available, and through Node environment values in the local Node runtime. The same snapshot drives validation, the private-upload CSP source and the authenticated Node guard request. Missing hosted keys cannot fall back to stale Node application values. Read-only provider site/origin inputs remain checked; conflicting values across namespaces are rejected. Missing hosted APP_ENV cannot select local mode. A throwing/unavailable host reader produces only `GV-CFG-22-UNAVAILABLE`. No new dashboard key is needed and no global environment is changed. This follows the [Netlify Edge environment API](https://docs.netlify.com/build/edge-functions/environment-variables/); the actual published runtime still requires the owner's manual verification.
+
 The reference identifies the first failed check. `MISSING` means undefined or empty for a required value (or empty for a present provider value); `MISMATCH` means a value does not exactly equal the approved configuration. `FORBIDDEN` means a prohibited input is present, even if empty. `INVALID` means the reviewed target schema or CA encoding is invalid. CA certificate validation by the separate build preflight remains unchanged. Other exceptions, including earlier general environment-schema failures, retain their existing handling.
 
 | Prefix | Check |
@@ -225,6 +227,7 @@ The reference identifies the first failed check. `MISSING` means undefined or em
 | `GV-CFG-19` | `COURIER_MODE` |
 | `GV-CFG-20` | Prohibited `TEST_STORAGE_MODE` presence |
 | `GV-CFG-21` | `DATABASE_CA_CERT_BASE64` presence/encoding |
+| `GV-CFG-22` | Runtime application environment reader unavailable |
 
 After reviewing a locally verified diagnostic commit, the owner alone may push the reviewed release branch and create a new production deployment. Open the manifest's canonical HTTPS origin and copy only the displayed reference code. Confirm that this is the new commit/deployment before interpreting the code. If the app still shows the old long configuration error without a reference, verify the published commit and retain its middleware error log. If the app now loads, report that observation rather than deliberately corrupting a real production key to test diagnostics. Never change `SITE_ID`/`URL`, remove a validation check, enable a feature or reset credentials to force a pass. Review the identified discrepancy before approving a corrective source or provider configuration change. A diagnostic deployment does not itself fix or prove the cause of the underlying mismatch.
 
