@@ -155,7 +155,15 @@ describe("authenticated bounded Node guard bridge", () => {
     vi.stubEnv("APP_ENV", "local");
     vi.stubEnv("BETTER_AUTH_URL", "https://stale.invalid");
     vi.stubEnv("HOST_REQUEST_GUARD_KEY", "wrong-node-key");
-    vi.stubGlobal("Netlify", { env: { get: (name: string) => input[name] } });
+    vi.stubGlobal("Netlify", {
+      context: {
+        site: {
+          id: catalogFixtureTarget.siteId,
+          url: catalogFixtureTarget.appOrigin + "/",
+        },
+      },
+      env: { get: (name: string) => input[name] },
+    });
     const fetcher = vi.fn<typeof fetch>(async (_url, init) => {
       expect(
         await verifyGuardBody(
@@ -191,7 +199,15 @@ describe("authenticated bounded Node guard bridge", () => {
       ...catalogFixtureEnvironment(),
       APP_ENV: undefined,
     };
-    vi.stubGlobal("Netlify", { env: { get: (name: string) => input[name] } });
+    vi.stubGlobal("Netlify", {
+      context: {
+        site: {
+          id: catalogFixtureTarget.siteId,
+          url: catalogFixtureTarget.appOrigin + "/",
+        },
+      },
+      env: { get: (name: string) => input[name] },
+    });
     const missing = await proxy(
       new NextRequest(catalogFixtureTarget.appOrigin),
     );
@@ -215,6 +231,53 @@ describe("authenticated bounded Node guard bridge", () => {
     expect(JSON.stringify(log.mock.calls)).not.toContain("private-unit-marker");
     expect(fetcher).not.toHaveBeenCalled();
   });
+  it.each([
+    [null, "GV-CFG-06-MISSING"],
+    [
+      { id: "wrong-site", url: catalogFixtureTarget.appOrigin },
+      "GV-CFG-06-MISMATCH",
+    ],
+    [
+      {
+        id: catalogFixtureTarget.siteId,
+        url: "https://private-unit-marker.invalid/?token=synthetic",
+      },
+      "GV-CFG-07-MISMATCH",
+    ],
+  ] as const)(
+    "denies unavailable or mismatched trusted Edge context before guard dispatch (%s)",
+    async (site, reference) => {
+      useHostedFixture();
+      const input: Record<string, string | undefined> =
+        catalogFixtureEnvironment();
+      vi.stubGlobal("Netlify", {
+        context: site === null ? null : { site },
+        env: { get: (name: string) => input[name] },
+      });
+      const fetcher = vi.fn();
+      vi.stubGlobal("fetch", fetcher);
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      const response = await proxy(
+        new NextRequest(catalogFixtureTarget.appOrigin + "/admin", {
+          headers: {
+            "x-forwarded-host": new URL(catalogFixtureTarget.appOrigin).host,
+          },
+        }),
+      );
+      expect(response.status).toBe(503);
+      expect(response.headers.get("x-goody-verse-config-error")).toBe(
+        reference,
+      );
+      expect(response.headers.get("cache-control")).toBe(
+        "private, no-store, max-age=0",
+      );
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(await response.text()).not.toContain("private-unit-marker");
+      expect(JSON.stringify(log.mock.calls)).not.toContain(
+        "private-unit-marker",
+      );
+    },
+  );
   it("forwards the same fresh security nonce and policy to a rendered not-found page", async () => {
     vi.stubEnv("APP_ENV", "local");
     vi.stubEnv("NODE_ENV", "production");

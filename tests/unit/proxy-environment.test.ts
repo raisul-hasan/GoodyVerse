@@ -15,8 +15,17 @@ afterEach(() => {
 });
 
 describe("explicit proxy runtime environment", () => {
-  function hosted(input: Readonly<Record<string, string | undefined>>) {
-    vi.stubGlobal("Netlify", { env: { get: (name: string) => input[name] } });
+  function hosted(
+    input: Readonly<Record<string, string | undefined>>,
+    site: { id?: string; url?: string } | null = {
+      id: catalogFixtureTarget.siteId,
+      url: catalogFixtureTarget.appOrigin + "/",
+    },
+  ) {
+    vi.stubGlobal("Netlify", {
+      context: site === null ? null : { site },
+      env: { get: (name: string) => input[name] },
+    });
     vi.stubEnv("SITE_ID", undefined);
     vi.stubEnv("URL", undefined);
   }
@@ -66,19 +75,19 @@ describe("explicit proxy runtime environment", () => {
       validateHostedEnvironment(snapshot.values, catalogFixtureTarget),
     ).toThrow(expect.objectContaining({ reference }));
   });
-  it("retains mismatched provider identity denials from either namespace", () => {
-    hosted({
-      ...catalogFixtureEnvironment(),
-      SITE_ID: "wrong-host",
-      URL: catalogFixtureTarget.appOrigin,
-    });
+  it("retains the reserved Node provider identity checks outside Edge", () => {
+    vi.stubGlobal("Netlify", undefined);
+    for (const [name, value] of Object.entries(catalogFixtureEnvironment()))
+      vi.stubEnv(name, value);
+    vi.stubEnv("SITE_ID", "wrong-host");
+    vi.stubEnv("URL", undefined);
     expect(() =>
       validateHostedEnvironment(
         readProxyEnvironment().values,
         catalogFixtureTarget,
       ),
     ).toThrow(expect.objectContaining({ reference: "GV-CFG-06-MISMATCH" }));
-    hosted(catalogFixtureEnvironment());
+    vi.stubEnv("SITE_ID", undefined);
     vi.stubEnv("URL", "https://wrong-host.netlify.app");
     expect(() =>
       validateHostedEnvironment(
@@ -87,13 +96,53 @@ describe("explicit proxy runtime environment", () => {
       ),
     ).toThrow(expect.objectContaining({ reference: "GV-CFG-07-MISMATCH" }));
   });
-  it("rejects conflicting provider identities instead of masking either namespace", () => {
-    hosted({ ...catalogFixtureEnvironment(), SITE_ID: "conflicting-provider" });
-    vi.stubEnv("SITE_ID", catalogFixtureTarget.siteId);
-    expect(() => readProxyEnvironment()).toThrow(
-      expect.objectContaining({ reference: "GV-CFG-06-MISMATCH" }),
-    );
+  it("uses trusted Edge context while ignoring unrelated shim/app variables with reserved names", () => {
+    hosted({
+      ...catalogFixtureEnvironment(),
+      SITE_ID: "misleading-app-id",
+      URL: "https://app-variable.invalid",
+    });
+    vi.stubEnv("SITE_ID", "misleading-shim-id");
+    vi.stubEnv("URL", "https://internal-shim.invalid");
+    const getter = vi.spyOn(Netlify.env, "get");
+    const snapshot = readProxyEnvironment();
+    expect(snapshot.values.SITE_ID).toBe(catalogFixtureTarget.siteId);
+    expect(snapshot.values.URL).toBe(catalogFixtureTarget.appOrigin + "/");
+    expect(
+      validateHostedEnvironment(snapshot.values, catalogFixtureTarget),
+    ).toEqual(catalogFixtureTarget);
+    expect(getter).not.toHaveBeenCalledWith("SITE_ID");
+    expect(getter).not.toHaveBeenCalledWith("URL");
   });
+  it.each([
+    [null, "GV-CFG-06-MISSING"],
+    [{ url: catalogFixtureTarget.appOrigin }, "GV-CFG-06-MISSING"],
+    [{ id: catalogFixtureTarget.siteId }, "GV-CFG-07-MISSING"],
+    [
+      { id: "wrong-site", url: catalogFixtureTarget.appOrigin },
+      "GV-CFG-06-MISMATCH",
+    ],
+    [
+      {
+        id: catalogFixtureTarget.siteId,
+        url: "https://wrong-site.netlify.app",
+      },
+      "GV-CFG-07-MISMATCH",
+    ],
+  ] as const)(
+    "requires correct trusted Edge site context (%s)",
+    (site, reference) => {
+      hosted(catalogFixtureEnvironment(), site);
+      vi.stubEnv("SITE_ID", catalogFixtureTarget.siteId);
+      vi.stubEnv("URL", catalogFixtureTarget.appOrigin);
+      expect(() =>
+        validateHostedEnvironment(
+          readProxyEnvironment().values,
+          catalogFixtureTarget,
+        ),
+      ).toThrow(expect.objectContaining({ reference }));
+    },
+  );
   it("never forwards a provider exception payload or silently falls back when its API throws", () => {
     vi.stubGlobal("Netlify", {
       env: {

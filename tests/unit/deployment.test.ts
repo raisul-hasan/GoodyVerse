@@ -170,6 +170,50 @@ describe("strict hosted catalog boundaries", () => {
         poolerHost: "",
       }),
     ).toThrow("Complete and verify"));
+  it("accepts only the same provider origin's optional root slash and keeps application URLs exact", () => {
+    expect(
+      validateHostedEnvironment(
+        {
+          ...catalogFixtureEnvironment(),
+          URL: catalogFixtureTarget.appOrigin + "/",
+        },
+        catalogFixtureTarget,
+      ),
+    ).toEqual(catalogFixtureTarget);
+    for (const URL of [
+      catalogFixtureTarget.appOrigin + "/path",
+      catalogFixtureTarget.appOrigin + "?query=value",
+      catalogFixtureTarget.appOrigin + "/?query=value",
+      catalogFixtureTarget.appOrigin + "/#fragment",
+      catalogFixtureTarget.appOrigin + "/%2e",
+      catalogFixtureTarget.appOrigin + ".evil.invalid/",
+      catalogFixtureTarget.appOrigin + ":443/",
+      catalogFixtureTarget.appOrigin.replace("https:", "http:"),
+      catalogFixtureTarget.appOrigin.replace(
+        "https://",
+        "https://user:synthetic@",
+      ),
+    ])
+      expect(() =>
+        validateHostedEnvironment(
+          { ...catalogFixtureEnvironment(), URL },
+          catalogFixtureTarget,
+        ),
+      ).toThrow(expect.objectContaining({ reference: "GV-CFG-07-MISMATCH" }));
+    for (const [name, reference] of [
+      ["NEXT_PUBLIC_BASE_URL", "GV-CFG-03-MISMATCH"],
+      ["BETTER_AUTH_URL", "GV-CFG-04-MISMATCH"],
+    ])
+      expect(() =>
+        validateHostedEnvironment(
+          {
+            ...catalogFixtureEnvironment(),
+            [name]: catalogFixtureTarget.appOrigin + "/",
+          },
+          catalogFixtureTarget,
+        ),
+      ).toThrow(expect.objectContaining({ reference }));
+  });
   it("accepts a consistent explicitly reviewed target", () =>
     expect(
       validateHostedEnvironment(

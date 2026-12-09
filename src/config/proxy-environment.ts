@@ -8,8 +8,6 @@ const names = [
   "NEXT_PUBLIC_BASE_URL",
   "BETTER_AUTH_URL",
   "NETLIFY_SITE_ID",
-  "SITE_ID",
-  "URL",
   "SUPABASE_PROJECT_ID",
   "SUPABASE_URL",
   "SUPABASE_STORAGE_BUCKET",
@@ -39,19 +37,19 @@ export function readProxyEnvironment(): {
       snapshot[name] = hosted ? Netlify.env.get(name) : process.env[name];
     // NODE_ENV is supplied/inlined by Next, not an owner-defined application key.
     snapshot.NODE_ENV = process.env.NODE_ENV;
-    // Preserve any read-only provider identity present in Node's runtime namespace.
-    for (const [name, reference] of [
-      ["SITE_ID", "GV-CFG-06-MISMATCH"],
-      ["URL", "GV-CFG-07-MISMATCH"],
-    ] as const) {
-      const nodeValue = process.env[name];
-      if (
-        nodeValue !== undefined &&
-        snapshot[name] !== undefined &&
-        nodeValue !== snapshot[name]
-      )
-        throw new HostedCatalogConfigurationError(reference);
-      snapshot[name] = nodeValue ?? snapshot[name];
+    if (hosted) {
+      // Edge site identity comes from trusted invocation context, not env aliases.
+      const site = Netlify.context?.site;
+      if (!site?.id)
+        throw new HostedCatalogConfigurationError("GV-CFG-06-MISSING");
+      if (!site.url)
+        throw new HostedCatalogConfigurationError("GV-CFG-07-MISSING");
+      snapshot.SITE_ID = site.id;
+      snapshot.URL = site.url;
+    } else {
+      // These reserved variables are the documented metadata API in Node functions.
+      snapshot.SITE_ID = process.env.SITE_ID;
+      snapshot.URL = process.env.URL;
     }
     return { hosted, values: Object.freeze(snapshot) };
   } catch (error) {
