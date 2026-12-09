@@ -108,7 +108,11 @@ describe("authenticated bounded Node guard bridge", () => {
     },
   );
   it.each([
-    [catalogFixtureTarget.appOrigin.replace("https:", "http:"), "GV-URL-HTTP"],
+    [
+      catalogFixtureTarget.appOrigin.replace("https:", "http:") +
+        "/private-unit-marker",
+      "GV-URL-HTTP",
+    ],
     [
       "https://private-unit-marker.netlify.app/?secret=synthetic",
       "GV-URL-HOST",
@@ -195,7 +199,7 @@ describe("authenticated bounded Node guard bridge", () => {
     ).rejects.toBe(unexpected);
     expect(fetcher).not.toHaveBeenCalled();
   });
-  it("uses the Edge application environment for validation, CSP and the authenticated guard bridge", async () => {
+  it("uses HTTP site metadata only as identity while keeping Edge configuration, CSP and the signed guard on HTTPS", async () => {
     useHostedFixture();
     const key = randomBytes(32).toString("base64");
     const input: Record<string, string | undefined> = {
@@ -209,7 +213,7 @@ describe("authenticated bounded Node guard bridge", () => {
       context: {
         site: {
           id: catalogFixtureTarget.siteId,
-          url: catalogFixtureTarget.appOrigin + "/",
+          url: catalogFixtureTarget.appOrigin.replace("https:", "http:") + "/",
         },
       },
       env: { get: (name: string) => input[name] },

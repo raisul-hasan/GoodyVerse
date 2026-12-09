@@ -29,6 +29,99 @@ describe("explicit proxy runtime environment", () => {
     vi.stubEnv("SITE_ID", undefined);
     vi.stubEnv("URL", undefined);
   }
+  it.each(["", "/"])(
+    "interprets only the trusted plain HTTP provider root as HTTPS (%s)",
+    (suffix) => {
+      hosted(catalogFixtureEnvironment(), {
+        id: catalogFixtureTarget.siteId,
+        url: catalogFixtureTarget.appOrigin.replace("https:", "http:") + suffix,
+      });
+      const snapshot = readProxyEnvironment();
+      expect(snapshot.values.URL).toBe(catalogFixtureTarget.appOrigin + suffix);
+      expect(snapshot.values.BETTER_AUTH_URL).toBe(
+        catalogFixtureTarget.appOrigin,
+      );
+      expect(snapshot.values.NEXT_PUBLIC_BASE_URL).toBe(
+        catalogFixtureTarget.appOrigin,
+      );
+      expect(
+        validateHostedEnvironment(snapshot.values, catalogFixtureTarget),
+      ).toEqual(catalogFixtureTarget);
+      expect(Netlify.context?.site.url).toBe(
+        catalogFixtureTarget.appOrigin.replace("https:", "http:") + suffix,
+      );
+      expect(Object.isFrozen(snapshot.values)).toBe(true);
+    },
+  );
+  it.each([
+    "http://wrong-site.netlify.app",
+    catalogFixtureTarget.appOrigin.replace("https:", "http:") + ":80/",
+    catalogFixtureTarget.appOrigin.replace("https:", "http:") + ":443/",
+    catalogFixtureTarget.appOrigin.replace("https:", "http:") + "/private",
+    catalogFixtureTarget.appOrigin.replace("https:", "http:") + "/%2e",
+    catalogFixtureTarget.appOrigin.replace("https:", "http:") +
+      "/?query=private",
+    catalogFixtureTarget.appOrigin.replace("https:", "http:") + "/?",
+    catalogFixtureTarget.appOrigin.replace("https:", "http:") + "/#private",
+    catalogFixtureTarget.appOrigin.replace("https:", "http:") + "/#",
+    catalogFixtureTarget.appOrigin.replace(
+      "https://",
+      "http://user:synthetic@",
+    ),
+    catalogFixtureTarget.appOrigin.replace("https:", "http:") + "\n",
+    catalogFixtureTarget.appOrigin.replace("https:", "HTTP:"),
+    "http://private.invalid/",
+  ])("keeps unsafe HTTP metadata rejected (%s)", (url) => {
+    hosted(catalogFixtureEnvironment(), {
+      id: catalogFixtureTarget.siteId,
+      url,
+    });
+    expect(() =>
+      validateHostedEnvironment(
+        readProxyEnvironment().values,
+        catalogFixtureTarget,
+      ),
+    ).toThrow(expect.objectContaining({ reference: "GV-CFG-07-MISMATCH" }));
+  });
+  it("retains site-ID and application HTTPS checks with supported HTTP metadata", () => {
+    const url = catalogFixtureTarget.appOrigin.replace("https:", "http:");
+    hosted(catalogFixtureEnvironment(), { id: "wrong-site", url });
+    expect(() =>
+      validateHostedEnvironment(
+        readProxyEnvironment().values,
+        catalogFixtureTarget,
+      ),
+    ).toThrow(expect.objectContaining({ reference: "GV-CFG-06-MISMATCH" }));
+    for (const name of ["NEXT_PUBLIC_BASE_URL", "BETTER_AUTH_URL"]) {
+      hosted(
+        { ...catalogFixtureEnvironment(), [name]: url },
+        { id: catalogFixtureTarget.siteId, url },
+      );
+      expect(() =>
+        validateHostedEnvironment(
+          readProxyEnvironment().values,
+          catalogFixtureTarget,
+        ),
+      ).toThrow(
+        expect.objectContaining({
+          reference:
+            name === "NEXT_PUBLIC_BASE_URL"
+              ? "GV-CFG-03-MISMATCH"
+              : "GV-CFG-04-MISMATCH",
+        }),
+      );
+    }
+    vi.stubGlobal("Netlify", undefined);
+    for (const [name, value] of Object.entries(catalogFixtureEnvironment()))
+      vi.stubEnv(name, value);
+    vi.stubEnv("URL", url);
+    expect(() =>
+      validateHostedEnvironment(
+        readProxyEnvironment().values,
+        catalogFixtureTarget,
+      ),
+    ).toThrow(expect.objectContaining({ reference: "GV-CFG-07-MISMATCH" }));
+  });
   it("uses only the allowlisted local Node inputs when the host API is absent", () => {
     vi.stubGlobal("Netlify", undefined);
     vi.stubEnv("APP_ENV", "local");

@@ -1,5 +1,30 @@
 # Report: Hosted middleware environment repair and safe references
 
+## Current correction: confirmed HTTP provider metadata
+
+The owner supplied `GV-URL-HTTP` from the published diagnostic. The Edge reader now interprets only a literal plain HTTP root on a lowercase valid netlify.app hostname, with optional root slash, as HTTPS before the existing strict validator binds the exact reviewed origin and site UUID. The validator itself is unchanged. This repairs the confirmed metadata mismatch; it does not change application transport. Wrong hosts/sites, missing context, credentials, explicit ports including :80, paths, queries, fragments, whitespace and alternate spellings remain rejected. Configured public/auth URLs, signed guard requests, CSP, sessions/cookies and origin protections remain HTTPS. Reserved Node metadata checks stay unchanged, including raw HTTP rejection. No variable changes, dependencies, migrations, production inputs or hosted operations.
+
+Changed files: src/config/proxy-environment.ts; tests/unit/proxy-environment.test.ts; tests/unit/request-guards.test.ts; the existing guide, plan, report and memory. Added two supported HTTP metadata cases, thirteen unsafe HTTP forms and retained site-ID/configured-HTTPS/Node rejection coverage. The existing real guard test now receives HTTP context and still asserts its exact HTTPS destination and valid HMAC. The prior hosted diagnostic HTTP fixture now uses an unsafe HTTP path while retaining every assertion; raw validator/Node HTTP negative checks remain. No rule, assertion, timeout or browser is disabled.
+
+```text
+Unit: Test Files 29 passed (29); Tests 386 passed (386); 2.60s.
+Integration: Test Files 19 passed (19); Tests 117 passed (117); 107.29s.
+Lint: exit 0, zero warnings.
+Format: All matched files use Prettier code style! (exit 0).
+Both optimized builds: compiled, TypeScript passed, 45/45 pages each; exit 0.
+Actual compiled middleware/Deno with HTTP context and HTTPS HMAC guard: 16/16 passed offline.
+Private scan: 479 tracked + 3016 generated files; 0 active private-value matches.
+Trace scan: 136 manifests; 0 private local/env/test references.
+```
+
+Evidence: .local/catalog-http-metadata-* artifacts. The prior 252 local browser cases passed at c3a8b33/9efc59f immediately before this isolated Edge-only correction; they are prior baseline evidence, not a fresh result for this commit. The local browser profiles have no Netlify context, so the current compiled Deno proof directly exercises the changed hosted branch and unsafe denials. Generated route imports restored to exact committed bytes. Current integration passed without resetting or moving another cluster. No new verification failure. Existing pg concurrency deprecation warnings remain recorded in the integration log.
+
+Manual check: owner runs Set-Location G:\GoodyVerse\.local\catalog-release and git push origin feat/catalog-launch, lets Netlify deploy the latest commit, then opens https://goodyverse.netlify.app and /admin. Keep current HTTPS environment values unchanged. This is a concrete code correction, with live confirmation still pending the owner's deployment. No more approval pause is requested for this same repair and no full milestone acceptance is inferred.
+
+---
+
+## Previous diagnostic delivery (retained history)
+
 **Latest live outcome, 2026-12-09:** Owner screenshot proves d5fe7dc is Live in Production but still displays GV-CFG-07-MISMATCH. The previous local proofs did not resolve the actual hosted mismatch. Current follow-up source 9efc59f adds fixed structural Diagnostic codes for the rejected URL without exposing any values or relaxing any acceptance rule. This is diagnostic delivery, not a claim that the live site is repaired. Owner publication and the new Diagnostic code remain required. The earlier verified local repair record below is retained history.
 
 Current diagnostic verification: LOCAL DIAGNOSTIC VERIFIED; LIVE MISMATCH UNRESOLVED.
