@@ -1,8 +1,8 @@
 {
-  "siteId": "",
-  "appOrigin": "",
-  "supabaseProjectId": "",
-  "poolerHost": "",
+  "siteId": "446fbe4a-a0cd-4af4-80fe-3155892b5eec",
+  "appOrigin": "https://goodyverse.netlify.app",
+  "supabaseProjectId": "tzdflihhoixydqwewccu",
+  "poolerHost": "aws-0-ap-southeast-1.pooler.supabase.com",
   "region": "ap-southeast-1",
   "migrationHashes": {
     "20261129130434_app_foundation": "180759775c39474b80e5f7266a12d95c7e84435bd304cf96fe1b9255e78975be",
