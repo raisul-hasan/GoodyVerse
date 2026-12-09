@@ -35,12 +35,51 @@ export const catalogTargetSchema = z.strictObject({
 export type CatalogTarget = z.infer<typeof catalogTargetSchema>;
 export const catalogTarget = configuredTarget;
 
+// References contain only fixed identifiers. Never attach configuration values to errors.
+export const hostedConfigurationReferences = {
+  TARGET: "GV-CFG-00",
+  APP_ENV: "GV-CFG-01",
+  LAUNCH_MODE: "GV-CFG-02",
+  NEXT_PUBLIC_BASE_URL: "GV-CFG-03",
+  BETTER_AUTH_URL: "GV-CFG-04",
+  NETLIFY_SITE_ID: "GV-CFG-05",
+  SITE_ID: "GV-CFG-06",
+  URL: "GV-CFG-07",
+  SUPABASE_PROJECT_ID: "GV-CFG-08",
+  SUPABASE_URL: "GV-CFG-09",
+  SUPABASE_STORAGE_BUCKET: "GV-CFG-10",
+  SUPABASE_QUARANTINE_BUCKET: "GV-CFG-11",
+  NEXT_PUBLIC_UPLOAD_TRANSPORT: "GV-CFG-12",
+  CUSTOMER_AUTH_ENABLED: "GV-CFG-13",
+  SHOPPING_ENABLED: "GV-CFG-14",
+  CHECKOUT_ENABLED: "GV-CFG-15",
+  AUTH_EMAIL_MODE: "GV-CFG-16",
+  PAYMENT_MODE: "GV-CFG-17",
+  SMS_MODE: "GV-CFG-18",
+  COURIER_MODE: "GV-CFG-19",
+  TEST_STORAGE_MODE: "GV-CFG-20",
+  DATABASE_CA_CERT_BASE64: "GV-CFG-21",
+} as const;
+type ConfigurationReference =
+  `${(typeof hostedConfigurationReferences)[keyof typeof hostedConfigurationReferences]}-${"MISSING" | "MISMATCH" | "FORBIDDEN" | "INVALID"}`;
+
+export class HostedCatalogConfigurationError extends Error {
+  constructor(
+    readonly reference: ConfigurationReference,
+    message = "Invalid hosted catalog configuration; check the documented variable names and target.",
+  ) {
+    super(message);
+    this.name = "HostedCatalogConfigurationError";
+  }
+}
+
 export function checkedCatalogTarget(
   input: unknown = catalogTarget,
 ): CatalogTarget {
   const result = catalogTargetSchema.safeParse(input);
   if (!result.success)
-    throw new Error(
+    throw new HostedCatalogConfigurationError(
+      "GV-CFG-00-INVALID",
       "Complete and verify deploy/catalog-target.json before production.",
     );
   return result.data;
@@ -51,34 +90,41 @@ export function validateHostedEnvironment(
   targetInput: unknown = catalogTarget,
 ) {
   const target = checkedCatalogTarget(targetInput);
-  if (
-    input.APP_ENV !== "production" ||
-    input.LAUNCH_MODE !== "catalog" ||
-    input.NEXT_PUBLIC_BASE_URL !== target.appOrigin ||
-    input.BETTER_AUTH_URL !== target.appOrigin ||
-    input.NETLIFY_SITE_ID !== target.siteId ||
-    (input.SITE_ID !== undefined && input.SITE_ID !== target.siteId) ||
-    (input.URL !== undefined && input.URL !== target.appOrigin) ||
-    input.SUPABASE_PROJECT_ID !== target.supabaseProjectId ||
-    input.SUPABASE_URL !==
-      "https://" + target.supabaseProjectId + ".supabase.co" ||
-    input.SUPABASE_STORAGE_BUCKET !== "goody-verse-media" ||
-    input.SUPABASE_QUARANTINE_BUCKET !== "goody-verse-quarantine" ||
-    input.NEXT_PUBLIC_UPLOAD_TRANSPORT !== "signed" ||
-    ["CUSTOMER_AUTH_ENABLED", "SHOPPING_ENABLED", "CHECKOUT_ENABLED"].some(
-      (name) => input[name] !== "false",
-    ) ||
-    input.AUTH_EMAIL_MODE !== "disabled" ||
-    ["PAYMENT_MODE", "SMS_MODE", "COURIER_MODE"].some(
-      (name) => input[name] !== "sandbox",
-    ) ||
-    input.TEST_STORAGE_MODE !== undefined ||
-    !input.DATABASE_CA_CERT_BASE64 ||
-    !/^[A-Za-z0-9+/]+={0,2}$/.test(input.DATABASE_CA_CERT_BASE64)
-  )
-    throw new Error(
-      "Invalid hosted catalog configuration; check the documented variable names and target.",
-    );
+  const expected = {
+    APP_ENV: "production",
+    LAUNCH_MODE: "catalog",
+    NEXT_PUBLIC_BASE_URL: target.appOrigin,
+    BETTER_AUTH_URL: target.appOrigin,
+    NETLIFY_SITE_ID: target.siteId,
+    SITE_ID: target.siteId,
+    URL: target.appOrigin,
+    SUPABASE_PROJECT_ID: target.supabaseProjectId,
+    SUPABASE_URL: "https://" + target.supabaseProjectId + ".supabase.co",
+    SUPABASE_STORAGE_BUCKET: "goody-verse-media",
+    SUPABASE_QUARANTINE_BUCKET: "goody-verse-quarantine",
+    NEXT_PUBLIC_UPLOAD_TRANSPORT: "signed",
+    CUSTOMER_AUTH_ENABLED: "false",
+    SHOPPING_ENABLED: "false",
+    CHECKOUT_ENABLED: "false",
+    AUTH_EMAIL_MODE: "disabled",
+    PAYMENT_MODE: "sandbox",
+    SMS_MODE: "sandbox",
+    COURIER_MODE: "sandbox",
+  } as const;
+  for (const name of Object.keys(expected) as (keyof typeof expected)[]) {
+    const value = input[name];
+    if ((name === "SITE_ID" || name === "URL") && value === undefined) continue;
+    if (value !== expected[name])
+      throw new HostedCatalogConfigurationError(
+        `${hostedConfigurationReferences[name]}-${value === undefined || value === "" ? "MISSING" : "MISMATCH"}`,
+      );
+  }
+  if (input.TEST_STORAGE_MODE !== undefined)
+    throw new HostedCatalogConfigurationError("GV-CFG-20-FORBIDDEN");
+  if (!input.DATABASE_CA_CERT_BASE64)
+    throw new HostedCatalogConfigurationError("GV-CFG-21-MISSING");
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(input.DATABASE_CA_CERT_BASE64))
+    throw new HostedCatalogConfigurationError("GV-CFG-21-INVALID");
   return target;
 }
 

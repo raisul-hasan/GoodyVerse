@@ -6,6 +6,13 @@ import scheduledCleanup from "../../netlify/functions/media-quarantine-cleanup";
 import { verifiedClientAddress } from "../../src/server/security/origin";
 import { NextRequest } from "next/server";
 import { proxy } from "../../src/proxy";
+import * as catalogConfiguration from "../../src/config/catalog-release";
+import {
+  catalogFixtureEnvironment,
+  catalogFixtureTarget,
+} from "../helpers/catalog-deployment";
+const validateFixtureEnvironment =
+  catalogConfiguration.validateHostedEnvironment;
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -22,6 +29,122 @@ vi.mock("../../src/server/http/request-guards", () => ({
   evaluateRequestGuards: vi.fn(async () => ({ kind: "allow" })),
 }));
 describe("authenticated bounded Node guard bridge", () => {
+  function useHostedFixture() {
+    for (const [name, value] of Object.entries(catalogFixtureEnvironment()))
+      vi.stubEnv(name, value);
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("TEST_STORAGE_MODE", undefined);
+    vi.stubEnv("SITE_ID", catalogFixtureTarget.siteId);
+    vi.stubEnv("URL", catalogFixtureTarget.appOrigin);
+    vi.stubEnv("HOST_REQUEST_GUARD_KEY", randomBytes(32).toString("base64"));
+    return vi
+      .spyOn(catalogConfiguration, "validateHostedEnvironment")
+      .mockImplementation((input) =>
+        validateFixtureEnvironment(input, catalogFixtureTarget),
+      );
+  }
+  it.each([
+    ["BETTER_AUTH_URL", undefined, "GV-CFG-04-MISSING"],
+    ["URL", "https://other.netlify.app", "GV-CFG-07-MISMATCH"],
+    ["SUPABASE_URL", "private-unit-marker\n<script>", "GV-CFG-09-MISMATCH"],
+    ["TEST_STORAGE_MODE", "fake", "GV-CFG-20-FORBIDDEN"],
+    ["DATABASE_CA_CERT_BASE64", "private-unit-marker\n", "GV-CFG-21-INVALID"],
+  ] as const)(
+    "returns a private 503 reference for invalid %s before calling the Node guard",
+    async (name, value, reference) => {
+      useHostedFixture();
+      vi.stubEnv(name, value);
+      vi.stubEnv("BETTER_AUTH_SECRET", "private-unit-marker-do-not-log");
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      const fetcher = vi.fn();
+      vi.stubGlobal("fetch", fetcher);
+      for (const path of [
+        "/",
+        "/admin/products",
+        "/api/internal/request-guard",
+      ]) {
+        const response = await proxy(
+          new NextRequest(catalogFixtureTarget.appOrigin + path),
+        );
+        const body = await response.text();
+        expect(response.status).toBe(503);
+        expect(response.headers.get("x-goody-verse-config-error")).toBe(
+          reference,
+        );
+        expect(body).toBe(
+          `The shop is temporarily unavailable. Reference: ${reference}.`,
+        );
+        expect(response.headers.get("cache-control")).toBe(
+          "private, no-store, max-age=0",
+        );
+        expect(response.headers.get("pragma")).toBe("no-cache");
+        expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+        expect(response.headers.get("x-frame-options")).toBe("DENY");
+        expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+        expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+        expect(response.headers.get("permissions-policy")).toBe(
+          "camera=(), microphone=(), geolocation=()",
+        );
+        const policy = response.headers.get("content-security-policy");
+        expect(policy).toContain("default-src 'self'");
+        expect(policy).toMatch(
+          /script-src 'self' 'nonce-[A-Za-z0-9+/]{22}==' 'strict-dynamic'/,
+        );
+        expect(policy).toContain("connect-src 'self';");
+        expect(policy).not.toContain("unsafe-eval");
+        expect(body + JSON.stringify([...response.headers])).not.toContain(
+          "private-unit-marker",
+        );
+      }
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(log.mock.calls).toEqual(
+        Array.from({ length: 3 }, () => [
+          `[catalog-configuration] ${reference}`,
+        ]),
+      );
+    },
+  );
+  it("preserves normal routing and security for valid hosted configuration", async () => {
+    useHostedFixture();
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetcher = vi.fn<typeof fetch>(async () =>
+      Response.json({ kind: "allow" }),
+    );
+    vi.stubGlobal("fetch", fetcher);
+    const response = await proxy(
+      new NextRequest(catalogFixtureTarget.appOrigin + "/shop"),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.headers.get("x-goody-verse-config-error")).toBeNull();
+    expect(response.headers.get("content-security-policy")).toContain(
+      "'strict-dynamic'",
+    );
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0]?.[0]).toEqual(
+      new URL("/api/internal/request-guard", catalogFixtureTarget.appOrigin),
+    );
+    const closed = await proxy(
+      new NextRequest(catalogFixtureTarget.appOrigin + "/checkout"),
+    );
+    expect(closed.status).toBe(404);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(log).not.toHaveBeenCalled();
+  });
+  it("does not reclassify unexpected exceptions as configuration errors", async () => {
+    const validator = useHostedFixture();
+    const unexpected = new Error("unexpected-unit-error");
+    validator.mockImplementation(() => {
+      throw unexpected;
+    });
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    await expect(
+      proxy(new NextRequest(catalogFixtureTarget.appOrigin)),
+    ).rejects.toBe(unexpected);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it("forwards the same fresh security nonce and policy to a rendered not-found page", async () => {
     vi.stubEnv("APP_ENV", "local");
     vi.stubEnv("NODE_ENV", "production");

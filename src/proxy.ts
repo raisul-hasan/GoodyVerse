@@ -3,6 +3,7 @@ import { parseEnvironment } from "./server/config/env-schema";
 import {
   catalogFeatureDisabled,
   validateHostedEnvironment,
+  HostedCatalogConfigurationError,
 } from "./config/catalog-release";
 import {
   guardDecisionSchema,
@@ -27,6 +28,15 @@ export async function proxy(request: NextRequest) {
       },
     });
   }
+  let configurationFailure: HostedCatalogConfigurationError | undefined;
+  if (process.env.APP_ENV === "production") {
+    try {
+      validateHostedEnvironment(process.env);
+    } catch (error) {
+      if (!(error instanceof HostedCatalogConfigurationError)) throw error;
+      configurationFailure = error;
+    }
+  }
   const nonce = btoa(
     String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))),
   );
@@ -40,7 +50,7 @@ export async function proxy(request: NextRequest) {
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    `connect-src 'self'${development ? " ws: wss:" : ""}${environment.APP_ENV === "production" && request.nextUrl.pathname.startsWith("/admin") ? " " + process.env.SUPABASE_URL + "/storage/v1/object/upload/sign/goody-verse-quarantine/" : ""}`,
+    `connect-src 'self'${development ? " ws: wss:" : ""}${!configurationFailure && environment.APP_ENV === "production" && request.nextUrl.pathname.startsWith("/admin") ? " " + process.env.SUPABASE_URL + "/storage/v1/object/upload/sign/goody-verse-quarantine/" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -51,9 +61,23 @@ export async function proxy(request: NextRequest) {
   headers.set("Content-Security-Policy", policy);
   let response = NextResponse.next({ request: { headers } });
   const path = request.nextUrl.pathname;
-  if (process.env.APP_ENV === "production")
-    validateHostedEnvironment(process.env);
-  if (environment.LAUNCH_MODE === "catalog" && catalogFeatureDisabled(path)) {
+  if (configurationFailure) {
+    const reference = configurationFailure.reference;
+    console.error(`[catalog-configuration] ${reference}`);
+    response = new NextResponse(
+      `The shop is temporarily unavailable. Reference: ${reference}.`,
+      {
+        status: 503,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "X-Goody-Verse-Config-Error": reference,
+        },
+      },
+    );
+  } else if (
+    environment.LAUNCH_MODE === "catalog" &&
+    catalogFeatureDisabled(path)
+  ) {
     response = new NextResponse("Not found.", { status: 404 });
   } else if (
     path !== "/api/internal/request-guard" &&
@@ -140,6 +164,7 @@ export async function proxy(request: NextRequest) {
   );
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (
+    configurationFailure ||
     /^\/(?:admin|sign-in|account|cart|favorites|checkout|track-order|order-confirmation|api\/internal|api\/checkout|api\/orders|api\/addresses|api\/shopping|api\/auth|api\/admin|api\/customer-auth)/.test(
       request.nextUrl.pathname,
     )

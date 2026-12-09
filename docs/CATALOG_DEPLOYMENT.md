@@ -195,6 +195,39 @@ The agent registers no task. The proposed task runs as your limited current user
 
 Retain the last known-good deployment/commit and seven migration identities. If the first deployment fails, leave it unpublished and fix the source/configuration. If a later deploy fails, use Netlify's reviewed previous deployment; database history and processed media remain. Keep catalog features closed and cleanup false while diagnosing. Do not reset a database, delete history, force-push, downgrade migrations or reset an administrator to make a build pass. Changing targets or secrets requires a coordinated configuration update/rebuild and a fresh smoke check.
 
+## 11. Diagnose a hosted configuration rejection
+
+The approved runtime diagnostic change preserves the exact hosted configuration checks. If one fails in the request proxy, it returns HTTP 503 with a short unavailable message and a fixed reference such as `GV-CFG-07-MISMATCH`. The same reference appears in `X-Goody-Verse-Config-Error` and in the Next.js Middleware Handler log as `[catalog-configuration] GV-CFG-07-MISMATCH`. No actual or expected environment values are returned or logged. The response retains CSP/security headers, noindex and private/no-store caching; it does not call the Node guard or proceed to application data.
+
+The reference identifies the first failed check. `MISSING` means undefined or empty for a required value (or empty for a present provider value); `MISMATCH` means a value does not exactly equal the approved configuration. `FORBIDDEN` means a prohibited input is present, even if empty. `INVALID` means the reviewed target schema or CA encoding is invalid. CA certificate validation by the separate build preflight remains unchanged. Other exceptions, including earlier general environment-schema failures, retain their existing handling.
+
+| Prefix | Check |
+| --- | --- |
+| `GV-CFG-00` | Public deployment target schema |
+| `GV-CFG-01` | `APP_ENV` |
+| `GV-CFG-02` | `LAUNCH_MODE` |
+| `GV-CFG-03` | `NEXT_PUBLIC_BASE_URL` |
+| `GV-CFG-04` | `BETTER_AUTH_URL` |
+| `GV-CFG-05` | Configured `NETLIFY_SITE_ID` |
+| `GV-CFG-06` | Provider `SITE_ID`, when present |
+| `GV-CFG-07` | Provider `URL`, when present |
+| `GV-CFG-08` | `SUPABASE_PROJECT_ID` |
+| `GV-CFG-09` | `SUPABASE_URL` |
+| `GV-CFG-10` | `SUPABASE_STORAGE_BUCKET` |
+| `GV-CFG-11` | `SUPABASE_QUARANTINE_BUCKET` |
+| `GV-CFG-12` | `NEXT_PUBLIC_UPLOAD_TRANSPORT` |
+| `GV-CFG-13` | `CUSTOMER_AUTH_ENABLED` |
+| `GV-CFG-14` | `SHOPPING_ENABLED` |
+| `GV-CFG-15` | `CHECKOUT_ENABLED` |
+| `GV-CFG-16` | `AUTH_EMAIL_MODE` |
+| `GV-CFG-17` | `PAYMENT_MODE` |
+| `GV-CFG-18` | `SMS_MODE` |
+| `GV-CFG-19` | `COURIER_MODE` |
+| `GV-CFG-20` | Prohibited `TEST_STORAGE_MODE` presence |
+| `GV-CFG-21` | `DATABASE_CA_CERT_BASE64` presence/encoding |
+
+After reviewing a locally verified diagnostic commit, the owner alone may push the reviewed release branch and create a new production deployment. Open the manifest's canonical HTTPS origin and copy only the displayed reference code. Confirm that this is the new commit/deployment before interpreting the code. If the app still shows the old long configuration error without a reference, verify the published commit and retain its middleware error log. If the app now loads, report that observation rather than deliberately corrupting a real production key to test diagnostics. Never change `SITE_ID`/`URL`, remove a validation check, enable a feature or reset credentials to force a pass. Review the identified discrepancy before approving a corrective source or provider configuration change. A diagnostic deployment does not itself fix or prove the cause of the underlying mismatch.
+
 ## References checked during preparation
 
 - [Netlify Next.js support](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/)

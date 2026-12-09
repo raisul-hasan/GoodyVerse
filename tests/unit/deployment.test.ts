@@ -8,6 +8,7 @@ import {
   catalogFeatureDisabled,
   checkedCatalogTarget,
   validateHostedEnvironment,
+  HostedCatalogConfigurationError,
 } from "../../src/config/catalog-release";
 import {
   catalogFixtureTarget,
@@ -160,7 +161,15 @@ describe("strict hosted catalog boundaries", () => {
     ).toThrow();
   });
   it("rejects the delivered blank owner template", () =>
-    expect(() => checkedCatalogTarget()).toThrow("Complete and verify"));
+    expect(() =>
+      checkedCatalogTarget({
+        ...catalogFixtureTarget,
+        siteId: "",
+        appOrigin: "",
+        supabaseProjectId: "",
+        poolerHost: "",
+      }),
+    ).toThrow("Complete and verify"));
   it("accepts a consistent explicitly reviewed target", () =>
     expect(
       validateHostedEnvironment(
@@ -168,6 +177,110 @@ describe("strict hosted catalog boundaries", () => {
         catalogFixtureTarget,
       ),
     ).toEqual(catalogFixtureTarget));
+  const configurationCases = [
+    ["APP_ENV", "GV-CFG-01"],
+    ["LAUNCH_MODE", "GV-CFG-02"],
+    ["NEXT_PUBLIC_BASE_URL", "GV-CFG-03"],
+    ["BETTER_AUTH_URL", "GV-CFG-04"],
+    ["NETLIFY_SITE_ID", "GV-CFG-05"],
+    ["SUPABASE_PROJECT_ID", "GV-CFG-08"],
+    ["SUPABASE_URL", "GV-CFG-09"],
+    ["SUPABASE_STORAGE_BUCKET", "GV-CFG-10"],
+    ["SUPABASE_QUARANTINE_BUCKET", "GV-CFG-11"],
+    ["NEXT_PUBLIC_UPLOAD_TRANSPORT", "GV-CFG-12"],
+    ["CUSTOMER_AUTH_ENABLED", "GV-CFG-13"],
+    ["SHOPPING_ENABLED", "GV-CFG-14"],
+    ["CHECKOUT_ENABLED", "GV-CFG-15"],
+    ["AUTH_EMAIL_MODE", "GV-CFG-16"],
+    ["PAYMENT_MODE", "GV-CFG-17"],
+    ["SMS_MODE", "GV-CFG-18"],
+    ["COURIER_MODE", "GV-CFG-19"],
+  ] as const;
+  it.each(configurationCases)(
+    "identifies missing, empty and mismatched %s without disclosing input",
+    (name, reference) => {
+      for (const value of [
+        undefined,
+        "",
+        "private-unit-marker<script>\nsecret",
+      ]) {
+        let caught: unknown;
+        try {
+          validateHostedEnvironment(
+            { ...catalogFixtureEnvironment(), [name]: value },
+            catalogFixtureTarget,
+          );
+        } catch (error) {
+          caught = error;
+        }
+        expect(caught).toBeInstanceOf(HostedCatalogConfigurationError);
+        if (!(caught instanceof HostedCatalogConfigurationError))
+          throw new Error("Expected a classified configuration denial.");
+        expect(caught.reference).toBe(
+          `${reference}-${value === undefined || value === "" ? "MISSING" : "MISMATCH"}`,
+        );
+        expect(caught.message).toBe(
+          "Invalid hosted catalog configuration; check the documented variable names and target.",
+        );
+        expect(JSON.stringify(caught) + caught.stack).not.toContain(
+          "private-unit-marker",
+        );
+      }
+    },
+  );
+  it.each([
+    ["SITE_ID", "GV-CFG-06", catalogFixtureTarget.siteId],
+    ["URL", "GV-CFG-07", catalogFixtureTarget.appOrigin],
+  ] as const)(
+    "retains optional provider %s checks and identifies present mismatches",
+    (name, reference, valid) => {
+      for (const value of [undefined, valid])
+        expect(
+          validateHostedEnvironment(
+            { ...catalogFixtureEnvironment(), [name]: value },
+            catalogFixtureTarget,
+          ),
+        ).toEqual(catalogFixtureTarget);
+      for (const [value, suffix] of [
+        ["", "MISSING"],
+        ["untrusted-provider-value", "MISMATCH"],
+      ])
+        expect(() =>
+          validateHostedEnvironment(
+            { ...catalogFixtureEnvironment(), [name]: value },
+            catalogFixtureTarget,
+          ),
+        ).toThrow(
+          expect.objectContaining({ reference: `${reference}-${suffix}` }),
+        );
+    },
+  );
+  it("classifies malformed targets, forbidden fake storage and invalid CA encoding without disclosure", () => {
+    expect(() =>
+      checkedCatalogTarget({
+        ...catalogFixtureTarget,
+        appOrigin: "private-value",
+      }),
+    ).toThrow(expect.objectContaining({ reference: "GV-CFG-00-INVALID" }));
+    for (const value of ["", "fake", "private-value"])
+      expect(() =>
+        validateHostedEnvironment(
+          { ...catalogFixtureEnvironment(), TEST_STORAGE_MODE: value },
+          catalogFixtureTarget,
+        ),
+      ).toThrow(expect.objectContaining({ reference: "GV-CFG-20-FORBIDDEN" }));
+    for (const [value, suffix] of [
+      [undefined, "MISSING"],
+      ["", "MISSING"],
+      ["private certificate\ninvalid", "INVALID"],
+    ])
+      expect(() =>
+        validateHostedEnvironment(
+          { ...catalogFixtureEnvironment(), DATABASE_CA_CERT_BASE64: value },
+          catalogFixtureTarget,
+        ),
+      ).toThrow(expect.objectContaining({ reference: `GV-CFG-21-${suffix}` }));
+  });
   it.each(["CUSTOMER_AUTH_ENABLED", "SHOPPING_ENABLED", "CHECKOUT_ENABLED"])(
     "rejects enabled %s",
     (name) =>
